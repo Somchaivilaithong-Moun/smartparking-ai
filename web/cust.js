@@ -19,8 +19,8 @@ let histTab='gui'
 function cRoute(){const h=location.hash.slice(1)||'khach';return h=='dangky'?'vethang':cMenu.some(m=>m[0]==h)?h:'khach'}
 function client(){
  const p=user(),hash=location.hash,cur=cRoute()
- const nav=cMenu.map(([k,t,i,d])=>'<button class="'+(cur==k?'current':'')+'" onclick="visit(\''+k+'\')" title="'+d+'">'+ci(i)+'<span>'+t+'</span></button>').join('')
- const pages={khach:()=>homeTiles()+(p?myPass():welcome()),timcho:findPage,xecuatoi:carsPage,vethang:()=>hash=='#dangky'?'<div class="banner"></div>'+registration():passPage(),thanhtoan:()=>pageHead('Thanh toán & hóa đơn','Quét mã QR để thanh toán, xem biên nhận và hóa đơn vé tháng.')+orders(false),lichsu:historyPage,hotro:supportPage}
+ const nav=cMenu.filter(m=>m[0]!='hotro').map(([k,t,i,d])=>'<button class="'+(cur==k?'current':'')+'" onclick="visit(\''+k+'\')" title="'+d+'">'+ci(i)+'<span>'+t+'</span></button>').join('')
+ const pages={khach:()=>homeTiles()+(p?myPass():welcome()),timcho:findPage,xecuatoi:carsPage,vethang:()=>hash=='#dangky'?gateBanner()+registration():passPage(),thanhtoan:()=>pageHead('Thanh toán & hóa đơn','Quét mã QR để thanh toán, xem biên nhận và hóa đơn vé tháng.')+orders(false),lichsu:historyPage,hotro:supportPage}
  main.innerHTML=`<header class="top cTop"><button class="brand" onclick="visit('khach')"><b>P</b>SmartParking AI</button>
  <nav class="cNav">${nav}</nav>
  <div class="row"><button class="bell" aria-label="Thông báo" onclick="notices()">${ic(8)}</button><button class="profile" aria-label="Đổi xe và tài khoản" onclick="account()"><span class="face"></span><span>${esc(p?customerLabel(p):db.me.email)}</span>⌄</button></div></header>
@@ -114,4 +114,20 @@ function supportPage(){
   +'<div class="supGrid"><button class="supCard" onclick="guideModal()"><i>'+ci('find')+'</i><b>Hướng dẫn gửi xe</b><small>4 bước từ đăng ký đến ra bãi</small></button><button class="supCard" onclick="tariffModal()"><i>'+ci('pay')+'</i><b>Bảng giá</b><small>Vé lượt và vé tháng</small></button><button class="supCard" onclick="policyModal()"><i>'+ci('ticket')+'</i><b>Quy định bãi xe</b><small>An toàn và quyền lợi</small></button><button class="supCard ai" onclick="document.querySelector(\'.botLaunch\')?.click()"><i>'+ci('spark')+'</i><b>Hỏi ParkAI</b><small>Trợ lý trả lời ngay</small></button></div>'
   +'<div class="supTwo"><article class="box"><h3>Câu hỏi thường gặp</h3>'+faq.map(([q,a])=>'<details class="faq"><summary>'+q+'</summary><p>'+a+'</p></details>').join('')+'</article>'
   +'<article class="box contactCard"><h3>Liên hệ</h3><div class="line"><span>Hotline</span><b>'+contact.hotline+'</b></div><div class="line"><span>Email</span><b>'+contact.email+'</b></div><div class="line"><span>Địa chỉ</span><b>'+contact.address+'</b></div><div class="line"><span>Giờ hoạt động</span><b>'+contact.hours+'</b></div><div class="line"><span>Quầy hỗ trợ</span><b>Tầng B1, cạnh thang máy</b></div></article></div>'
+}
+
+function gateBanner(){
+ return '<div class="gBanner"><img src="gate-banner.webp" alt="Cổng vào bãi xe SmartParking AI An Phú" loading="eager">'
+ +'<svg viewBox="0 0 1945 808" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>'
+ +'<linearGradient id="gbScan" x1="0" x2="1"><stop offset="0" stop-color="#7df9ff" stop-opacity="0"/><stop offset=".5" stop-color="#7df9ff" stop-opacity=".55"/><stop offset="1" stop-color="#7df9ff" stop-opacity="0"/></linearGradient>'
+ +'<clipPath id="gbCone"><path d="M395 75 L760 290 L380 300 Z"/></clipPath></defs>'
+ +'<g clip-path="url(#gbCone)"><rect class="gbScan" x="360" y="60" width="90" height="260" fill="url(#gbScan)"/></g>'
+ +'<circle class="gbLed" cx="392" cy="70" r="7" fill="#5ff07a"/>'
+ +'<path class="gbRoute" d="M965 430 C965 360 1060 330 1180 322 L1365 318" fill="none" stroke="#5ff07a" stroke-width="7" stroke-linecap="round" stroke-dasharray="2 22"/>'
+ +'<circle r="9" fill="#b9ff8a"><animateMotion dur="3.2s" repeatCount="indefinite" path="M965 430 C965 360 1060 330 1180 322 L1365 318"/></circle>'
+ +'<g class="gbRing"><ellipse cx="1365" cy="318" rx="70" ry="22" fill="none" stroke="#7dff8f" stroke-width="4"/></g>'
+ +'<g class="gbRing r2"><ellipse cx="1365" cy="318" rx="70" ry="22" fill="none" stroke="#7dff8f" stroke-width="4"/></g>'
+ +'<g class="gbBox"><rect x="828" y="425" width="272" height="240" rx="14" fill="none" stroke="#7df9ff" stroke-width="4" stroke-dasharray="40 16"/><rect x="828" y="390" width="210" height="32" rx="8" fill="#062a1d" opacity=".82"/><text x="842" y="413" fill="#7df9ff" font-size="21" font-weight="700" font-family="Inter,system-ui,sans-serif">Ô tô · 0.97 · gợi ý B05</text></g>'
+ +'</svg>'
+ +'<div class="gbText"><span class="gbTag"><i></i>Camera AI đang nhận diện</span><b>Vào bãi nhanh, đỗ đúng ô</b><small>Nhận diện biển số tự động · chỉ đường tới ô trống gần nhất</small></div></div>'
 }

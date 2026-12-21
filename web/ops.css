@@ -216,3 +216,5 @@ body:not(.client) main>footer.appFoot{margin-top:auto!important}
 body:not(.client) .appFoot .fInner{max-width:1500px;margin:0 auto;padding-left:0;padding-right:0}
 @media(max-width:1600px){body:not(.client) .appFoot .fInner{padding-left:var(--px);padding-right:var(--px)}}
 body:not(.client) main>*{flex-shrink:0}
+.client main{max-width:1400px!important}
+.fInner{max-width:1400px}

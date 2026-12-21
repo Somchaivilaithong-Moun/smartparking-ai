@@ -15,7 +15,7 @@ function client(){
  main.innerHTML=`<header class="top"><button class="brand" onclick="visit('khach')"><b>P</b>SmartParking AI</button>
  <nav>${[['khach','Trang chủ',0],['dangky','Vé xe',4],['thanhtoan','Thanh toán',4]].map(([k,t,n])=>btn((k=='khach'?ic(0):k=='dangky'?ic(3):ic(n))+'<span>'+t+'</span>',"visit('"+k+"')",(k=='khach'?!reg&&!pay:hash=='#'+k)?'current':'')).join('')}</nav>
  <div class="row"><button class="bell" aria-label="Thông báo" onclick="notices()">${ic(8)}</button><button class="profile" aria-label="Đổi xe và tài khoản" onclick="account()"><span class="face"></span><span>${esc(p?customerLabel(p):db.me.email)}</span>⌄</button></div></header>
- ${reg?'<div class="banner"></div>'+registration():pay?'<h1>Thanh toán & biên nhận</h1><p class="sub">Theo dõi trạng thái đăng ký và lịch sử vé tháng.</p>'+orders(false)+parkHistory():p?myPass():welcome()}
+ ${reg?gateBanner()+registration():pay?'<h1>Thanh toán & biên nhận</h1><p class="sub">Theo dõi trạng thái đăng ký và lịch sử vé tháng.</p>'+orders(false)+parkHistory():p?myPass():welcome()}
  ${siteFooter()}`
  if(reg)quote()
  syncMotion();tick()
@@ -69,7 +69,7 @@ function review(id,mode){let x=db.orders.find(a=>a.id==id);if(!x)return;modal(mo
 function orders(admin){let list=db.orders||[];return '<section style="margin-bottom:20px">'+(admin?'<h3>Đăng ký trực tuyến · '+pending()+' đơn chờ thu</h3><p class="note">Đối chiếu từng đơn trước khi xác nhận thu.</p>':'')+(list.length?list.map(x=>'<div class="receipt"><div class="bar"><b>'+x.id+'</b><span class="tag '+(x.status=='pending'?'pending':'')+'">'+({pending:'Chờ xác nhận thu',paid:x.confirmedAt?'Đã xác nhận thu':'Đã đăng ký',cancel:'Đã hủy'})[x.status]+'</span></div>'+info(x)+(!admin&&x.status=='pending'?'<div class="payCta"><div>'+ic(4)+'<span><b>Thanh toán ngay bằng mã QR</b><small>Vé kích hoạt tự động khi ngân hàng báo có. Hoặc trả tiền mặt tại quầy với mã '+x.id+'.</small></span></div>'+go('Quét mã QR',"payQR({order:'"+x.id+"'})")+'</div>':'')+'<div class="row">'+(x.status=='pending'?(admin?go('Xác nhận thu tiền mặt',"review('"+x.id+"','pay')")+btn('Mã QR',"payQR({order:'"+x.id+"'})"):'')+btn('Hủy đơn',"review('"+x.id+"','cancel')"):x.status=='paid'?btn(x.confirmedAt?'Biên nhận':'Chi tiết vé',"review('"+x.id+"','show')")+(admin?'':go('Mở vé của tôi',"selectCar('"+x.plate+"')")):'')+'</div></div>').join(''):(admin?'<div class="receipt">Chưa có đơn đăng ký trên web.</div>':'<article class="emptyPay"><div class="carBanner"></div><div><h2>Chưa có giao dịch</h2><p class="sub">Chọn gói vé và thời hạn để xem tổng tiền trước khi xác nhận.</p><div class="msg">Chuyển khoản hoặc thanh toán tiền mặt tại quầy</div></div></article>'))+(admin?'':go('Đăng ký xe mới',"visit('dangky')"))+'</section>'}
 function welcome(){
  const wait=pending()>0
- return `<div class="banner"></div><article class="box welcome"><h1>${wait?'Đang chờ xác nhận thu':'Vé tháng An Phú'}</h1>
+ return `${gateBanner()}<article class="box welcome"><h1>${wait?'Đang chờ xác nhận thu':'Vé tháng An Phú'}</h1>
  <p>${wait?'Xuất trình mã đơn tại quầy. Vé sẽ hiển thị tại đây sau khi quản lý xác nhận.':'Chọn vé linh hoạt để giữ ô trước 15 phút hoặc vé cố định để có vị trí riêng.'}</p>
  ${go(wait?'Xem mã đơn →':'Đăng ký vé tháng →',wait?"visit('thanhtoan')":"visit('dangky')")}</article>${road('B05')}`
 }
