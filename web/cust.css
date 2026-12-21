@@ -169,3 +169,23 @@ form#renewF{display:block}
 .planCard .go{margin:0 26px 24px;width:calc(100% - 52px)}
 .planCard.hot>span:first-child{background:#22c55e!important;color:white!important}
 @media(max-width:560px){.planCard>h3{padding:18px 18px 0}.planCard>.sub,.planCard .price,.planCard ul{padding-left:18px;padding-right:18px}.planCard .go{margin:0 18px 18px;width:calc(100% - 36px)}}
+/* Hộp chào vé tháng: giãn dòng */
+.box.welcome{padding:28px 30px!important}
+.box.welcome h1{margin:0 0 10px;line-height:1.2}
+.box.welcome p{margin:0 0 20px;line-height:1.6;color:#55665d}
+/* ParkAI đề xuất: nền trắng có đường kẻ */
+.aiCard{background:white!important;color:#0a2a1c!important;border:1px solid #dbe8df!important;padding:0!important;overflow:hidden}
+.aiCard>*:first-child{padding:18px 20px;border-bottom:1px solid #e6efe9;background:#f6faf7;margin:0!important}
+.aiCard small,.aiCard p,.aiCard .note{color:#5c6d64!important}
+.aiCard .note{padding:14px 20px;margin:0!important;border-top:1px solid #e6efe9}
+.pick{background:white!important;outline:0!important;border-radius:0!important;margin:0!important;padding:14px 20px!important;border-bottom:1px solid #edf3ef;grid-template-columns:auto 1fr auto!important}
+.pick:last-of-type{border-bottom:0}
+.pick.best{background:#f1fcf4!important;box-shadow:inset 3px 0 #22c55e}
+.pick .spotCode{background:#e6f9ec!important;color:#0b7a3b!important;border:1px solid #bfe9cd}
+.pickInfo small{color:#5c6d64!important}
+.pick strong{display:block!important;color:#0b7a3b}
+.pick strong small{color:#7a8b81!important}
+.pick>button,.pick>.go,.pick>.simple{display:none!important}
+.pick{cursor:pointer;transition:background .2s}.pick:hover{background:#f6faf7!important}
+.aiHead i{background:#e6f9ec!important;color:#0b7a3b!important}
+.aiHead b{color:#0a2a1c}
