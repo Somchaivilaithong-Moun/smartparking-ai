@@ -72,7 +72,7 @@ function connect(){
 }
 async function startApp(){
  try{db=await api('state');route();connect()}
- catch(e){if(!$('.access'))main.innerHTML='<p>Chưa kết nối được máy chủ.</p><button onclick="location.reload()">Thử lại</button>'}
+ catch(e){if(!$('.access')&&!$('.auth'))main.innerHTML='<p>Chưa kết nối được máy chủ.</p><button onclick="location.reload()">Thử lại</button>'}
 }
 setInterval(()=>{if(db&&!refreshing&&socket?.readyState!==WebSocket.OPEN&&!document.hidden){refreshing=true;reloadState().catch(()=>toast('Đang kết nối lại…')).finally(()=>refreshing=false)}},20000)
 

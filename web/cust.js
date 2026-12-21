@@ -1,0 +1,117 @@
+// Giao diện khách hàng: menu 7 mục và các trang dịch vụ.
+const cIc={
+ home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+ find:'<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M9.5 16.5v-9h3.2a2.6 2.6 0 0 1 0 5.2H9.5"/>',
+ car:'<path d="M5 16.5V12l1.8-4.6A2 2 0 0 1 8.7 6h6.6a2 2 0 0 1 1.9 1.4L19 12v4.5"/><rect x="3" y="11.5" width="18" height="6" rx="2"/><path d="M6.5 17.5V20M17.5 17.5V20M7 14.5h1.5M15.5 14.5H17"/>',
+ ticket:'<path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M14 6v12" stroke-dasharray="2 2.2"/>',
+ pay:'<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6.5 15h4"/>',
+ hist:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7.5V12l3 2"/>',
+ help:'<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="2.5" y="13" width="4.5" height="7" rx="2"/><rect x="17" y="13" width="4.5" height="7" rx="2"/><path d="M19 20a4 4 0 0 1-4 2h-2"/>',
+ more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
+ spark:'<path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4z"/><path d="M19 15l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>'
+}
+const ci=(k,s='')=>'<svg class="ci '+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+cIc[k]+'</svg>'
+const cMenu=[['khach','Trang chủ','home','Tổng quan cá nhân'],['timcho','Tìm chỗ đỗ','find','Sơ đồ bãi và AI đề xuất'],['xecuatoi','Xe của tôi','car','Quản lý phương tiện'],['vethang','Vé tháng','ticket','Đăng ký, gia hạn vé'],['thanhtoan','Thanh toán','pay','Thanh toán và hóa đơn'],['lichsu','Lịch sử','hist','Gửi xe và đặt chỗ'],['hotro','Hỗ trợ','help','Hướng dẫn và liên hệ']]
+const cBar=['khach','timcho','vethang','thanhtoan']
+let histTab='gui'
+function cRoute(){const h=location.hash.slice(1)||'khach';return h=='dangky'?'vethang':cMenu.some(m=>m[0]==h)?h:'khach'}
+function client(){
+ const p=user(),hash=location.hash,cur=cRoute()
+ const nav=cMenu.map(([k,t,i,d])=>'<button class="'+(cur==k?'current':'')+'" onclick="visit(\''+k+'\')" title="'+d+'">'+ci(i)+'<span>'+t+'</span></button>').join('')
+ const pages={khach:()=>homeTiles()+(p?myPass():welcome()),timcho:findPage,xecuatoi:carsPage,vethang:()=>hash=='#dangky'?'<div class="banner"></div>'+registration():passPage(),thanhtoan:()=>pageHead('Thanh toán & hóa đơn','Quét mã QR để thanh toán, xem biên nhận và hóa đơn vé tháng.')+orders(false),lichsu:historyPage,hotro:supportPage}
+ main.innerHTML=`<header class="top cTop"><button class="brand" onclick="visit('khach')"><b>P</b>SmartParking AI</button>
+ <nav class="cNav">${nav}</nav>
+ <div class="row"><button class="bell" aria-label="Thông báo" onclick="notices()">${ic(8)}</button><button class="profile" aria-label="Đổi xe và tài khoản" onclick="account()"><span class="face"></span><span>${esc(p?customerLabel(p):db.me.email)}</span>⌄</button></div></header>
+ <div class="cPage" key="${cur}">${pages[cur]()}</div>
+ ${siteFooter()}
+ <nav class="cBar">${cBar.map(k=>{const m=cMenu.find(x=>x[0]==k);return '<button class="'+(cur==k?'on':'')+'" onclick="visit(\''+k+'\')">'+ci(m[2])+'<span>'+m[1]+'</span></button>'}).join('')}<button class="${['xecuatoi','lichsu','hotro'].includes(cur)?'on':''}" onclick="moreSheet()">${ci('more')}<span>Thêm</span></button></nav>`
+ if(hash=='#dangky')quote()
+ syncMotion();tick()
+}
+function pageHead(t,s,r=''){return '<div class="cHead"><div><h1>'+t+'</h1><p class="sub">'+s+'</p></div>'+r+'</div>'}
+function moreSheet(){
+ modal('Tất cả dịch vụ','<div class="sheetGrid">'+cMenu.map(([k,t,i,d])=>'<button onclick="visit(\''+k+'\')"><i>'+ci(i)+'</i><b>'+t+'</b><small>'+d+'</small></button>').join('')+'</div>')
+}
+function homeTiles(){
+ const free=count('free'),s=aiPicks()[0]
+ return '<div class="tiles">'+[['timcho','find','Tìm chỗ đỗ',free+' ô trống · gợi ý '+(s?s.id:'—')],['vethang','ticket','Vé tháng','Đăng ký hoặc gia hạn'],['thanhtoan','pay','Thanh toán',pending()?pending()+' đơn chờ thanh toán':'Quét QR, xem hóa đơn'],['lichsu','hist','Lịch sử',(db.visits||[]).length+' lượt gửi gần đây']]
+  .map(([k,i,t,d],n)=>'<button class="tile" style="--d:'+(n*.06)+'s" onclick="visit(\''+k+'\')"><i>'+ci(i)+'</i><span><b>'+t+'</b><small>'+d+'</small></span></button>').join('')+'</div>'
+}
+// ---------- AI đề xuất chỗ đỗ ----------
+const lift=['B05','B06','B11','B12']
+function aiPicks(){
+ const free=ids.filter(i=>slot(i).s=='free')
+ const zoneFree=z=>ids.filter(i=>i[0]==z&&slot(i).s=='free').length/ids.filter(i=>i[0]==z).length
+ const pos=i=>({z:i[0],n:+i.slice(1)})
+ return free.map(i=>{
+  const a=pos(i),near=Math.min(...lift.map(l=>{const b=pos(l);return Math.abs(a.n-b.n)+(a.z==b.z?0:8)}))
+  const nb=[a.n-1,a.n+1].map(n=>a.z+String(n).padStart(2,'0')).filter(x=>ids.includes(x))
+  const roomy=nb.filter(x=>slot(x).s=='free').length/Math.max(1,nb.length)
+  const score=Math.round(55*Math.max(0,1-near/14)+25*zoneFree(a.z)+20*roomy)
+  const why=[near<=2?'Sát thang máy':near<=6?'Gần thang máy':'Khu '+a.z+' yên tĩnh',roomy==1?'Hai ô bên cạnh trống, dễ đỗ':roomy>0?'Một bên trống':'',zoneFree(a.z)>.6?'Khu '+a.z+' còn thoáng':''].filter(Boolean)
+  return {id:i,score,why}
+ }).sort((x,y)=>y.score-x.score)
+}
+function findPage(){
+ const picks=aiPicks().slice(0,3),p=user(),canHold=p&&!p.fixed&&p.end>=today()&&!mine()
+ const zones=['A','B','C'].map(z=>{const all=ids.filter(i=>i[0]==z),f=all.filter(i=>slot(i).s=='free').length;return '<div class="zoneCard"><b>Khu '+z+'</b><span>'+f+'/'+all.length+' trống</span><i style="--w:'+(f/all.length*100)+'%"></i></div>'}).join('')
+ const ai='<article class="aiCard"><div class="aiHead"><i>'+ci('spark')+'</i><div><b>ParkAI đề xuất cho bạn</b><small>Dựa trên khoảng cách tới thang máy, độ thoáng của khu và ô bên cạnh</small></div></div>'
+  +(picks.length?picks.map((s,n)=>'<div class="pick'+(n?'':' best')+'" style="--d:'+(n*.08)+'s"><b class="spotCode">'+s.id+'</b><div class="pickInfo"><div class="score"><i style="--w:'+s.score+'%"></i></div><small>'+s.why.join(' · ')+'</small></div><strong>'+s.score+'<small>điểm</small></strong>'+(canHold?go('Giữ chỗ',"confirmAct('"+s.id+"','hold')"):btn('Xem',"detail('"+s.id+"')"))+'</div>').join(''):'<div class="blank">Bãi đang kín chỗ. Vui lòng quay lại sau.</div>')
+  +(p?'':'<p class="note">Đăng ký vé tháng linh hoạt để giữ chỗ trước 15 phút.</p>')+(p&&p.fixed?'<p class="note">Xe của bạn có ô riêng '+p.fixed+'.</p>':'')+'</article>'
+ return pageHead('Tìm chỗ đỗ','Sơ đồ trực tiếp 68 ô · cập nhật theo thời gian thực.','<span class="liveTag"><i></i>Trực tiếp</span>')
+  +'<div class="zoneRow3">'+zones+'</div><div class="findGrid">'+ai+'<article class="mapCard">'+bar(2,'Sơ đồ tầng B1')+grid(picks[0]?.id||'')+'</article></div>'
+}
+// ---------- Xe của tôi ----------
+function daysLeft(d){return Math.round((new Date(d)-new Date(today()))/864e5)}
+function carStatus(v){
+ const i=ids.find(x=>slot(x).who==v.plate&&['held','busy'].includes(slot(x).s))
+ return i?(slot(i).s=='held'?'Đang giữ ô '+i:'Đang đỗ tại '+i):v.fixed?'Ô riêng '+v.fixed:'Chưa vào bãi'
+}
+function carsPage(){
+ const cars=db.people
+ return pageHead('Xe của tôi','Quản lý phương tiện, vé và trạng thái gửi xe.',go(ci('plus')+' Thêm xe',"visit('dangky')"))
+  +'<div class="carGrid">'+cars.map((v,n)=>{const left=daysLeft(v.end),cur=user()?.plate==v.plate
+   return '<article class="carCard'+(cur?' cur':'')+'" style="--d:'+(n*.06)+'s"><div class="plateBig">'+esc(plateFmt(v.plate))+'</div><div class="carMeta"><b>'+esc(customerLabel(v))+'</b><span>Vé '+esc(v.type.toLowerCase())+(v.fixed?' · ô '+v.fixed:'')+'</span></div>'
+   +'<div class="carStats"><div><small>Trạng thái</small><b>'+carStatus(v)+'</b></div><div><small>Hết hạn</small><b>'+dateVN(v.end)+'</b></div></div>'
+   +'<div class="lifeBar '+(left<0?'end':left<=7?'warn':'')+'"><i style="--w:'+Math.max(0,Math.min(100,left/30*100))+'%"></i></div><small class="lifeText">'+(left<0?'Đã hết hạn':'Còn '+left+' ngày')+'</small>'
+   +'<div class="row wrap">'+(cur?'<span class="tag">Xe đang chọn</span>':btn('Chọn xe này',"selectCar('"+v.plate+"')"))+go('Gia hạn',"renewPass('"+v.plate+"')")+'</div></article>'}).join('')
+  +'<button class="carCard addCar" onclick="visit(\'dangky\')"><i>'+ci('plus')+'</i><b>Thêm phương tiện</b><small>Đăng ký vé tháng cho xe mới</small></button></div>'
+}
+// ---------- Vé tháng ----------
+function passPage(){
+ const mine=db.people,pend=(db.orders||[]).filter(o=>o.status=='pending')
+ const plansHtml=[['flex','Linh hoạt','Chọn ô trống khi đến · giữ chỗ trước 15 phút',800000,['Giữ chỗ 15 phút trên điện thoại','Đỗ ở mọi ô trống','Phù hợp đi làm linh hoạt']],['fixed','Cố định','Dành riêng một ô suốt thời hạn vé',1200000,['Ô riêng không ai chiếm','Vào thẳng ô của bạn','Phù hợp cư dân']]]
+  .map(([k,t,d,pr,f],n)=>'<article class="planCard'+(n?' hot':'')+'">'+(n?'<span class="ribbon">Phổ biến</span>':'')+'<h3>Vé '+t+'</h3><p class="sub">'+d+'</p><div class="price">'+money(pr)+'<small>/ 30 ngày</small></div><ul>'+f.map(x=>'<li>'+x+'</li>').join('')+'</ul>'+go('Đăng ký vé '+t.toLowerCase(),"visit('dangky')")+'</article>').join('')
+ return pageHead('Vé tháng','Đăng ký vé mới hoặc gia hạn vé đang dùng. Thanh toán QR, kích hoạt tức thì.')
+  +(mine.length?'<h3 class="secT">Vé của bạn</h3><div class="passList">'+mine.map(v=>{const left=daysLeft(v.end);return '<div class="passRow"><b class="plate">'+esc(plateFmt(v.plate))+'</b><span>Vé '+esc(v.type.toLowerCase())+(v.fixed?' · ô '+v.fixed:'')+'</span><span>Đến '+dateVN(v.end)+'</span><span class="tag '+(left<0?'pending':left<=7?'warnTag':'')+'">'+(left<0?'Hết hạn':'Còn '+left+' ngày')+'</span>'+go(left<0?'Đăng ký lại':'Gia hạn',left<0?"visit('dangky')":"renewPass('"+v.plate+"')")+'</div>'}).join('')+'</div>':'')
+  +(pend.length?'<div class="warn">'+btn(pend.length+' đơn đang chờ thanh toán →',"visit('thanhtoan')")+'</div>':'')
+  +'<h3 class="secT">Bảng giá</h3><div class="planGrid">'+plansHtml+'</div>'
+}
+function renewPass(plate){
+ const v=db.people.find(x=>x.plate==plate);if(!v)return
+ if((db.orders||[]).some(o=>o.plate==plate&&o.status=='pending'))return modal('Đã có đơn chờ','Xe '+esc(plate)+' đang có đơn chờ thanh toán.'+go('Mở thanh toán',"visit('thanhtoan')"))
+ const unit=v.fixed?1200000:800000
+ modal('Gia hạn vé · '+esc(plateFmt(plate)),'<div class="receiptCard"><div class="line"><span>Loại vé</span><b>'+esc(v.type)+(v.fixed?' · ô '+v.fixed:'')+'</b></div><div class="line"><span>Hạn hiện tại</span><b>'+dateVN(v.end)+'</b></div></div><form id="renewF" onchange="renewQuote('+unit+',\''+v.end+'\')"><div class="renewOpts">'+[30,90,180].map((d,n)=>'<label><input type=radio name=days value='+d+(n?'':' checked')+'><span><b>'+d+' ngày</b><small>'+money(unit*d/30)+'</small></span></label>').join('')+'</div><label class="payment"><input type=radio name=method value=transfer checked>Chuyển khoản QR<small>Kích hoạt ngay khi thanh toán</small></label><label class="payment"><input type=radio name=method value=cash>Tiền mặt tại quầy</label></form><div class="line total" id="renewSum"></div>'+go('Gia hạn ngay',"doRenew('"+plate+"')"))
+ renewQuote(unit,v.end)
+}
+function renewQuote(unit,end){const f=$('#renewF');if(!f)return;const d=+new FormData(f).get('days'),e=new Date(end);e.setDate(e.getDate()+d);$('#renewSum').innerHTML='<span>Hạn mới đến '+e.toLocaleDateString('vi-VN')+'</span><b>'+money(unit*d/30)+'</b>'}
+function doRenew(plate){const v=db.people.find(x=>x.plate==plate),f=Object.fromEntries(new FormData($('#renewF')));send('new',{name:v.name,plate,days:+f.days,method:f.method,type:v.type,fixed:v.fixed||''})}
+// ---------- Lịch sử ----------
+function historyPage(){
+ const tabs=[['gui','Gửi xe',(db.visits||[]).length],['datcho','Đặt chỗ & hoạt động',(db.mylog||[]).length],['giaodich','Giao dịch',(db.orders||[]).length]]
+ let body=''
+ if(histTab=='gui')body=(db.visits||[]).map(r=>'<div class="tl"><i class="dot"></i><div><b>'+esc(plateFmt(r.plate))+' · Ô '+r.slot+'</b><small>'+r.entered+(r.left?' → '+r.left+(r.minutes!=null?' · '+spanText(r.minutes):''):' · đang trong bãi')+'</small></div><strong>'+(!r.left?'—':r.kind=='thang'?'Vé tháng':vnd(r.fee))+'</strong></div>').join('')
+ else if(histTab=='datcho')body=(db.mylog||[]).map(([t,m])=>'<div class="tl"><i class="dot blue"></i><div><b>'+esc(m)+'</b><small>'+t+'</small></div></div>').join('')
+ else body=(db.orders||[]).map(o=>'<div class="tl"><i class="dot '+(o.status=='paid'?'':'gray')+'"></i><div><b>'+o.id+' · '+esc(plateFmt(o.plate))+'</b><small>Vé '+esc(o.type.toLowerCase())+' '+o.days+' ngày · '+({pending:'Chờ thanh toán',paid:'Đã thanh toán',cancel:'Đã hủy'})[o.status]+'</small></div><strong>'+money(o.total)+'</strong></div>').join('')
+ return pageHead('Lịch sử','Lịch sử gửi xe, đặt chỗ và giao dịch của bạn.')+'<div class="segTabs">'+tabs.map(([k,t,n])=>'<button class="'+(histTab==k?'on':'')+'" onclick="histTab=\''+k+'\';render()">'+t+'<em>'+n+'</em></button>').join('')+'</div><article class="box timeline">'+(body||'<div class="blank">'+ci('hist')+'<h3>Chưa có dữ liệu</h3><p>Các lượt gửi xe và giao dịch sẽ hiện tại đây.</p></div>')+'</article>'
+}
+// ---------- Hỗ trợ ----------
+function supportPage(){
+ const faq=[['Giữ chỗ trước được bao lâu?','Vé linh hoạt giữ một ô trống trong 15 phút. Quá thời gian, ô tự trả lại để người khác sử dụng.'],['Thanh toán QR bao lâu thì vé kích hoạt?','Ngay khi ngân hàng báo chuyển tiền thành công, vé được kích hoạt tự động, không cần chờ quầy xác nhận.'],['Gia hạn vé tháng thế nào?','Vào Xe của tôi hoặc Vé tháng, chọn Gia hạn. Ngày mới được cộng tiếp từ hạn cũ, không mất ngày nào.'],['Xe vãng lai tính phí ra sao?','Miễn phí 10 phút đầu, 25.000 đ cho 2 giờ đầu, thêm 10.000 đ mỗi giờ, tối đa 200.000 đ mỗi 24 giờ.'],['Tôi quên mật khẩu?','Liên hệ quầy tầng B1 hoặc hotline 1900 2468 để xác minh và đặt lại mật khẩu.']]
+ return pageHead('Hỗ trợ','Hướng dẫn sử dụng, câu hỏi thường gặp và thông tin liên hệ.')
+  +'<div class="supGrid"><button class="supCard" onclick="guideModal()"><i>'+ci('find')+'</i><b>Hướng dẫn gửi xe</b><small>4 bước từ đăng ký đến ra bãi</small></button><button class="supCard" onclick="tariffModal()"><i>'+ci('pay')+'</i><b>Bảng giá</b><small>Vé lượt và vé tháng</small></button><button class="supCard" onclick="policyModal()"><i>'+ci('ticket')+'</i><b>Quy định bãi xe</b><small>An toàn và quyền lợi</small></button><button class="supCard ai" onclick="document.querySelector(\'.botLaunch\')?.click()"><i>'+ci('spark')+'</i><b>Hỏi ParkAI</b><small>Trợ lý trả lời ngay</small></button></div>'
+  +'<div class="supTwo"><article class="box"><h3>Câu hỏi thường gặp</h3>'+faq.map(([q,a])=>'<details class="faq"><summary>'+q+'</summary><p>'+a+'</p></details>').join('')+'</article>'
+  +'<article class="box contactCard"><h3>Liên hệ</h3><div class="line"><span>Hotline</span><b>'+contact.hotline+'</b></div><div class="line"><span>Email</span><b>'+contact.email+'</b></div><div class="line"><span>Địa chỉ</span><b>'+contact.address+'</b></div><div class="line"><span>Giờ hoạt động</span><b>'+contact.hours+'</b></div><div class="line"><span>Quầy hỗ trợ</span><b>Tầng B1, cạnh thang máy</b></div></article></div>'
+}

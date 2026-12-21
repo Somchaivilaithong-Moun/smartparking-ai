@@ -219,12 +219,16 @@ def state(req:Request):
         for r in c.fetchall():
             if admin or r['plate'] in mine:
                 inside[r['slot']]=dict(plate=r['plate'],kind=r['kind'],entered=int(r['entered'].replace(tzinfo=vn).timestamp()*1000))
+        mylog=[]
+        if not admin:
+            c.execute('SELECT created,message FROM events WHERE uid=%s ORDER BY id DESC LIMIT 40',(u['id'],))
+            mylog=[[r['created'].strftime('%d/%m/%Y %H:%M'),r['message']] for r in c.fetchall()]
         visits=[]
         if not admin and mine:
             c.execute('SELECT plate,slot,kind,entered,left_at,fee FROM visits WHERE plate IN %s ORDER BY id DESC LIMIT 20',(tuple(mine),))
             visits=[visit_row(r) for r in c.fetchall()]
         return dict(me=u,aiProvider=provider(),people=people,orders=orders,slots=slots,log=log,version=g['version'],
-                    inside=inside,visits=visits,tariff=TARIFF,
+                    inside=inside,visits=visits,mylog=mylog,tariff=TARIFF,
                     layout=json.loads(g['layout']) if admin and g['layout'] else None)
 
 def version(ws):
@@ -289,26 +293,32 @@ def ticket(c,u,d,mode):
     name=str(d.get('name','')).strip()
     check(2<=len(name)<=60,'Kiểm tra họ tên')
     fixed=d.get('fixed') or None
-    if fixed:
-        free_slot(c,fixed)
-    check(not one(c,'SELECT plate FROM passes WHERE plate=%s AND end_date>=%s',p,today())
-          and not one(c,'SELECT id FROM slots WHERE who=%s',p),'Xe đã có vé hoặc còn trong bãi',409)
+    # Gia hạn: xe đã có vé còn hạn thuộc cùng tài khoản khách.
+    current_pass=one(c,'SELECT * FROM passes WHERE plate=%s AND end_date>=%s',p,today())
+    renew=bool(current_pass and uid is not None and current_pass['uid']==uid and mode in ('new','pay'))
+    if renew:
+        fixed=current_pass['fixed']
+    else:
+        if fixed:
+            free_slot(c,fixed)
+        check(not current_pass and not one(c,'SELECT id FROM slots WHERE who=%s',p),'Xe đã có vé hoặc còn trong bãi',409)
     if mode!='pay':
         check(not one(c,"SELECT id FROM orders WHERE plate=%s AND status='pending'",p),'Xe đã có đơn chờ thu',409)
     if mode=='new':
         check(not u['manager'],'Hãy dùng tài khoản khách',403)
         days=d.get('days')
         check(type(days)==int and days in (30,90,180) and d.get('method') in ('cash','transfer'))
-        check(bool(fixed)==(d.get('type')=='Cố định'),'Chọn vị trí riêng')
+        check(renew or bool(fixed)==(d.get('type')=='Cố định'),'Chọn vị trí riêng')
         total=(1200000 if fixed else 800000)*(days//30)
         code='SP'+secrets.token_hex(5).upper()
         c.execute('INSERT INTO orders(id,uid,name,plate,fixed,days,total,method) VALUES(%s,%s,%s,%s,%s,%s,%s,%s)',
                   (code,uid,name,p,fixed,days,total,d['method']))
-        return 'Đăng ký chờ thu · '+code
+        return ('Gia hạn chờ thu · ' if renew else 'Đăng ký chờ thu · ')+code
     if mode=='pay':
-        end=today()+timedelta(days=d['days']-1)
-        c.execute("UPDATE orders SET status='paid',confirmedAt=NOW(),start_date=%s,end_date=%s WHERE id=%s",(today(),end,d['id']))
-        msg=f"Xác nhận thu {d['id']} · {d['total']} đ"
+        start=current_pass['end_date']+timedelta(days=1) if renew else today()
+        end=start+timedelta(days=d['days']-1)
+        c.execute("UPDATE orders SET status='paid',confirmedAt=NOW(),start_date=%s,end_date=%s WHERE id=%s",(start,end,d['id']))
+        msg=f"{'Gia hạn' if renew else 'Xác nhận thu'} {d['id']} · {d['total']} đ"
     else:
         try:
             end=date.fromisoformat(str(d.get('end')))
@@ -318,7 +328,7 @@ def ticket(c,u,d,mode):
         msg='Tạo vé tại quầy · '+p
     c.execute('DELETE FROM passes WHERE plate=%s',(p,))
     c.execute('INSERT INTO passes(plate,uid,name,fixed,end_date) VALUES(%s,%s,%s,%s,%s)',(p,uid,name,fixed,end))
-    if fixed:
+    if fixed and not renew:
         c.execute("UPDATE slots SET s='lock',rev=rev+1 WHERE id=%s",(fixed,))
     return msg
 
@@ -462,6 +472,11 @@ def search_visits(c,q='',days=30,limit=300):
         args+=['%'+q+'%',q[:3]]
     c.execute(sql_q+' ORDER BY id DESC LIMIT %s',(*args,limit))
     return c.fetchall()
+
+@app.get('/api/public/summary')
+def public_summary():
+    with sql() as c:
+        return {'free':one(c,"SELECT COUNT(*) AS n FROM slots WHERE s='free'")['n'],'total':len(ids)}
 
 @app.get('/api/visits')
 def visits_api(req:Request,q:str='',days:int=7):

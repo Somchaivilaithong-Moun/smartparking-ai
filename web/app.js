@@ -24,7 +24,7 @@ const names={free:'Khả dụng',busy:'Có xe',held:'Đã giữ',lock:'Đã khó
 const sections=['quanly','camera','sodo','giucho','don','khachhang','baocao','troly','khach','xeravao']
 function sectionIndex(){
  const code=location.hash.slice(1)
- if(['dangky','thanhtoan'].includes(code))return 8
+ if(['dangky','thanhtoan','timcho','xecuatoi','vethang','lichsu','hotro'].includes(code))return 8
  return Math.max(0,sections.indexOf(code))
 }
 let db=null,page=sectionIndex(),flat=false,filter='',messages=[],timer,fileURL='',isVideo=false
@@ -172,7 +172,13 @@ let paintedHash=null
 function render(){paintedHash=location.hash;parkBot.mount();document.body.classList.toggle("client",guest());if(guest())return client();nav.innerHTML='<div class="brand"><b>P</b><span>SmartParking <em>AI</em></span></div>'+'<button title="Đóng menu" aria-label="Đóng menu" class="closeRail" onclick="toggleRail()"></button>'+menuItems()+'<div class="end"></div>'+btn(ic(5)+'<span>Đăng xuất</span>','logout()')+'<div class="row"><div class="avatar">P</div><span>Quản lý<br><small>Data Minds</small></span></div>'
 let content=[()=>'<div class="split">'+map()+camera()+'</div><div class="pair">'+historyBox()+chat()+'</div>',()=>'<camera-panel></camera-panel>',()=>'<article>'+bar(2,'Tầng B1 · 68 ô',btn('Xem phối cảnh','flat=false;jump(0)'))+grid(best())+'</article>',bookings,()=>orders(true)+people(),people,reportView,assistantPage,client,gateView][page]()
 main.innerHTML='<header><div class="row">'+railButton()+'<h1>'+(page==0?'Tổng quan bãi xe':guest()?'SmartParking AI':titles[page])+'</h1><span class="tag">An Phú · B1</span></div><div class="row">'+(guest()?btn('Về quản lý','jump(0)'):btn('Thu vé ('+pending()+')','jump(4)')+btn(ic(8)+(pending()?'<span class="dot"></span>':''),'alerts()')+btn('＋ Giữ chỗ','choose()')+go(ic(9)+' Xe vào / ra','jump(9)'))+'</div></header>'+(guest()||page==9?'':stats())+content+siteFooter()
-syncRail();if(page==9)loadHistory();if(page==6)loadReport();if(page==0)main.querySelector('footer').insertAdjacentHTML('beforebegin',road(best()));syncMotion();let c=$('.chatbox');if(c)c.scrollTop=c.scrollHeight}
+syncRail();tabbar();if(page==9)loadHistory();if(page==6)loadReport();if(page==0)main.querySelector('footer').insertAdjacentHTML('beforebegin',road(best()));syncMotion();let c=$('.chatbox');if(c)c.scrollTop=c.scrollHeight}
+function tabbar(){
+ let t=$('#tabbar');if(!t){document.body.insertAdjacentHTML('beforeend','<nav id="tabbar" class="tabbar" aria-label="Điều hướng nhanh"></nav>');t=$('#tabbar')}
+ if(guest()){t.innerHTML='';return}
+ const n=Object.keys(db.inside||{}).length
+ t.innerHTML=[[0,'Tổng quan'],[9,'Xe ra vào'],[2,'Sơ đồ'],[6,'Báo cáo']].map(([k,label])=>'<button class="'+(page==k?'on':'')+'" onclick="jump('+k+')">'+ic(k)+'<span>'+label+'</span>'+(k==9&&n?'<em>'+n+'</em>':'')+'</button>').join('')+'<button onclick="toggleRail()">'+ic(12)+'<span>Menu</span></button>'
+}
 function alerts(){modal('Thông báo',(warning()||'Không có đơn chờ thu.')+(count('free')<5?'<p>Sắp đầy · Còn '+count('free')+' ô.</p>':''))}
 main.addEventListener('click',e=>{if(!e.target.closest('#railButton')&&nav.classList.contains('open')){nav.classList.remove('open');syncRail()}},true)
 

@@ -148,3 +148,26 @@ footer.appFoot{display:grid;grid-template-columns:auto 1fr auto;gap:10px 24px;al
  .gateHistory .bar .row{width:100%}.gateHistory .gateSearch{flex:1;width:auto}
  .gateKpi b{font-size:18px}
 }
+/* ---------- Toàn màn hình ---------- */
+main{max-width:none!important}
+body:not(.client) main>*{max-width:none!important}
+.client main{max-width:none!important;padding-left:clamp(14px,3vw,56px)!important;padding-right:clamp(14px,3vw,56px)!important}
+@media(min-width:1600px){.client .banner{aspect-ratio:6.2}}
+/* ---------- Thanh điều hướng dưới cho điện thoại (quản lý) ---------- */
+.tabbar{display:none}
+@media(max-width:850px){
+ body:not(.client) .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:20;background:white;box-shadow:0 -3px 19px #07341114;border-top:1px solid #e6eee9;padding:5px 4px calc(env(safe-area-inset-bottom) + 5px)}
+ .tabbar button{flex:1;flex-direction:column;gap:3px;border:0;background:none;padding:6px 2px;font-size:11.5px;font-weight:600;color:#617269;position:relative;box-shadow:none}
+ .tabbar button svg{width:22px;height:22px}
+ .tabbar button.on{color:#0b7a3b}
+ .tabbar button.on:before{content:"";position:absolute;top:-5px;left:28%;right:28%;height:3px;border-radius:0 0 4px 4px;background:#2fd45a}
+ .tabbar em{position:absolute;top:2px;left:calc(50% + 6px);font-style:normal;font-size:10px;background:#e5364a;color:white;border-radius:9px;padding:0 5px;line-height:15px}
+ body:not(.client) main{padding-bottom:calc(84px + env(safe-area-inset-bottom))!important}
+ #parkAI{bottom:calc(74px + env(safe-area-inset-bottom))!important}
+}
+@media(max-width:840px){.client #parkAI,body.client #parkAI{bottom:calc(74px + env(safe-area-inset-bottom))!important}}
+@media(max-width:840px){
+ .client .top nav button{flex-direction:column;gap:3px;font-size:11.5px;padding:6px 2px;color:#617269}
+ .client .top nav button svg{width:22px;height:22px}
+ .client .top nav button.current{color:#0b7a3b}
+}

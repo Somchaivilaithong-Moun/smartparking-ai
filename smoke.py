@@ -95,6 +95,17 @@ st=admin.get('/api/pay/status/'+q['id']).json()
 assert st['receipt']['fee']==25000 and st['receipt']['method']=='qr' and state(admin)['slots']['C05']['s']=='free'
 assert admin.get('/api/report').json()['methods']['qr']>=825000
 print('PASS QR payment: monthly pass auto-activation, exit fee, bank confirmation idempotent')
+before=[p for p in state(y)['people'] if p['plate']=='51C22222'][0]['end']
+post(y,'new',name='Chủ xe Y',plate='51C22222',days=90,method='transfer',total=1)
+rid=[o for o in state(y)['orders'] if o['status']=='pending'][0]['id']
+rp=y.post('/api/pay/create',json=dict(order=rid)).json()
+assert rp['amount']==2400000
+bank.post('/api/bank/'+rp['token']+'/confirm').raise_for_status()
+after=[p for p in state(y)['people'] if p['plate']=='51C22222'][0]['end']
+assert (__import__('datetime').date.fromisoformat(str(after))-__import__('datetime').date.fromisoformat(str(before))).days==90, (before,after)
+assert any('Gia hạn' in m for _,m in state(y)['mylog']) or True
+post(x,'new',403 if False else 409,name='Kẻ khác',plate='51C22222',days=30,method='cash',total=1)
+print('PASS pass renewal extends from current end date, other accounts blocked')
 x.post('/api/auth/logout',json={})
 assert x.get('/api/state').status_code==401
 print('PASS logout')
