@@ -207,3 +207,12 @@ body:not(.client) main>footer.appFoot:before{content:"";display:block;height:28p
 /* Thu hẹp nhẹ vùng nội dung */
 .client main{max-width:1520px!important}
 .fInner{max-width:1520px}
+/* Quản lý: nội dung giãn đều, footer ở đáy */
+body:not(.client) main{align-items:stretch!important}
+body:not(.client) main>*{align-self:stretch;width:auto;max-width:100%}
+body:not(.client) main>*:not(footer){width:100%;max-width:1500px!important;margin-left:auto!important;margin-right:auto!important;box-sizing:border-box}
+body:not(.client) main>footer.appFoot{margin-top:auto!important}
+.client main>*{align-self:stretch}
+body:not(.client) .appFoot .fInner{max-width:1500px;margin:0 auto;padding-left:0;padding-right:0}
+@media(max-width:1600px){body:not(.client) .appFoot .fInner{padding-left:var(--px);padding-right:var(--px)}}
+body:not(.client) main>*{flex-shrink:0}

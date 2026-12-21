@@ -294,3 +294,18 @@ body.authOn #parkAI,body.authOn .tabbar{display:none!important}
  .caps,.meterText{font-size:11.5px}
  .tChip.c3 span{font-size:12px}.tChip.c3 .big{font-size:15px}.tChip.c3{padding:6px 12px}
 }
+/* v28: rộng hơn, chữ vừa phải */
+@media(min-width:981px){
+ .auth{max-width:1720px!important;width:100%;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr)!important;gap:clamp(32px,4vw,90px)!important;padding:clamp(24px,3vw,48px) clamp(24px,4vw,80px)!important}
+ .authHero{max-width:none!important;width:100%}
+ .authHero h1{font-size:clamp(34px,3.3vw,60px)!important;letter-spacing:-.04em!important;line-height:1.08!important}
+ .authBrand{font-size:19px}.authBrand b{width:36px;height:36px;font-size:20px}
+ .twin{max-width:820px!important;width:100%}
+ .authSide,.authPane{justify-content:center}
+ .authCard{max-width:500px!important}
+ .authHead h2{font-size:24px}
+ .authHead p{font-size:13.5px}
+ .authBtn{height:50px;font-size:15px}
+ .authTabs button{font-size:14px;padding:9px}
+}
+@media(min-width:981px){.twin{max-width:min(100%,900px)!important}.auth{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr)!important}}
