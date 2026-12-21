@@ -171,3 +171,36 @@ body:not(.client) main>*{max-width:none!important}
  .client .top nav button svg{width:22px;height:22px}
  .client .top nav button.current{color:#0b7a3b}
 }
+/* ---------- Footer tràn viền, nằm sát đáy trang ---------- */
+.client main{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;max-width:1440px!important;margin:0 auto!important;padding-bottom:0!important}
+.client main>.cPage{flex:1 0 auto}
+.client .cTop{width:100%}
+.fInner{max-width:1440px;margin:0 auto;padding:0 clamp(14px,3vw,56px)}
+.perkStrip{margin:40px calc(50% - 50vw) 0;background:linear-gradient(90deg,#e9fbef,#f1fbf4 50%,#e9fbef);border-top:1px solid #d8f0e0}
+.perkStrip .fInner{display:grid;grid-template-columns:repeat(4,1fr);padding-top:22px;padding-bottom:22px}
+.perkStrip .fInner>div{display:flex;gap:14px;align-items:center;padding:4px 22px;border-left:1px solid #cfe8d8}
+.perkStrip .fInner>div:first-child{border-left:0;padding-left:0}
+.perkStrip i{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;color:#0b7a3b;flex:none}
+.perkStrip i svg{width:28px;height:28px}
+.perkStrip span{display:flex;flex-direction:column}
+.perkStrip b{font-size:15px;color:#0a2a1c}.perkStrip small{color:#55665d;font-size:13px}
+.client footer.siteFoot{margin:0 calc(50% - 50vw)!important;border-radius:0!important;padding:44px 0 0!important;background:#063a22;width:auto}
+.siteFoot .fGrid{grid-template-columns:1.5fr 1fr 1fr 1.2fr;gap:clamp(20px,3vw,48px)}
+.siteFoot .fBrand strong{font-size:18px}.siteFoot .fBrand em{font-style:normal;color:#5ff07a}
+.siteFoot .fAbout p{max-width:360px}
+.siteFoot .fBottom{margin-top:34px;padding:16px 0 18px}
+.siteFoot .fBottom>span:last-child{display:flex;gap:6px}
+/* Quản lý: footer tràn hết vùng nội dung, sát đáy */
+body:not(.client) main{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;--px:2.1vw;padding-left:var(--px)!important;padding-right:var(--px)!important;padding-bottom:0!important}
+body:not(.client) main>footer.appFoot{margin:auto calc(-1*var(--px)) 0!important;max-width:none!important;border-radius:0;border:0;border-top:1px solid #dfe7e2;padding:0;background:white;display:block}
+body:not(.client) main>footer.appFoot:before{content:"";display:block;height:28px;background:#f4f7f6;margin-top:-28px}
+.appFoot .fInner{max-width:none;display:grid;grid-template-columns:auto 1fr auto;gap:10px 24px;align-items:center;padding:16px var(--px)}
+.appFoot .fCopy{border-top:1px solid #eef3ef;padding:10px var(--px);text-align:center;font-size:12px;color:#617269}
+@media(max-width:1100px){.perkStrip .fInner{grid-template-columns:repeat(2,1fr);row-gap:16px}.perkStrip .fInner>div:nth-child(3){border-left:0;padding-left:0}.siteFoot .fGrid{grid-template-columns:1fr 1fr}}
+@media(max-width:1000px){.appFoot .fInner{grid-template-columns:1fr;justify-items:center;text-align:center}}
+@media(max-width:850px){body:not(.client) main{--px:15px}body:not(.client) main>footer.appFoot{padding-bottom:calc(70px + env(safe-area-inset-bottom))}body:not(.client) main{padding-bottom:0!important}}
+@media(max-width:840px){.client main{padding-bottom:0!important}.client footer.siteFoot{padding-bottom:calc(70px + env(safe-area-inset-bottom))!important}.perkStrip{margin-top:28px}}
+@media(max-width:560px){.perkStrip .fInner{grid-template-columns:1fr 1fr;gap:14px 10px}.perkStrip .fInner>div{padding:0;border:0;gap:9px}.perkStrip i{width:34px;height:34px}.perkStrip i svg{width:22px;height:22px}.perkStrip b{font-size:13px}.perkStrip small{font-size:11.5px}.siteFoot .fGrid>div:first-child,.siteFoot .fGrid>div:last-child{grid-column:1/-1}.siteFoot .fBottom{flex-direction:column;align-items:flex-start}}
+/* Mở rộng vùng nội dung khách hàng */
+.client main{max-width:1680px!important;padding-left:clamp(14px,2.5vw,48px)!important;padding-right:clamp(14px,2.5vw,48px)!important}
+.fInner{max-width:1680px;padding:0 clamp(14px,2.5vw,48px)}

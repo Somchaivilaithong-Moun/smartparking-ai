@@ -176,13 +176,15 @@ function policyModal(){
 const contact={address:'Khu đô thị An Phú, TP. Thủ Đức, TP. Hồ Chí Minh',hotline:'1900 2468',email:'hotro@smartparking-ai.vn',hours:'Mở cửa 24/7'}
 function siteFooter(){
  const y=new Date().getFullYear()
- if(!guest())return '<footer class="appFoot"><div class="fBrand"><b>P</b><span><strong>SmartParking AI</strong><small>Hệ thống quản lý bãi xe thông minh</small></span></div>'
+ if(!guest())return '<footer class="appFoot"><div class="fInner"><div class="fBrand"><b>P</b><span><strong>SmartParking AI</strong><small>Hệ thống quản lý bãi xe thông minh</small></span></div>'
   +'<div class="fLinks">'+btn('Bảng giá','tariffModal()','simple')+btn('Hướng dẫn','guideModal()','simple')+btn('Quy định','policyModal()','simple')+'</div>'
-  +'<div class="fMeta"><span>'+ic(13)+contact.hours+'</span><span>Hỗ trợ '+contact.hotline+'</span></div>'
+  +'<div class="fMeta"><span>'+ic(13)+contact.hours+'</span><span>Hỗ trợ '+contact.hotline+'</span></div></div>'
   +'<div class="fCopy">© '+y+' SmartParking AI · Data Minds · Bãi xe An Phú, Tầng B1</div></footer>'
- return '<footer class="siteFoot"><div class="fGrid"><div><div class="fBrand"><b>P</b><span><strong>SmartParking AI</strong><small>Bãi xe An Phú · Tầng B1</small></span></div><p>Tìm chỗ, giữ chỗ và thanh toán gửi xe ngay trên điện thoại. 68 ô đỗ, giám sát camera AI 24/7.</p><div class="payBadges"><span>'+ic(4)+'Chuyển khoản QR</span><span>'+ic(10)+'Tiền mặt</span></div></div>'
-  +'<div><h4>Dịch vụ</h4>'+btn('Đăng ký vé tháng',"visit('dangky')",'fl')+btn('Thanh toán',"visit('thanhtoan')",'fl')+btn('Bảng giá','tariffModal()','fl')+'</div>'
-  +'<div><h4>Hỗ trợ</h4>'+btn('Hướng dẫn gửi xe','guideModal()','fl')+btn('Quy định bãi xe','policyModal()','fl')+btn('Hỏi ParkAI',"document.querySelector('.botLaunch')?.click()",'fl')+'</div>'
+ const perks=[[13,'Giữ chỗ 15 phút','Chọn ô trống ngay trên điện thoại'],[4,'Thanh toán QR','Vé kích hoạt tự động, không chờ quầy'],[1,'Camera AI 24/7','Nhận diện xe, giám sát liên tục'],[10,'Gia hạn dễ dàng','Cộng tiếp ngày từ hạn cũ']]
+ return '<div class="perkStrip"><div class="fInner">'+perks.map(([n,t,d])=>'<div><i>'+ic(n)+'</i><span><b>'+t+'</b><small>'+d+'</small></span></div>').join('')+'</div></div>'
+  +'<footer class="siteFoot"><div class="fInner"><div class="fGrid"><div class="fAbout"><div class="fBrand"><b>P</b><span><strong>SmartParking <em>AI</em></strong><small>Bãi xe An Phú · Tầng B1</small></span></div><p>Tìm chỗ, giữ chỗ và thanh toán gửi xe ngay trên điện thoại. 68 ô đỗ, giám sát camera AI 24/7.</p><div class="payBadges"><span>'+ic(4)+'Chuyển khoản QR</span><span>'+ic(10)+'Tiền mặt</span></div></div>'
+  +'<div><h4>Dịch vụ</h4>'+btn('Tìm chỗ đỗ',"visit('timcho')",'fl')+btn('Đăng ký vé tháng',"visit('dangky')",'fl')+btn('Xe của tôi',"visit('xecuatoi')",'fl')+btn('Thanh toán',"visit('thanhtoan')",'fl')+'</div>'
+  +'<div><h4>Hỗ trợ khách hàng</h4>'+btn('Hướng dẫn gửi xe','guideModal()','fl')+btn('Bảng giá','tariffModal()','fl')+btn('Quy định bãi xe','policyModal()','fl')+btn('Câu hỏi thường gặp',"visit('hotro')",'fl')+'</div>'
   +'<div><h4>Liên hệ</h4><p>'+contact.address+'</p><p>Hotline <b>'+contact.hotline+'</b></p><p>'+contact.email+'</p><p>'+contact.hours+'</p></div></div>'
-  +'<div class="fBottom"><span>© '+y+' SmartParking AI. Phát triển bởi Data Minds.</span><span>'+btn('Đăng xuất','logout()','simple')+'</span></div></footer>'
+  +'<div class="fBottom"><span>© '+y+' SmartParking AI · Phát triển bởi Data Minds</span><span>'+btn('Hỏi ParkAI',"document.querySelector('.botLaunch')?.click()",'simple')+btn('Đăng xuất','logout()','simple')+'</span></div></div></footer>'
 }
