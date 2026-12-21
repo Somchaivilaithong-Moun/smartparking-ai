@@ -1,0 +1,9 @@
+**
+!web/
+!web/**
+!requirements.txt
+!schema.sql
+!main.py
+**/.env*
+**/*.pem
+**/*.key

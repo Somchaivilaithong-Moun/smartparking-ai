@@ -1,0 +1,40 @@
+parking-road{display:block;border-radius:19px;overflow:hidden;box-shadow:0 5px 16px #123e2310;margin-top:20px;contain:content}
+parking-road>svg{width:100%;height:auto;display:block}
+.chassis{animation:suspension 1.9s ease-in-out infinite}
+.target{animation:floatPin 2.6s ease-in-out infinite}
+.clouds{animation:breeze 17s ease-in-out alternate infinite}
+.lamp{animation:lights 3s ease-in-out infinite}
+@keyframes lights{50%{opacity:.68}}
+@keyframes suspension{50%{transform:translateY(1.4px)}}
+@keyframes floatPin{50%{transform:translateY(-4px)}}
+@keyframes breeze{to{transform:translateX(56px)}}
+.b05,.member,.banner,.garage,.receipt,.client .go{position:relative;overflow:hidden}
+.walking{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.walking path{filter:drop-shadow(0 0 4px #bf0);animation:trail .68s linear infinite}
+.walking ellipse{transform-box:fill-box;transform-origin:center;animation:rings 2.3s ease-out infinite}
+@keyframes trail{to{stroke-dashoffset:-16}}
+@keyframes rings{from{transform:scale(.5);opacity:0}30%{opacity:.95}to{transform:scale(1.9);opacity:0}}
+
+.client .go:after,.member:after,.banner:after,.carBanner:after{content:"";position:absolute;top:-25%;width:18%;height:150%;left:-42%;transform:skew(-22deg);background:linear-gradient(90deg,transparent,#ffffff48,transparent);pointer-events:none;animation:gleam 7s ease infinite}
+.member:after{animation-delay:1.8s}.banner:after{animation-delay:1s}.carBanner{position:relative;overflow:hidden}
+@keyframes gleam{0%{left:-42%}24%,100%{left:145%}}
+.client .suggest .bar b svg{animation:shimmer 4s ease-in-out infinite}
+@keyframes shimmer{0%,70%,100%{transform:scale(1) rotate(0)}85%{transform:scale(1.12) rotate(90deg)}}
+.client .auto{animation:pullIn .95s cubic-bezier(.14,.74,.3,1) both}
+@keyframes pullIn{from{translate:65% 0;opacity:0}to{translate:0 0;opacity:1}}
+.client .facts,.client .suggest,.client .form2 article,.receipt,.stats article,dialog[open],#toast:not([hidden]){animation:reveal .42s ease-out both}
+.client .facts,.stats article:nth-child(2){animation-delay:.08s}.stats article:nth-child(3){animation-delay:.14s}.stats article:nth-child(4){animation-delay:.2s}
+@keyframes reveal{from{opacity:0;translate:0 9px}to{opacity:1;translate:0 0}}
+.slot:hover,.client .choices label:hover,.payment:hover{transform:translateY(-2px);box-shadow:0 6px 16px #0b74221e}
+.slot,.choices label,.payment{transition:transform .18s,box-shadow .18s,background .2s}
+.slot.focus,.client .bell:after{animation:sonar 2.8s ease-out infinite}
+@keyframes sonar{0%,15%{box-shadow:0 0 0 0 #49ce4060}75%,100%{box-shadow:0 0 0 8px #49ce4000}}
+.burst{position:fixed;z-index:40;bottom:66px;left:50%;pointer-events:none}
+.burst i{position:absolute;width:7px;height:11px;border-radius:2px;animation:confetti 1.08s ease-out both}
+@keyframes confetti{0%{transform:scale(.4)}60%{opacity:1}100%{transform:translate(var(--x),var(--y)) rotate(320deg);opacity:0}}
+#leftTime{font-variant-numeric:tabular-nums;color:#007d39}
+.still *,.still *:before,.still *:after{animation:none!important;transition:none!important}
+.still .walking{display:none}
+@media(max-width:570px){.client .top .profile{max-width:41px}.client .top .brand{font-size:16px;gap:6px}.client .top .row{gap:1px}.client .top .bell{padding:6px}.client .top .bell svg{width:20px}}
+@media(max-width:360px){.client .top .profile{font-size:0}.client .top .brand{font-size:14px}}
+parking-road[parked] .chassis{animation:none}parking-road[parked] .lamp{animation:none;opacity:.45}

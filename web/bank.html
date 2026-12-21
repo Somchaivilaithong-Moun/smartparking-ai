@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b2a5b">
+<title>MindsBank · Chuyển tiền</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:15px/1.45 -apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#0f1b33;background:#e9eef7;display:flex;justify-content:center}
+.app{width:100%;max-width:440px;min-height:100%;background:#f4f6fb;display:flex;flex-direction:column;position:relative;box-shadow:0 0 40px #0b2a5b22}
+.top{background:linear-gradient(150deg,#0b2a5b,#13438f 60%,#1c63c9);color:white;padding:calc(18px + env(safe-area-inset-top)) 20px 64px;position:relative;overflow:hidden}
+.top:after{content:"";position:absolute;right:-60px;top:-40px;width:220px;height:220px;border-radius:50%;background:#ffffff12}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;letter-spacing:-.3px}
+.logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#ffd166,#ff9f1c);display:grid;place-items:center;color:#0b2a5b;font-weight:900;font-size:18px}
+.top h1{font-size:15px;font-weight:600;margin:18px 0 0;opacity:.85}
+.sec{position:absolute;right:20px;top:calc(22px + env(safe-area-inset-top));font-size:12px;display:flex;gap:6px;align-items:center;opacity:.85}
+.card{background:white;border-radius:20px;margin:-44px 16px 14px;padding:20px;box-shadow:0 8px 24px #0b2a5b14;position:relative;z-index:1}
+.amount{text-align:center;padding:6px 0 16px;border-bottom:1px dashed #dbe3f0}
+.amount small{color:#6a7891}
+.amount b{display:block;font-size:34px;letter-spacing:-1px;color:#0b2a5b;margin-top:2px}
+.row{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid #eef2f8;font-size:14px}
+.row:last-child{border:0}
+.row span{color:#6a7891;flex:none}
+.row b{text-align:right;word-break:break-word}
+.party{display:flex;gap:12px;align-items:center;padding:14px;border-radius:14px;background:#f4f7fc;margin:14px 0 4px}
+.party i{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#dfe9fb;color:#13438f;font-style:normal;font-weight:800;flex:none}
+.party small{color:#6a7891;display:block}
+.label{font-size:12px;color:#6a7891;text-transform:uppercase;letter-spacing:.6px;margin:16px 0 2px;font-weight:700}
+.from{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border:1.5px solid #dbe3f0;border-radius:14px}
+.from small{display:block;color:#6a7891}
+.foot{margin-top:auto;padding:14px 16px calc(18px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#f4f6fb 30%)}
+button{font:inherit;border:0;border-radius:14px;padding:15px;width:100%;font-weight:700;font-size:16px;cursor:pointer}
+.primary{background:linear-gradient(135deg,#1c63c9,#0b2a5b);color:white;box-shadow:0 8px 18px #1c63c955}
+.primary:disabled{opacity:.6}
+.ghost{background:transparent;color:#13438f;margin-top:6px}
+.note{font-size:12.5px;color:#6a7891;text-align:center;margin:10px 0 0}
+.center{text-align:center}
+.ok{width:84px;height:84px;border-radius:50%;margin:8px auto 10px;display:grid;place-items:center;background:#e3f7ec;color:#14a05a;animation:pop .45s ease}
+.bad{background:#fdecec;color:#d03b3b}
+.ok svg{width:46px;height:46px}
+@keyframes pop{from{transform:scale(.5);opacity:0}to{transform:none;opacity:1}}
+.spin{width:54px;height:54px;border-radius:50%;border:5px solid #dbe3f0;border-top-color:#1c63c9;margin:30px auto 14px;animation:r 1s linear infinite}
+@keyframes r{to{transform:rotate(360deg)}}
+.sheet{position:fixed;inset:0;background:#0b1a3366;display:flex;align-items:flex-end;justify-content:center;z-index:5}
+.sheet>div{background:white;width:100%;max-width:440px;border-radius:24px 24px 0 0;padding:22px 22px calc(22px + env(safe-area-inset-bottom));animation:up .25s ease}
+@keyframes up{from{transform:translateY(100%)}to{transform:none}}
+.finger{width:92px;height:92px;border-radius:50%;margin:18px auto;display:grid;place-items:center;background:#eef4ff;color:#1c63c9;border:2px solid #cfe0fb;cursor:pointer;transition:.2s}
+.finger:active,.finger.on{background:#1c63c9;color:white;transform:scale(.96)}
+.finger svg{width:50px;height:50px}
+.timer{display:inline-block;background:#fff4e0;color:#a35b00;border-radius:20px;padding:3px 10px;font-size:12.5px;font-weight:700}
+h2{margin:6px 0 4px;font-size:21px}
+</style>
+</head>
+<body>
+<div class="app">
+ <div class="top"><div class="brand"><span class="logo">M</span>MindsBank</div><span class="sec"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/></svg>Kết nối bảo mật</span><h1 id="headline">Chuyển tiền qua mã QR</h1></div>
+ <div class="card" id="view"><div class="spin"></div><p class="center">Đang đọc thông tin thanh toán…</p></div>
+ <div class="foot" id="foot"></div>
+</div>
+<script>
+const token=location.pathname.split('/').pop()
+const $=s=>document.querySelector(s)
+const money=n=>Number(n).toLocaleString('vi-VN')+' VND'
+const esc=x=>String(x??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))
+const okIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
+const xIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg>'
+let p=null,tick
+async function load(){
+ try{
+  const r=await fetch('/api/bank/'+token,{cache:'no-store'})
+  const v=await r.json()
+  if(!r.ok)throw Error(v.detail||'Không tìm thấy giao dịch')
+  p=v;paint()
+ }catch(e){fail('Không đọc được mã QR',e.message)}
+}
+function rows(list){return list.map(([a,b])=>'<div class="row"><span>'+a+'</span><b>'+b+'</b></div>').join('')}
+function paint(){
+ clearInterval(tick)
+ if(p.status=='paid')return done(p)
+ if(p.status!='pending')return fail('Mã thanh toán đã hết hiệu lực','Vui lòng yêu cầu mã QR mới tại quầy hoặc trong ứng dụng SmartParking AI.')
+ $('#headline').textContent='Xác nhận chuyển tiền'
+ $('#view').innerHTML='<div class="amount"><small>Số tiền chuyển</small><b>'+money(p.amount)+'</b><span class="timer" id="left"></span></div>'
+  +'<div class="party"><i>SP</i><div><b>'+esc(p.owner)+'</b><small>'+esc(p.bank)+' · '+esc(p.account)+'</small><small>'+esc(p.merchant)+'</small></div></div>'
+  +rows([['Nội dung',esc(p.content)],['Mã giao dịch',esc(p.id)],['Phí chuyển','Miễn phí']])
+  +'<div class="label">Tài khoản nguồn</div><div class="from"><div><b>Tài khoản thanh toán</b><small>•••• •••• 2468</small></div><b>VND</b></div>'
+ $('#foot').innerHTML='<button class="primary" onclick="ask()">Xác nhận chuyển tiền</button><p class="note">Kiểm tra đúng người nhận và số tiền trước khi xác nhận.</p>'
+ const run=()=>{const s=Math.max(0,Math.floor((p.expires-Date.now())/1000));$('#left').textContent='Mã QR còn hiệu lực '+String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');if(!s){p.status='expired';paint()}}
+ run();tick=setInterval(run,1000)
+}
+function ask(){
+ const d=document.createElement('div');d.className='sheet'
+ d.innerHTML='<div class="center"><h2>Xác thực giao dịch</h2><p class="note" style="margin:0">Chạm và giữ vân tay để chuyển '+money(p.amount)+'</p><div class="finger" id="finger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 11v3M8.5 9.5a4 4 0 017 2.5v1.5a12 12 0 01-1 4.5M6 13a6 6 0 0111.6-2M9 13v1a9 9 0 001.5 5M4 9a9 9 0 0116 0M15.5 17.5a14 14 0 00.5-3.5"/></svg></div><button class="ghost" onclick="this.closest(\'.sheet\').remove()">Hủy</button></div>'
+ document.body.append(d)
+ const f=$('#finger');let t
+ const start=e=>{e.preventDefault();f.classList.add('on');t=setTimeout(()=>{d.remove();confirmPay()},700)}
+ const stop=()=>{f.classList.remove('on');clearTimeout(t)}
+ f.onpointerdown=start;f.onpointerup=stop;f.onpointerleave=stop
+}
+async function confirmPay(){
+ clearInterval(tick)
+ $('#foot').innerHTML=''
+ $('#view').innerHTML='<div class="spin"></div><p class="center"><b>Đang xử lý giao dịch</b><br><small style="color:#6a7891">Vui lòng không đóng ứng dụng</small></p>'
+ await new Promise(r=>setTimeout(r,1300))
+ try{
+  const r=await fetch('/api/bank/'+token+'/confirm',{method:'POST',headers:{'X-Parking':'1'}})
+  const v=await r.json()
+  if(!r.ok)throw Error(v.detail||'Giao dịch không thành công')
+  p={...p,...v};done(p)
+ }catch(e){fail('Giao dịch không thành công',e.message)}
+}
+function done(v){
+ $('#headline').textContent='Giao dịch thành công'
+ $('#view').innerHTML='<div class="ok">'+okIcon+'</div><div class="center"><h2>Chuyển tiền thành công</h2><b style="font-size:28px;color:#0b2a5b">'+money(v.amount)+'</b></div><div style="margin-top:14px">'
+  +rows([['Người nhận',esc(v.owner)],['Nội dung',esc(v.content)],['Mã tham chiếu',esc(v.txn||'')],['Thời gian',esc(v.paid||new Date().toLocaleString('vi-VN'))]])+'</div>'
+ $('#foot').innerHTML='<p class="note">SmartParking AI đã nhận được thanh toán. Bạn có thể đóng màn hình này.</p>'
+}
+function fail(t,m){
+ clearInterval(tick)
+ $('#view').innerHTML='<div class="ok bad">'+xIcon+'</div><div class="center"><h2>'+esc(t)+'</h2><p style="color:#6a7891">'+esc(m)+'</p></div>'
+ $('#foot').innerHTML='<button class="primary" onclick="location.reload()">Thử lại</button>'
+}
+load()
+</script>
+</body>
+</html>

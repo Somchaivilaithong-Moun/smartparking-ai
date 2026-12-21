@@ -1,0 +1,100 @@
+"""Only run against an isolated, newly created test database."""
+import os, httpx, secrets, concurrent.futures, json, time
+from websockets.sync.client import connect
+from main import sql
+base='http://127.0.0.1:18642'
+def account(email,password,mode):
+    c=httpx.Client(base_url=base,headers={'X-Parking':'1'},trust_env=False)
+    c.post('/api/auth/'+mode,json=dict(email=email,password=password)).raise_for_status()
+    return c
+def state(c):
+    return c.get('/api/state').raise_for_status().json()
+def post(c,mode,status=200,**args):
+    r=c.post('/api/update/'+mode,json=args)
+    assert r.status_code==status,(r.status_code,r.text,mode)
+def slot(c,i,a,status=200,**args):
+    post(c,'slot',status,id=i,action=a,rev=state(c)['slots'][i]['rev'],**args)
+admin=account(os.environ['ADMIN_EMAIL'],os.environ['ADMIN_PASSWORD'],'login')
+pwd=secrets.token_urlsafe(15)
+x,y=[account(t+'@park.test',pwd,'register') for t in 'xy']
+assert len(state(admin)['slots'])==68
+assert httpx.get(base+'/api/state',trust_env=False).status_code==401
+with connect('ws://127.0.0.1:18642/ws',origin=base,additional_headers={'Cookie':'sp='+admin.cookies['sp']},proxy=None) as ws:
+    v=json.loads(ws.recv(3))[1]
+    for i,c in enumerate([x,y]):
+        post(c,'new',name='Chủ xe',plate='51A1234'+str(i),days=30,method='cash',total=1)
+        row=state(c)['orders'][0]
+        assert row['total']==800000 and len(state(c)['orders'])==1
+        post(c,'pay',403,id=row['id'])
+        post(admin,'pay',id=row['id'])
+        post(admin,'pay',409,id=row['id'])
+    assert json.loads(ws.recv(4))[1]>v
+print('PASS accounts, pricing, WebSocket, payment permissions')
+def race(t):
+    i,c=t
+    return c.post('/api/update/slot',json=dict(id='B05',action='hold',plate='51A1234'+str(i),rev=0)).status_code
+with concurrent.futures.ThreadPoolExecutor(2) as pool:
+    results=list(pool.map(race,enumerate([x,y])))
+assert sorted(results)==[200,409], results
+winner,other=(x,y) if results[0]==200 else (y,x)
+assert state(other)['slots']['B05']['who']==''
+slot(other,'B05','arrive',403)
+post(admin,'camera',409,changes=[dict(id='A01',state='busy',rev=0),dict(id='B05',state='busy',rev=1)])
+assert state(admin)['slots']['A01']['s']=='free'
+slot(winner,'B05','arrive')
+slot(winner,'B05','leave')
+slot(admin,'A02','hold',plate='Khách vãng lai')
+with sql() as c:
+    c.execute("UPDATE slots SET deadline=1 WHERE id='A02'")
+# Trigger a normal write so the scheduler reloads the manually changed deadline.
+slot(admin,'A04','lock')
+slot(admin,'A04','open')
+time.sleep(1.6)
+assert state(admin)['slots']['A02']['s']=='free'
+post(admin,'desk',email='x@park.test',name='Chủ xe',plate='50B33333',end='2099-01-01',fixed='A03')
+slot(y,'A03','enter',403)
+slot(x,'A03','enter')
+slot(x,'A03','leave')
+assert state(x)['slots']['A03']['s']=='lock'
+post(admin,'camera',changes=[dict(id='A01',state='busy',rev=0)])
+post(y,'camera',403,changes=[])
+print('PASS concurrent holds, expiry, privacy, fixed space, camera rollback')
+slot(admin,'C01','enter',400)
+slot(admin,'C01','enter',plate='59F-123.45')
+slot(admin,'C02','enter',409,plate='59F12345')
+assert state(admin)['inside']['C01']['plate']=='59F12345' and 'C01' not in state(y)['inside']
+with sql() as c:
+    c.execute("UPDATE visits SET entered=NOW()-INTERVAL 185 MINUTE WHERE slot='C01' AND left_at IS NULL")
+r=admin.post('/api/update/slot',json=dict(id='C01',action='leave',rev=state(admin)['slots']['C01']['rev'])).json()
+assert r['receipt']['fee']==45000 and r['receipt']['kind']=='luot', r
+assert any(v['plate']=='50B33333' and v['kind']=='thang' and v['fee']==0 for v in admin.get('/api/visits?days=1').json()['rows'])
+assert state(x)['visits'][0]['plate']=='50B33333'
+rep=admin.get('/api/report').json()
+assert rep['today']['luot']>=45000 and len(rep['days'])==7 and len(rep['hours'])==24
+assert admin.get('/api/export/visits.csv').text.lstrip('\ufeff').startswith('Mã lượt')
+assert y.get('/api/report').status_code==403 and y.get('/api/visits').status_code==403 and y.get('/api/export/visits.csv').status_code==403
+print('PASS gate entry/exit, parking fee, receipt, report, CSV permissions')
+post(y,'new',name='Chủ xe Y',plate='51C22222',days=30,method='transfer',total=1)
+oid=[o for o in state(y)['orders'] if o['plate']=='51C22222'][0]['id']
+assert x.post('/api/pay/create',json=dict(order=oid)).status_code==403
+p=y.post('/api/pay/create',json=dict(order=oid)).json()
+assert p['amount']==800000 and httpx.get(base+'/api/pay/qr/'+p['token']+'.svg',trust_env=False).text.startswith('<')
+bank=httpx.Client(base_url=base,headers={'X-Parking':'1'},trust_env=False)
+assert bank.get('/api/bank/'+p['token']).json()['status']=='pending'
+r=bank.post('/api/bank/'+p['token']+'/confirm').json()
+assert r['status']=='paid' and r['txn']
+assert [o for o in state(y)['orders'] if o['id']==oid][0]['status']=='paid'
+assert bank.post('/api/bank/'+p['token']+'/confirm').json()['status']=='paid'
+slot(admin,'C05','enter',plate='59F99999')
+with sql() as c:
+    c.execute("UPDATE visits SET entered=NOW()-INTERVAL 30 MINUTE WHERE slot='C05' AND left_at IS NULL")
+q=admin.post('/api/pay/create',json=dict(slot='C05')).json()
+assert q['amount']==25000 and admin.get('/api/pay/status/'+q['id']).json()['status']=='pending'
+bank.post('/api/bank/'+q['token']+'/confirm').raise_for_status()
+st=admin.get('/api/pay/status/'+q['id']).json()
+assert st['receipt']['fee']==25000 and st['receipt']['method']=='qr' and state(admin)['slots']['C05']['s']=='free'
+assert admin.get('/api/report').json()['methods']['qr']>=825000
+print('PASS QR payment: monthly pass auto-activation, exit fee, bank confirmation idempotent')
+x.post('/api/auth/logout',json={})
+assert x.get('/api/state').status_code==401
+print('PASS logout')

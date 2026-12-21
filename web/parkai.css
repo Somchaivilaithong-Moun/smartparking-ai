@@ -1,0 +1,43 @@
+#parkAI{position:fixed;right:22px;bottom:22px;z-index:18;font:14px/1.48 "Segoe UI",Arial,sans-serif;color:#12392b;--pine:#04673d;--leaf:#14be68}
+#parkAI button{transition:background .18s,box-shadow .18s,transform .18s}
+#parkAI .botLaunch{display:flex;align-items:center;gap:10px;text-align:left;padding:8px 16px 8px 8px;border-radius:21px;background:linear-gradient(125deg,#fff,#e6ffef);border:1px solid #a3eac0;box-shadow:0 7px 23px #09573221,0 2px 4px #0524180b;color:#075334}
+#parkAI .botLaunch:hover{transform:translateY(-3px);box-shadow:0 9px 25px #07804330}
+#parkAI .botLaunch strong{font-size:14px;font-weight:750}
+#parkAI small{display:block;font-size:11px;color:#507264;font-weight:500}
+.botLogo{width:39px;height:39px;flex:none;display:grid;place-items:center;color:white;background:linear-gradient(145deg,#39dd78,#04994d 78%);border-radius:14px;box-shadow:inset 0 1px 3px #ffffff5c;position:relative}
+.botLogo svg{width:30px;height:30px}
+.botEyes{transform-origin:center;animation:botBlink 5s ease infinite}
+@keyframes botBlink{0%,92%,97%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+#parkAI [hidden]{display:none!important}
+#parkDialog{display:flex;flex-direction:column;overflow:hidden;width:min(365px,calc(100vw - 32px));height:min(570px,calc(100dvh - 50px));background:#fff;border:1px solid #cee5d8;border-radius:20px;box-shadow:0 15px 65px #03351f38,0 3px 14px #0a48261c;animation:botShow .2s ease-out}
+@keyframes botShow{from{transform:translateY(12px) scale(.98);opacity:.4}}
+.botHead{display:flex;align-items:center;gap:9px;padding:12px;background:linear-gradient(110deg,#edfff4,#fff9da);border-bottom:1px solid #dcebe1;color:#155334}
+.botHead .botLogo{font:24px/1 Arial;border-radius:13px;box-shadow:0 4px 12px #0b8a4733}
+.botHead strong{font-size:17px;line-height:1.1}
+.botBadge{vertical-align:2px;margin-left:6px;font-size:9px;letter-spacing:.45px;background:#e2f8e9;border:1px solid #bce3cc;border-radius:5px;padding:2px 5px}
+#parkAI .botHead button{display:grid;place-items:center;background:#ffffffdc;border:1px solid #e2eae4;border-radius:9px;color:#41574b;padding:0;width:29px;height:31px;font-size:18px;font-weight:400}
+#parkAI .botHead button:hover,#parkAI .botChoices button:hover{background:#ddf9e7}
+.botHead button:first-of-type{margin-left:auto}
+.botLog{flex:1;min-height:0;padding:13px;overflow:auto;overscroll-behavior:contain;background:#f6fbf8;border-bottom:1px solid #e1ede6;font-size:13px;color:#202e27}
+.botIntro,.botBubble{padding:10px 12px;background:white;border:1px solid #e2ebe5;border-radius:15px 15px 15px 4px}
+.botBubble{padding:12px 13px;background:white;border:1px solid #e3eee9;box-shadow:0 1px 2px #04291107;border-radius:16px 16px 16px 5px}
+.botIntro strong{color:#08633a;font-size:15px}
+.botIntro p{margin:4px 0 12px}
+.botZones{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.botZones span{background:#effaf3;text-align:center;padding:7px 0;font-size:11px;color:#457059;border-radius:10px}
+.botZones b{display:block;font-size:13px;color:#097844}
+.botBubble{margin-top:10px;max-width:92%;width:fit-content;overflow-wrap:anywhere;white-space:pre-wrap}
+.botBubble small{margin-top:6px}
+.botSelf{background:#087647;color:white;margin-left:auto;border-radius:16px 16px 5px 16px}
+.botChoices{display:flex;gap:5px;flex-wrap:wrap;padding:9px 11px 0;max-width:305px}
+#parkAI .botChoices button{padding:4px 9px;border-radius:20px;background:#f5fcf7;border:1px solid #d7e7dd;color:#175f3e;font:11px/16px "Segoe UI",Arial,sans-serif}
+.botEntry{display:flex;margin:9px 11px 0;gap:7px}
+#parkAI .botEntry input{min-width:0;flex:1;font-size:14px;outline:0;border:1px solid #d5e2db;border-radius:11px;background:#f7fbf8;box-shadow:none;padding:0 11px;height:45px}
+#parkAI .botEntry input:focus{border-color:#91ceab}
+#parkAI .botEntry button{display:grid;place-items:center;padding:0;width:41px;height:45px;border:0;border-radius:11px;background:linear-gradient(140deg,#24c96a,#08823f);color:#fff}
+.botEntry button svg{width:22px;height:22px;stroke-width:1.5}
+#parkAI button:disabled{opacity:.55;cursor:wait}
+#parkAI .botPrivacy{font-size:10px;text-align:left;padding:6px 11px 9px}
+body:not(.client) main,body.client main{padding-bottom:94px}
+@media(max-width:640px){#parkAI{right:12px;bottom:max(12px,env(safe-area-inset-bottom))}#parkDialog{width:calc(100vw - 24px);height:min(555px,calc(100dvh - 34px))}#parkAI .botLaunch{padding:5px;border-radius:19px}.botLaunch>span:last-child{display:none}#parkAI .botEntry input{font-size:16px}}
+@media print{#parkAI{display:none}}

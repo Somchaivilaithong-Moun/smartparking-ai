@@ -1,0 +1,57 @@
+ĐƯA WEB LÊN RENDER: Mở README.md trước. Chạy CAP_NHAT_WEB.bat để gửi mã lên GitHub.
+
+SMARTPARKING AI  |  DATA MINDS
+Bãi An Phú, tầng B1  •  FastAPI + MySQL 8.4 + WebSocket
+
+1. Chạy trên Windows
+Giải nén vào thư mục riêng. Cài Python 3.12 và Docker Desktop, mở Docker Desktop ở chế độ Linux containers. Nhấp đúp KHOI_DONG.bat. Lần đầu cần mạng để tải các thành phần. Nếu trình duyệt mở sớm, chờ vài giây và tải lại http://localhost:8000.
+
+Hoặc mở PowerShell trong thư mục chứa Dockerfile và chạy lần lượt
+  python setup_env.py
+  docker compose up -d --build
+  docker compose ps
+  docker compose logs --tail 50 app
+
+Email quản lý là admin@smartparking.local. Mật khẩu tự sinh lần đầu nằm sau ADMIN_PASSWORD= trong .env. Chỉ tạo quản lý khi database chưa có quản lý. Đổi biến sau đó không đổi mật khẩu đã lưu. Không chia sẻ .env hay tải lên kho mã, không gửi mật khẩu quản lý cho khách.
+Kiểm tra http://localhost:8000/health trả về {"slots":68}. Dừng bằng docker compose stop và chạy lại bằng docker compose start. MySQL giữ dữ liệu trong volume parkingdata. Không xóa volume. Giữ bản sao lưu trước khi thay cấu hình.
+Bản cục bộ chỉ mở cho máy hiện tại. Không mở index.html trực tiếp.
+
+2. Kiểm tra hai vai trò
+• Cửa sổ thường đăng nhập quản lý. Cửa sổ ẩn danh chọn Đăng ký để tạo tài khoản khách với email riêng và mật khẩu từ 10 ký tự. Hai tab cùng cửa sổ dùng chung cookie.
+• Khách chọn Vé xe, nhập họ tên, biển số, gói linh hoạt, thời hạn và gửi đơn. Xem mã đơn trong Thanh toán.
+• Quản lý mở Thu vé, đối chiếu số tiền nhận tại quầy rồi xác nhận. Vé có hiệu lực ngay. Thử giữ B05 từ phía khách rồi xem sơ đồ 2D phía quản lý. Xác nhận đã đỗ, sau đó xác nhận xe ra. Có thể dùng biển số khác để kiểm tra vé cố định.
+• Quản lý mở Xe ra vào, nhập biển số xe vãng lai (ví dụ 51F-888.99) rồi bấm Cho xe vào. Xe xuất hiện trong danh sách Xe đang trong bãi kèm thời gian đỗ và tiền tạm tính. Bấm Cho xe ra để thu phí và in phiếu thu. Xem doanh thu, lưu lượng theo giờ và xuất Excel ở Báo cáo.
+• Thanh toán QR: khách chọn Chuyển khoản QR khi đăng ký, mã QR hiện ngay. Quét bằng điện thoại (hoặc bấm Mở liên kết thanh toán), giữ vân tay để xác nhận. Vé kích hoạt tự động, trang khách tự báo thành công. Cho xe ra cũng có lựa chọn Chuyển khoản QR. MindsBank là ngân hàng giả lập của đồ án, không có tiền thật.
+• Ô linh hoạt tự giải phóng khi hết 15 phút giữ mà khách chưa xác nhận. Vé cố định khóa ô riêng sau khi thu tiền. Ô chưa được đảm bảo khi đơn còn chờ. Nếu ô đã có xe, hủy đơn và chọn lại trước khi nhận tiền.
+• Vé tạo tại quầy có thể gắn với email khách đã đăng ký. Nếu để trống email, chỉ quản lý theo dõi vé đó. Không tự liên kết theo biển số.
+• Không có kết nối ngân hàng hay thu tiền tự động. Khách tự xác nhận đã đỗ, camera không xác định danh tính. Đăng ký tài khoản chưa xác minh email. Chỉ dùng dữ liệu học tập khi chia sẻ lớp.
+
+3. Render và TiDB Cloud
+Làm theo README.md. Chỉ dùng Dockerfile trên hosting. Gói mở đầu là Free, MySQL tương thích qua TLS, cổng 4000. Khi kiểm thử cục bộ với MySQL trên máy, dùng MYSQLHOST=127.0.0.1, MYSQLPORT, MYSQLDATABASE, MYSQLUSER, MYSQLPASSWORD, ADMIN_EMAIL, ADMIN_PASSWORD và COOKIE_SECURE=0. Không đặt biến RENDER trên máy cục bộ.
+
+4. Camera và trợ lý
+Chọn Camera AI, tải ảnh/video góc cao, vẽ vùng cho đúng từng mã ô và lưu. Mở vùng đã lưu nếu dùng lại cùng góc quay. YOLOv8n-OBB chạy trong trình duyệt. Ảnh và video không tải lên máy chủ. Đối chiếu hình, chọn từng thay đổi rồi xác nhận. Không ghi đè ô đang giữ, đã khóa hoặc có xe được ghi nhận thủ công. Kết quả chưa được đánh giá tại bãi Việt Nam.
+Bãi mới khởi tạo 68 ô trống. Đó là trạng thái khởi tạo, cần kiểm kê trước khi cho khách giữ chỗ. Dữ liệu LocalStorage của bản cũ không tự chuyển sang MySQL.
+Trợ lý quản lý hỗ trợ lệnh nhanh như Giữ B05, Hủy B05, Khóa A13, Mở A13 và tra cứu. Thay đổi cần xác nhận. Để dùng OpenAI, xem mục 4A bên dưới. Nếu muốn dùng Ollama thay thế, để trống OPENAI_API_KEY và chạy Ollama trên máy có đủ tài nguyên, tải mô hình bằng ollama pull qwen2.5:3b và thêm vào .env của Docker Desktop
+  OLLAMA_URL=http://host.docker.internal:11434
+  OLLAMA_MODEL=qwen2.5:3b
+Chạy docker compose up -d. Đảm bảo container truy cập được Ollama qua mạng riêng. Không công khai cổng Ollama. Khi thiếu mô hình hoặc dịch vụ gián đoạn, hệ thống vẫn tra cứu nhanh theo quy tắc. Máy chủ gửi câu hỏi và trạng thái ô đến Ollama, không đưa thông tin riêng tư vào câu hỏi. Mô hình không được ghi database.
+
+4A. Bật OpenAI cho quản lý và khách hàng (tối đa 5 lượt mỗi khách mỗi ngày)
+Dùng tài khoản API còn hạn mức. Khuyến nghị tạo khóa riêng cho SmartParking trên https://platform.openai.com/api-keys để có thể thu hồi riêng. Kiểm tra chi phí trên https://platform.openai.com/usage.
+• Trên hosting, mở Variables của dịch vụ web FastAPI. Thêm OPENAI_API_KEY với giá trị là khóa riêng và triển khai lại. Không đặt vào dịch vụ MySQL.
+• Nếu chạy trên Windows, sau khi có .env từ setup_env.py, thêm dòng OPENAI_API_KEY= rồi dán khóa sau dấu bằng trong .env. Lưu và chạy docker compose up -d --build. Không đưa khóa vào Dockerfile, web, Git, ảnh báo cáo hoặc ZIP.
+• OPENAI_MODEL mặc định gpt-6-luna. Nếu dự án API chưa được cấp quyền, có thể đặt biến này thành mô hình văn bản hỗ trợ Responses API mà bạn có quyền dùng.
+• OPENAI_DAILY_LIMIT mặc định 30 yêu cầu cho toàn bãi mỗi ngày theo giờ Việt Nam. Đặt 0 để khóa gọi OpenAI. Mỗi lần gửi tính một lượt kể cả khi lỗi. Giới hạn lượt không phải giới hạn tiền của tài khoản OpenAI. Các ứng dụng khác không chịu giới hạn này.
+• Mở Hỏi ParkAI và hỏi “Phân tích ưu điểm của từng loại vé giúp tôi”. Câu trả lời từ OpenAI có nhãn OpenAI. Câu hỏi tự do gửi nội dung bạn nhập và mã, số lượng, trạng thái ô. Không gửi thông tin cá nhân, khóa hoặc bí mật trong câu hỏi. Máy chủ có thể gửi kèm hai câu hỏi gần nhất. Không gửi ảnh camera hoặc danh sách khách. Lệnh nhanh và tra cứu một mã ô xử lý tại hệ thống. Khi lỗi, hệ thống hiển thị tra cứu nhanh và thông báo. OpenAI được ưu tiên nếu có khóa.
+• Muốn tắt hẳn, xóa OPENAI_API_KEY khỏi cấu hình và khởi động lại dịch vụ. Có thể thu hồi khóa riêng trên tài khoản API.
+
+5. Kiểm thử cho lập trình viên
+smoke.py ghi dữ liệu và thay đổi hạn giữ chỗ. Chỉ chạy trên database kiểm thử riêng mới, tuyệt đối không chạy trên dữ liệu đang sử dụng. Cài requirements.txt trên Python 3.12. Đặt biến môi trường như phần 3, COOKIE_SECURE=0 cho localhost. Chạy python -m uvicorn main:app --port 18642 và từ terminal thứ hai cùng biến môi trường chạy python smoke.py. Phần mềm tự tạo bảng theo schema.sql. Sơ đồ trong DATABASE.md.
+
+6. Thành phần và nguồn
+Mô hình https://huggingface.co/mobilint/YOLOv8n-obb
+Nguồn Ultralytics https://github.com/ultralytics/ultralytics
+ONNX Runtime Web 1.17.3 https://github.com/microsoft/onnxruntime
+Ảnh camera https://github.com/quanzz123/Parking-Spaces-Counter
+Giữ các tệp giấy phép và thông báo trong web/ai/. Kho ảnh camera không nêu rõ quyền phân phối lại. Nếu công khai, hãy thay web/ai/park.png bằng ảnh bạn có quyền sử dụng, cập nhật vùng trong vision.js, và kiểm tra điều kiện sử dụng của mô hình.

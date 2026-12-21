@@ -1,0 +1,41 @@
+name: smartparking
+services:
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: parking
+      MYSQL_USER: parking
+      MYSQL_PASSWORD: ${MYSQLPASSWORD:?Chay setup_env.py}
+      MYSQL_ROOT_PASSWORD: ${MYSQLROOT:?Chay setup_env.py}
+    volumes:
+      - parkingdata:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysql -h127.0.0.1 -uparking -p\"$$MYSQL_PASSWORD\" parking -e 'SELECT 1'"]
+      interval: 5s
+      timeout: 6s
+      retries: 35
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      MYSQLHOST: mysql
+      MYSQLPORT: 3306
+      MYSQLUSER: parking
+      MYSQLDATABASE: parking
+      MYSQLPASSWORD: ${MYSQLPASSWORD}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:?Chay setup_env.py}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Chay setup_env.py}
+      COOKIE_SECURE: "0"
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-6-luna}
+      OPENAI_DAILY_LIMIT: ${OPENAI_DAILY_LIMIT:-30}
+      OLLAMA_URL: ${OLLAMA_URL:-}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:3b}
+    ports:
+      - "127.0.0.1:8000:8000"
+volumes:
+  parkingdata:

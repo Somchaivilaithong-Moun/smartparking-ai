@@ -1,0 +1,33 @@
+services:
+  - type: web
+    name: smartparking-dataminds
+    runtime: docker
+    branch: main
+    region: singapore
+    plan: free
+    autoDeployTrigger: commit
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /live
+    envVars:
+      - key: MYSQLHOST
+        sync: false
+      - key: MYSQLPORT
+        value: "4000"
+      - key: MYSQLUSER
+        sync: false
+      - key: MYSQLDATABASE
+        sync: false
+      - key: MYSQLPASSWORD
+        sync: false
+      - key: MYSQL_TLS
+        value: "1"
+      - key: COOKIE_SECURE
+        value: "1"
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: OPENAI_MODEL
+        value: gpt-6-luna
+      - key: OPENAI_DAILY_LIMIT
+        value: "30"

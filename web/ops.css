@@ -1,0 +1,150 @@
+/* Xe ra vào, phiếu thu, báo cáo */
+.navCount{margin-left:auto;font-style:normal;font-size:11.5px;font-weight:700;background:#ffe4e5;color:#c4283a;border-radius:20px;padding:1px 8px}
+body.iconsOnly .navCount{position:absolute;margin:0;transform:translate(16px,-12px);padding:0 5px}
+.gateKpi{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:18px}
+.gateKpi>div{background:white;border:1px solid #dfe7e2;border-radius:18px;padding:15px 17px;display:flex;align-items:center;gap:13px;box-shadow:0 3px 7px #10352306}
+.gateKpi i{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;flex:none}
+.gateKpi span{font-size:13px;color:#617269;display:flex;flex-direction:column}
+.gateKpi b{font-size:23px;line-height:1.2}
+.gateLayout{display:grid;grid-template-columns:minmax(280px,360px) 1fr;gap:16px;margin-bottom:18px;align-items:start}
+.gateForm label{margin-top:4px;margin-bottom:12px;font-weight:600}
+.gateForm input,.gateForm select{width:100%;margin-top:6px;font-weight:600}
+.gateForm input[name=plate]{font-size:22px;letter-spacing:1px;text-transform:uppercase;text-align:center;padding:14px;border:2px solid #cfe3d6;background:#f8fcf9}
+.gateForm input[name=plate]:focus{outline:none;border-color:#40e341;box-shadow:0 0 0 4px #40e34126}
+.gateForm .go{padding:14px;font-size:15px}
+.gateHint{font-size:13px;margin:0 0 6px;padding:9px 11px;border-radius:10px;background:#f2f6f3;color:#55665d}
+.gateHint.ok{background:#e4faeb;color:#13733a}.gateHint.bad{background:#ffedef;color:#b42335}
+.tariff{display:flex;gap:9px;align-items:flex-start;font-size:12.5px;color:#617269;margin-top:14px;padding-top:12px;border-top:1px dashed #dfe7e2}
+.tariff svg{width:16px;height:16px;margin-top:2px}
+.gateSearch{width:200px;padding:8px 11px;font-size:14px}
+.vrow{display:grid;grid-template-columns:1.25fr .55fr .9fr 1fr 1fr 1fr 110px;gap:10px;align-items:center;padding:10px 8px;border-bottom:1px solid #eef3ef;font-size:14px}
+.vrow.hist{grid-template-columns:.8fr 1.2fr .5fr .9fr 1.25fr 1.25fr .95fr .9fr}
+.vrow.vhead{background:#f4f7f6;border-radius:10px;border:0;font-size:12.5px;color:#617269;font-weight:600}
+.vrow:not(.vhead):hover{background:#f8fbf9}
+.vrow small{color:#8a9890}
+.plate{font-family:ui-monospace,Consolas,monospace;letter-spacing:.5px;background:#f7faf8;border:1.5px solid #c9d6ce;border-radius:7px;padding:3px 8px;width:max-content;font-size:14px}
+.tag.blue{background:#e7f1ff;color:#1a5fc7}
+.exitBtn{padding:7px 10px;font-size:13px;background:#fff3f4;color:#b42335;border-color:#ffd3d8}
+.exitBtn:hover{background:#ffe4e7}
+.gateHistory .bar select{padding:8px 10px;font-size:14px}
+.histSum{display:flex;gap:10px;flex-wrap:wrap;margin:2px 0 12px}
+.histSum span{background:#f4f7f6;border-radius:9px;padding:6px 11px;font-size:13px}
+.blank{text-align:center;color:#617269;padding:26px 10px}
+.blank svg{width:34px;height:34px;color:#9fb5a8}.blank h3{margin:8px 0 4px;color:#14261e}
+/* phiếu thu */
+.receiptCard{border:1.5px dashed #c9d6ce;border-radius:14px;padding:16px 18px;margin:8px 0 14px;background:#fcfefd}
+.receiptCard .line{justify-content:space-between;padding:6px 0;font-size:14.5px;border-bottom:1px dotted #e1e9e4}
+.receiptCard .line span{color:#617269}
+.receiptCard .total{border:0;border-top:2px solid #14261e;margin-top:6px;padding-top:10px;font-size:17px}
+.receiptCard .total b{font-size:22px;color:#0b7a3b}
+.receiptCard h3{text-align:center;margin:12px 0 2px;letter-spacing:.5px}
+.receiptCard .center{display:block;text-align:center;margin:4px 0 8px}
+.rHead{display:flex;gap:10px;align-items:center;justify-content:center}
+.rHead>b{background:#1fc35a;color:white;border-radius:9px;width:32px;height:32px;display:grid;place-items:center;font-size:19px}
+.rHead small{display:block}
+dialog .row .go,dialog .row>button{flex:1}
+@media print{body.printing>*:not(dialog){display:none!important}body.printing dialog{box-shadow:none;position:static;width:80mm;padding:0}body.printing dialog>*:not(#printable){display:none!important}body.printing #printable{border:0}}
+/* báo cáo */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:18px}
+.kpis article{padding:16px 18px;display:flex;flex-direction:column;gap:2px}
+.kpis i svg{width:22px;height:22px}
+.kpis span{font-size:13px;color:#617269;margin-top:6px}
+.kpis strong{font-size:25px;letter-spacing:-.5px}
+.kpis small{font-size:12px}
+.chart{width:100%;height:auto;display:block}
+.chart text{font-size:11px;fill:#7b8a82;font-family:inherit}
+.chart rect{transition:opacity .15s}.chart rect:hover{opacity:.75}
+.chartKey{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:#55665d;margin-top:6px}
+.chartKey i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+#reportBox .tabs button{padding:6px 10px;font-size:12.5px}
+@media(max-width:1150px){.gateLayout{grid-template-columns:1fr}.kpis,.gateKpi{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:850px){.vrow{grid-template-columns:1.2fr .6fr 1fr 1fr auto}.vrow>:nth-child(3),.vrow>:nth-child(4){display:none}.vrow.hist{grid-template-columns:1.2fr .6fr 1fr 1fr}.vrow.hist>:nth-child(1),.vrow.hist>:nth-child(4),.vrow.hist>:nth-child(6),.vrow.hist>:nth-child(7){display:none}.gateSearch{width:140px}}
+@media(max-width:560px){.kpis,.gateKpi{grid-template-columns:1fr 1fr;gap:10px}.gateKpi>div{padding:12px;flex-direction:column;align-items:flex-start;gap:6px}.gateKpi b{font-size:19px}.kpis strong{font-size:20px}}
+form.gateForm{display:block}
+.vrow>.tag,.vrow>.spotCode,.vrow>.plate{justify-self:start}
+.vrow>.exitBtn{justify-self:end}
+/* ---------- Thanh toán QR ---------- */
+.payBox{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center;margin:4px 0 10px}
+.qrWrap{position:relative;padding:12px;border-radius:18px;background:white;border:1.5px solid #dfe7e2;box-shadow:0 6px 18px #0b3b2214}
+.qrWrap img{display:block;width:210px;height:210px}
+.qrBrand{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:white;padding:4px;border-radius:10px}
+.qrBrand b{display:grid;place-items:center;width:34px;height:34px;border-radius:8px;background:#1fc35a;color:white;font-size:20px}
+.payInfo small{color:#617269}
+.payInfo>strong{display:block;font-size:28px;letter-spacing:-.5px;color:#0b7a3b;margin-bottom:6px}
+.payInfo .line{justify-content:space-between;padding:6px 0;border-bottom:1px dotted #e1e9e4;font-size:13.5px}
+.payInfo .line span{color:#617269;flex:none}.payInfo .line b{text-align:right;word-break:break-word}
+.payState{display:flex;align-items:center;gap:9px;margin-top:12px;padding:10px 12px;border-radius:12px;background:#fff8e6;color:#8a5200;font-size:13.5px}
+.payState.bad{background:#ffedef;color:#b42335}
+.pulse{width:10px;height:10px;border-radius:50%;background:#f0a500;flex:none;animation:payPulse 1.2s ease-in-out infinite}
+@keyframes payPulse{0%,100%{box-shadow:0 0 0 0 #f0a50066}50%{box-shadow:0 0 0 7px #f0a50000}}
+.paySteps{margin:6px 0 12px;padding-left:20px;font-size:13.5px;color:#46574e}
+.paySteps li{margin:4px 0}.paySteps.big li{margin:10px 0;font-size:14.5px}
+.payLink{font-size:13.5px;font-weight:600;color:#097230;text-decoration:none;padding:10px 4px}
+.payChoice{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.payChoice button{justify-content:flex-start;text-align:left;padding:14px}
+.payChoice button span{display:flex;flex-direction:column}.payChoice small{font-weight:500;font-size:12px;opacity:.8}
+.payCta{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:12px 0;padding:14px 16px;border-radius:14px;background:linear-gradient(120deg,#e9fbef,#f3fbff);border:1px solid #cdeedb}
+.payCta>div{display:flex;gap:12px;align-items:flex-start;flex:1;min-width:220px}
+.payCta svg{color:#0b7a3b;margin-top:2px}.payCta span{display:flex;flex-direction:column}.payCta small{color:#55665d}
+.paidMark{width:78px;height:78px;border-radius:50%;background:#e4faeb;color:#14a05a;display:grid;place-items:center;margin:6px auto}
+.paidMark svg{width:42px;height:42px}
+.center{text-align:center}
+.qrTag{font-style:normal;font-size:10.5px;background:#e7f1ff;color:#1a5fc7;border-radius:5px;padding:1px 5px;margin-left:4px;vertical-align:1px}
+.rules{padding-left:18px;margin:4px 0;font-size:14px;line-height:1.6}
+@media(max-width:600px){.payBox{grid-template-columns:1fr;justify-items:center;gap:12px}.payInfo{width:100%}.qrWrap img{width:200px;height:200px}.payChoice{grid-template-columns:1fr}}
+/* ---------- Footer ---------- */
+footer.appFoot{display:grid;grid-template-columns:auto 1fr auto;gap:10px 24px;align-items:center;margin-top:24px;padding:16px 20px;background:white;border:1px solid #dfe7e2;border-radius:18px;font-size:13px;color:#617269}
+.fBrand{display:flex;align-items:center;gap:10px}
+.fBrand>b{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#1fc35a;color:white;font-size:19px;flex:none}
+.fBrand strong{display:block;color:#14261e;font-size:14.5px}.fBrand small{font-size:12px}
+.fLinks{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}
+.fLinks .simple{font-size:13px;padding:6px 10px}
+.fMeta{display:flex;gap:14px;flex-wrap:wrap;justify-content:flex-end}
+.fMeta span{display:inline-flex;align-items:center;gap:5px}.fMeta svg{width:15px;height:15px}
+.fCopy{grid-column:1/-1;border-top:1px solid #eef3ef;padding-top:10px;font-size:12px;text-align:center}
+.client footer.siteFoot{display:block;margin:34px 0 0;padding:28px 26px 16px;background:#063a22;color:#cfe8d9;border-radius:22px;font-size:13.5px}
+.siteFoot .fGrid{display:grid;grid-template-columns:1.5fr 1fr 1fr 1.2fr;gap:26px}
+.siteFoot .fBrand strong{color:white}.siteFoot .fBrand small{color:#a9cdb8}
+.siteFoot p{margin:10px 0 0;line-height:1.55}
+.siteFoot h4{margin:4px 0 10px;color:white;font-size:14px;letter-spacing:.3px}
+.siteFoot .fl{display:block;border:0;background:none!important;color:#cfe8d9;padding:4px 0;font-weight:500;font-size:13.5px;box-shadow:none}
+.siteFoot .fl:hover{color:#7cf27e}
+.payBadges{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.payBadges span{display:inline-flex;align-items:center;gap:6px;background:#ffffff14;border:1px solid #ffffff22;border-radius:9px;padding:6px 10px;font-size:12.5px}
+.payBadges svg{width:15px;height:15px}
+.siteFoot .fBottom{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:22px;padding-top:12px;border-top:1px solid #ffffff1f;font-size:12.5px;color:#a9cdb8}
+.siteFoot .fBottom .simple{color:#7cf27e!important;background:none!important}
+@media(max-width:1000px){footer.appFoot{grid-template-columns:1fr;justify-items:center;text-align:center}.fMeta{justify-content:center}.siteFoot .fGrid{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.siteFoot .fGrid{grid-template-columns:1fr 1fr;gap:18px}.siteFoot .fGrid>div:first-child,.siteFoot .fGrid>div:last-child{grid-column:1/-1}.client footer.siteFoot{padding:22px 18px 14px;border-radius:18px}}
+.payInfo .line{display:flex!important;flex-wrap:nowrap;align-items:baseline}
+.moreRows{display:block;margin:12px auto 0}
+
+/* Danh sách xe: tự chuyển sang dạng thẻ theo chiều rộng khung (điện thoại, máy tính bảng, cửa sổ hẹp) */
+.gateList .pad,.gateHistory .pad{container-type:inline-size}
+.vrow>*{min-width:0;white-space:nowrap}
+.vrow [data-since],.vrow [data-fee]{white-space:nowrap}
+.exitBtn{white-space:nowrap}
+@container (max-width:720px){
+ .vhead{display:none!important}
+ .gateList .vrow:not(.vhead){grid-template-columns:auto 1fr auto;grid-template-areas:"p p f" "s d b";gap:8px 10px;padding:12px 4px}
+ .gateList .vrow>:nth-child(1){grid-area:p}
+ .gateList .vrow>:nth-child(2){grid-area:s}
+ .gateList .vrow>:nth-child(5){grid-area:d;align-self:center;color:#55665d;font-size:13px;display:block!important}
+ .gateList .vrow>:nth-child(6){grid-area:f;justify-self:end;align-self:center;font-size:16px;display:block!important}
+ .gateList .vrow>:nth-child(7){grid-area:b;justify-self:end}
+ .gateList .vrow>:nth-child(3),.gateList .vrow>:nth-child(4){display:none!important}
+ .vrow.hist:not(.vhead){grid-template-columns:auto auto 1fr;grid-template-areas:"p s f" "t t t";gap:6px 10px;padding:12px 4px}
+ .vrow.hist>*{display:none!important}
+ .vrow.hist>:nth-child(2){grid-area:p;display:block!important}
+ .vrow.hist>:nth-child(3){grid-area:s;display:block!important;align-self:center}
+ .vrow.hist>:nth-child(8){grid-area:f;justify-self:end;align-self:center;display:block!important}
+ .vrow.hist>:nth-child(5){grid-area:t;font-size:12.5px;color:#617269;display:block!important}
+ .vrow.hist>:nth-child(5):before{content:"Vào "}
+ .plate{font-size:13.5px;padding:3px 7px}
+ .exitBtn{padding:7px 12px;font-size:13px}
+}
+@media(max-width:640px){
+ .gateList .bar{flex-wrap:wrap}.gateList .gateSearch{width:100%}
+ .gateHistory .bar .row{width:100%}.gateHistory .gateSearch{flex:1;width:auto}
+ .gateKpi b{font-size:18px}
+}
