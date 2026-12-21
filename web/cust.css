@@ -153,3 +153,19 @@ body.client{overflow-x:clip}
 form#renewF{display:block}
 #renewF .payment{display:block;margin-top:8px}
 .renewOpts b{white-space:nowrap}
+/* Bảng giá: thẻ trắng có đường kẻ */
+.planCard,.planCard.hot{background:white;color:#0a2a1c;border:1px solid #dbe8df;padding:0;display:flex;flex-direction:column}
+.planCard.hot{border:2px solid #22c55e;box-shadow:0 14px 34px #16a34a1f}
+.planCard.hot .sub,.planCard.hot li{color:#46574e}
+.planCard>h3{padding:24px 26px 0}
+.planCard>.sub{padding:4px 26px 18px;margin:0;border-bottom:1px solid #e6efe9}
+.planCard.hot>.sub{border-bottom-color:#cdeed8}
+.planCard .price{margin:0;padding:18px 26px;background:#f6faf7;border-bottom:1px solid #e6efe9;color:#063a22}
+.planCard.hot .price{background:#ecfbf1;border-bottom-color:#cdeed8;color:#0b7a3b}
+.planCard ul{margin:0;padding:8px 26px;flex:1}
+.planCard li{padding:11px 0 11px 28px;border-bottom:1px dashed #e3ece6}
+.planCard li:last-child{border-bottom:0}
+.planCard li:before{top:15px}
+.planCard .go{margin:0 26px 24px;width:calc(100% - 52px)}
+.planCard.hot>span:first-child{background:#22c55e!important;color:white!important}
+@media(max-width:560px){.planCard>h3{padding:18px 18px 0}.planCard>.sub,.planCard .price,.planCard ul{padding-left:18px;padding-right:18px}.planCard .go{margin:0 18px 18px;width:calc(100% - 36px)}}

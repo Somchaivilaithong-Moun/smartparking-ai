@@ -204,3 +204,6 @@ body:not(.client) main>footer.appFoot:before{content:"";display:block;height:28p
 /* Mở rộng vùng nội dung khách hàng */
 .client main{max-width:1680px!important;padding-left:clamp(14px,2.5vw,48px)!important;padding-right:clamp(14px,2.5vw,48px)!important}
 .fInner{max-width:1680px;padding:0 clamp(14px,2.5vw,48px)}
+/* Thu hẹp nhẹ vùng nội dung */
+.client main{max-width:1520px!important}
+.fInner{max-width:1520px}
