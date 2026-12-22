@@ -12,7 +12,7 @@ const GEO=(()=>{
   if(g?.in)return 'https://www.google.com/maps/dir/?api=1&destination='+g.in.lat+','+g.in.lng+'&travelmode=driving'
   return null
  }
- function go(){const u=mapsUrl();if(!u)return toast('Bãi xe chưa thiết lập vị trí. Vui lòng gọi hotline 0818 070 778.');window.open(u,'_blank','noopener')}
+ function openMaps(){const u=mapsUrl();if(!u)return toast('Bãi xe chưa thiết lập vị trí. Vui lòng gọi hotline 0818 070 778.');window.open(u,'_blank','noopener')}
  function guide(id){
   const run=()=>{try{LOT.setMode('2d')}catch{};setTimeout(()=>{const m=document.querySelector('.lotMap');if(m){m.scrollIntoView({behavior:'smooth',block:'start'});LOT.focusSlot(id)}},120)}
   if(location.hash!='#timcho'){visit('timcho');setTimeout(run,350)}else run()
@@ -99,5 +99,5 @@ const GEO=(()=>{
  function here(){if(!navigator.geolocation)return toast('Trình duyệt không hỗ trợ định vị.');navigator.geolocation.getCurrentPosition(p=>{st.view=[[p.coords.latitude,p.coords.longitude],18];if(map){map.remove();map=null}place([p.coords.latitude,p.coords.longitude])},()=>toast('Chưa được phép dùng vị trí. Hãy tìm địa chỉ hoặc chạm trên bản đồ.'),{enableHighAccuracy:true,timeout:8000})}
  function preview(){if(st.in)window.open('https://www.google.com/maps/search/?api=1&query='+st.in[0]+','+st.in[1],'_blank','noopener')}
  async function save(){if(!st.in)return;const d={in:{lat:st.in[0],lng:st.in[1]},address:st.address};if(st.out)d.out={lat:st.out[0],lng:st.out[1]};await send('geo',d);st.open=false;if(map){map.remove();map=null}}
- return {mapsUrl,go,guide,trip,admin,mount,openSetup,closeSetup,mode,search,choose,here,preview,save}
+ return {mapsUrl,go:openMaps,guide,trip,admin,mount,openSetup,closeSetup,mode,search,choose,here,preview,save}
 })()
