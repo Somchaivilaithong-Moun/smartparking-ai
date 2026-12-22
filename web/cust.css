@@ -262,3 +262,9 @@ form#renewF{display:block}
 .renewOpts label.yr span{background:linear-gradient(150deg,#fffbe6,#f1fcf4);border-color:#f5d76e!important}
 @media(max-width:700px){.termPick,.renewOpts{grid-template-columns:repeat(2,1fr)!important;row-gap:14px}.yearBar{width:calc(100% - 36px);margin:12px 18px 0}}
 @media(prefers-reduced-motion:reduce){.saveTag,.yearBar{animation:none}}
+/* Ảnh minh họa thanh toán */
+.payArt{display:grid;place-items:center;min-height:200px;border-radius:18px;background:radial-gradient(circle at 50% 60%,#e7f9ee,#f4fbf6 70%);overflow:hidden}
+.payArt img{width:min(100%,340px);height:auto;display:block;filter:drop-shadow(0 14px 22px #1e293b1f);animation:payFloat 3.2s ease-in-out infinite}
+@keyframes payFloat{50%{transform:translateY(-6px)}}
+@media(prefers-reduced-motion:reduce){.payArt img{animation:none}}
+@media(max-width:660px){.payArt{margin-bottom:16px;min-height:0;padding:10px}}
