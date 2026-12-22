@@ -4,6 +4,7 @@
 !requirements.txt
 !schema.sql
 !main.py
+!export_xlsx.py
 **/.env*
 **/*.pem
 **/*.key
