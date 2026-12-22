@@ -76,7 +76,7 @@ function showReceipt(r){
   ['Thanh toán vé tháng','<span class="paidTag">✓ Đã thanh toán'+(r.pass_method=='transfer'?' · QR':r.pass_method=='cash'?' · tiền mặt':'')+'</span>'],
   ['Giờ vào',r.entered],['Giờ ra',r.left],['Thời gian đỗ',spanText(r.minutes)]
  ]:[['Biển số',esc(plateFmt(r.plate))],['Vị trí',r.slot],['Loại vé',kindName(r.kind)],['Giờ vào',r.entered],['Giờ ra',r.left],['Thời gian đỗ',spanText(r.minutes)],...(r.fee?[['Hình thức',r.method=='qr'?'Chuyển khoản QR':'Tiền mặt']]:[]),...(r.txn?[['Mã giao dịch',r.txn]]:[])]
- const html='<div class="receiptCard'+(pass?' passRc':'')+'" id="printable"><div class="rHead"><b>P</b><div><strong>SmartParking AI</strong><small>Bãi xe An Phú · Tầng B1</small></div></div><h3>'+(pass?'PHIẾU XÁC NHẬN GỬI XE':'PHIẾU THU PHÍ GỬI XE')+'</h3><small class="center">'+no+'</small>'
+ const html='<div class="receiptCard'+(pass?' passRc':'')+'" id="printable"><div class="rHead"><b class="lg"><img src="assets/logo.webp" alt="SmartParking AI"></b><div><strong>SmartParking AI</strong><small>Bãi xe An Phú · Tầng B1</small></div></div><h3>'+(pass?'PHIẾU XÁC NHẬN GỬI XE':'PHIẾU THU PHÍ GỬI XE')+'</h3><small class="center">'+no+'</small>'
   +rows.map(([a,b])=>'<div class="line"><span>'+a+'</span><b>'+b+'</b></div>').join('')
   +'<div class="line total"><span>'+(pass?'Phí phát sinh':'Thành tiền')+'</span><b>'+vnd(r.fee)+'</b></div><small class="center">'+(pass?'Chi phí gửi xe đã được bao gồm trong vé tháng còn hiệu lực.':'Cảm ơn quý khách. Hẹn gặp lại!')+'</small></div>'
  modal('Xe đã ra · '+r.slot,html+'<div class="row">'+go(ic(4)+(pass?' In phiếu xác nhận':' In phiếu thu'),'printReceipt()')+btn('Đóng','dlg.close()')+'</div>')
@@ -149,7 +149,7 @@ async function payQR(target){
  let p
  try{p=await api('pay/create',target)}catch(e){return modal('Chưa thể tạo mã thanh toán',esc(e.message))}
  const isVisit=p.kind=='visit'
- modal(isVisit?'Thu phí bằng QR · '+p.slot:'Thanh toán vé tháng','<div class="payBox" data-pid="'+p.id+'"><div class="qrWrap"><img src="/api/pay/qr/'+p.token+'.svg" width="230" height="230" alt="Mã QR thanh toán '+p.id+'"><span class="qrBrand"><b>P</b></span></div>'
+ modal(isVisit?'Thu phí bằng QR · '+p.slot:'Thanh toán vé tháng','<div class="payBox" data-pid="'+p.id+'"><div class="qrWrap"><img src="/api/pay/qr/'+p.token+'.svg" width="230" height="230" alt="Mã QR thanh toán '+p.id+'"><span class="qrBrand"><b class="lg"><img src="assets/logo.webp" alt="SmartParking AI"></b></span></div>'
   +'<div class="payInfo"><small>Số tiền</small><strong>'+vnd(p.amount)+'</strong>'
   +'<div class="line"><span>Người nhận</span><b>'+esc(p.owner)+'</b></div><div class="line"><span>Ngân hàng</span><b>'+esc(p.bank)+' · '+esc(p.account)+'</b></div><div class="line"><span>Nội dung</span><b>'+esc(p.content)+'</b></div>'+(isVisit?'<div class="line"><span>Biển số</span><b>'+esc(plateFmt(p.plate))+'</b></div>':'')
   +'<div class="payState" id="payState"><i class="pulse"></i><span>Đang chờ thanh toán · còn <b id="payLeft">'+payTimer(p)+'</b></span></div></div></div>'
@@ -187,13 +187,13 @@ const contact={address:'Khu đô thị An Phú, TP. Thủ Đức, TP. Hồ Chí 
 function siteFooter(){
  const y=new Date().getFullYear()
  if(!guest()){const me=db.me?.email||'Quản lý',d0=new Date(),tm=String(d0.getHours()).padStart(2,'0')+':'+String(d0.getMinutes()).padStart(2,'0')+' '+String(d0.getDate()).padStart(2,'0')+'/'+String(d0.getMonth()+1).padStart(2,'0')
-  return '<footer class="appFoot adminFoot"><div class="fInner"><div class="fBrand"><b>P</b><span><strong>SmartParking AI · Quản lý</strong><small>Bảng điều khiển vận hành bãi An Phú B1</small></span></div>'
+  return '<footer class="appFoot adminFoot"><div class="fInner"><div class="fBrand"><b class="lg"><img src="assets/logo.webp" alt="SmartParking AI"></b><span><strong>SmartParking AI · Quản lý</strong><small>Bảng điều khiển vận hành bãi An Phú B1</small></span></div>'
   +'<div class="fLinks">'+btn('Quy trình vận hành','opsGuideModal()','simple')+btn('Biểu phí áp dụng','tariffModal()','simple')+btn('Báo cáo','jump(6)','simple')+btn('Xuất Excel','exportVisits()','simple')+'</div>'
   +'<div class="fMeta"><span class="sysOk"><i></i>Hệ thống hoạt động</span><span>Ca trực · '+esc(me)+'</span></div></div>'
   +'<div class="fCopy">© '+y+' SmartParking AI · Bảng quản lý nội bộ · Cập nhật '+tm+' · Hỗ trợ kỹ thuật: Data Minds</div></footer>'}
  const perks=[[13,'Giữ chỗ 15 phút','Chọn ô trống ngay trên điện thoại'],[4,'Thanh toán QR','Vé kích hoạt tự động, không chờ quầy'],[1,'Camera AI 24/7','Nhận diện xe, giám sát liên tục'],[10,'Gia hạn dễ dàng','Cộng tiếp ngày từ hạn cũ']]
  return '<div class="perkStrip"><div class="fInner">'+perks.map(([n,t,d])=>'<div><i>'+ic(n)+'</i><span><b>'+t+'</b><small>'+d+'</small></span></div>').join('')+'</div></div>'
-  +'<footer class="siteFoot"><div class="fInner"><div class="fGrid"><div class="fAbout"><div class="fBrand"><b>P</b><span><strong>SmartParking <em>AI</em></strong><small>Bãi xe An Phú · Tầng B1</small></span></div><p>Tìm chỗ, giữ chỗ và thanh toán gửi xe ngay trên điện thoại. 68 ô đỗ, giám sát camera AI 24/7.</p><div class="payBadges"><span>'+ic(4)+'Chuyển khoản QR</span><span>'+ic(10)+'Tiền mặt</span></div></div>'
+  +'<footer class="siteFoot"><div class="fInner"><div class="fGrid"><div class="fAbout"><div class="fBrand"><b class="lg"><img src="assets/logo.webp" alt="SmartParking AI"></b><span><strong>SmartParking <em>AI</em></strong><small>Bãi xe An Phú · Tầng B1</small></span></div><p>Tìm chỗ, giữ chỗ và thanh toán gửi xe ngay trên điện thoại. 68 ô đỗ, giám sát camera AI 24/7.</p><div class="payBadges"><span>'+ic(4)+'Chuyển khoản QR</span><span>'+ic(10)+'Tiền mặt</span></div></div>'
   +'<div><h4>Dịch vụ</h4>'+btn('Tìm chỗ đỗ',"visit('timcho')",'fl')+btn('Đăng ký vé tháng',"visit('dangky')",'fl')+btn('Xe của tôi',"visit('xecuatoi')",'fl')+btn('Thanh toán',"visit('thanhtoan')",'fl')+'</div>'
   +'<div><h4>Hỗ trợ khách hàng</h4>'+btn('Hướng dẫn gửi xe','guideModal()','fl')+btn('Bảng giá','tariffModal()','fl')+btn('Quy định bãi xe','policyModal()','fl')+btn('Câu hỏi thường gặp',"visit('hotro')",'fl')+'</div>'
   +'<div><h4>Liên hệ</h4><p>'+contact.address+'</p><p>Hotline <b>'+contact.hotline+'</b></p><p>'+contact.email+'</p><p>'+contact.hours+'</p></div></div>'

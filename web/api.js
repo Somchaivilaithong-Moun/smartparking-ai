@@ -8,7 +8,7 @@ async function api(path,data){
 let socket, retry, refreshing=false
 function loginScreen(reg=false){
  parkBot.reset();messages=[];db=null;clearTimeout(retry);socket?.close();dlg.close();nav.innerHTML='';document.body.className='client'
- main.innerHTML=`<section class="access"><div><div class="brand"><b>P</b>SmartParking AI</div>
+ main.innerHTML=`<section class="access"><div><div class="brand"><b class="lg"><img src="assets/logo.webp" alt="SmartParking AI"></b>SmartParking AI</div>
  <h1>Chỗ đỗ của bạn<br>tại An Phú</h1><p>Tầng B1 &nbsp; · &nbsp; 68 ô đỗ &nbsp; · &nbsp; Khu A, B, C</p>
  ${road('B05')}</div><article><h2>${reg?'Tạo tài khoản khách hàng':'Đăng nhập'}</h2>
  <p class="muted">${reg?'Đăng ký vé tháng và giữ chỗ ngay trên điện thoại.':'Dành cho khách hàng và ban quản lý bãi xe.'}</p>

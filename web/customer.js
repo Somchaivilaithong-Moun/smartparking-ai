@@ -12,7 +12,7 @@ function notices(){if(!user())return visit('thanhtoan')
 }
 function client(){
  const p=user(),hash=location.hash,reg=hash=='#dangky',pay=hash=='#thanhtoan'
- main.innerHTML=`<header class="top"><button class="brand" onclick="visit('khach')"><b>P</b>SmartParking AI</button>
+ main.innerHTML=`<header class="top"><button class="brand" onclick="visit('khach')"><b class="lg"><img src="assets/logo.webp" alt="SmartParking AI"></b>SmartParking AI</button>
  <nav>${[['khach','Trang chủ',0],['dangky','Vé xe',4],['thanhtoan','Thanh toán',4]].map(([k,t,n])=>btn((k=='khach'?ic(0):k=='dangky'?ic(3):ic(n))+'<span>'+t+'</span>',"visit('"+k+"')",(k=='khach'?!reg&&!pay:hash=='#'+k)?'current':'')).join('')}</nav>
  <div class="row"><button class="bell" aria-label="Thông báo" onclick="notices()">${ic(8)}</button><button class="profile" aria-label="Đổi xe và tài khoản" onclick="account()"><span class="face"></span><span>${esc(p?customerLabel(p):db.me.email)}</span>⌄</button></div></header>
  ${reg?gateBanner()+registration():pay?'<h1>Thanh toán & biên nhận</h1><p class="sub">Theo dõi trạng thái đăng ký và lịch sử vé tháng.</p>'+orders(false)+parkHistory():p?myPass():welcome()}

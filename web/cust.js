@@ -22,7 +22,7 @@ function client(){
  const p=user(),hash=location.hash,cur=cRoute()
  const nav=cMenu.filter(m=>m[0]!='hotro').map(([k,t,i,d])=>'<button class="'+(cur==k?'current':'')+'" onclick="visit(\''+k+'\')" title="'+d+'">'+ci(i)+'<span>'+t+'</span></button>').join('')
  const pages={khach:()=>homeTiles()+(p?myPass():welcome()),timcho:findPage,xecuatoi:carsPage,vethang:()=>hash=='#dangky'?gateBanner()+registration():passPage(),thanhtoan:()=>pageHead('Thanh toán & hóa đơn','Quét mã QR để thanh toán, xem biên nhận và hóa đơn vé tháng.')+orders(false),lichsu:historyPage,hotro:supportPage}
- main.innerHTML=`<header class="top cTop"><button class="brand" onclick="visit('khach')"><b>P</b>SmartParking AI</button>
+ main.innerHTML=`<header class="top cTop"><button class="brand" onclick="visit('khach')"><b class="lg"><img src="assets/logo.webp" alt="SmartParking AI"></b>SmartParking AI</button>
  <nav class="cNav">${nav}</nav>
  <div class="row"><button class="bell" aria-label="Thông báo" onclick="notices()">${ic(8)}</button><button class="profile" aria-label="Tài khoản" aria-haspopup="menu" aria-expanded="false" onclick="account()"><span class="face"></span><span>${esc(p?customerLabel(p):db.me.email)}</span>⌄</button></div></header>
  <div class="cPage" key="${cur}">${pages[cur]()}</div>
@@ -39,7 +39,7 @@ function moreSheet(){
  const grp=(t,ks)=>'<p class="cdSec">'+t+'</p>'+ks.map(item).join('')
  const d=document.createElement('div');d.id='cDrawer'
  d.innerHTML='<div class="cdBack" onclick="closeDrawer()"></div><div class="cdPanel" role="dialog" aria-modal="true" aria-label="Menu">'
-  +'<div class="cdHead"><span class="cdBrand"><b>P</b>SmartParking <em>AI</em></span><button type="button" class="cdClose" aria-label="Đóng menu" onclick="closeDrawer()">✕</button></div>'
+  +'<div class="cdHead"><span class="cdBrand"><b class="lg"><img src="assets/logo.webp" alt="SmartParking AI"></b>SmartParking <em>AI</em></span><button type="button" class="cdClose" aria-label="Đóng menu" onclick="closeDrawer()">✕</button></div>'
   +'<button type="button" class="cdUser" onclick="drawerGo(()=>profileModal())"><span class="face"></span><span><b>'+esc(p?customerLabel(p):'Khách hàng')+'</b><small>'+esc(db.me.email)+'</small></span><em class="'+(p?(left<0?'bad':''):'none')+'">'+(p?(left<0?'Hết hạn':'Còn '+left+' ngày'):'Chưa có vé')+'</em></button>'
   +'<nav class="cdNav">'+grp('Gửi xe',['khach','timcho','xecuatoi'])+grp('Vé & thanh toán',['vethang','thanhtoan','lichsu'])+grp('Hỗ trợ',['hotro'])
   +'<button type="button" class="cdItem" onclick="drawerGo(()=>tariffModal())">'+ci('pay')+'<span>Bảng giá</span></button>'

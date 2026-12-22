@@ -78,7 +78,8 @@ const NAV=(()=>{
   let side=''
   if(n>=3){const a=P[n-3],b=P[n-2],c=P[n-1],u=[b[0]-a[0],b[1]-a[1]],v=[c[0]-b[0],c[1]-b[1]],cr=u[0]*v[1]-u[1]*v[0];side=cr>0?'bên phải':'bên trái'}
   const extra=!pub()&&LOT.LIFT.includes(id)?' · cạnh thang máy':''
-  steps.push({icon:'park',t:'Ô '+id+' ở '+(side||'phía trước')+' · Khu '+id[0]+extra+'. Giảm tốc và đỗ xe vào ô.'})
+  const findCar=st.kind=='parked'&&st.target==id
+  steps.push({icon:'park',t:findCar?'Xe của bạn nằm '+(side||'phía trước')+', tại ô '+id+' · Khu '+id[0]+extra+'.':'Ô '+id+' ở '+(side||'phía trước')+' · Khu '+id[0]+extra+'. Giảm tốc và đỗ xe vào ô.'})
   legs.push([n-2,n-1,steps.length-1])
   return {r,P,legs,steps,total,turns,side}
  }
@@ -173,7 +174,8 @@ const NAV=(()=>{
   if(st.kind=='held'&&s?.s=='held'){act='<button type="button" class="nvGo" onclick="confirmAct(\''+t+'\',\'arrive\')">'+ico.ok+'Tôi đã đỗ xe vào ô '+t+'</button>';msg='Bấm xác nhận sau khi xe đã nằm trong ô để hệ thống ghi nhận.'}
   else if(st.kind=='fixed'&&s?.s=='lock'){act='<button type="button" class="nvGo" onclick="confirmAct(\''+t+'\',\'enter\')">'+ico.ok+'Xác nhận xe đã vào ô '+t+'</button>';msg='Bấm xác nhận sau khi xe đã nằm trong ô riêng của bạn.'}
   const replay='<button type="button" class="'+(act?'nvGhost':'nvGo')+'" onclick="NAV.start()">'+ico.play+'Phát lại hướng dẫn</button>'
-  return [act||replay,'<div class="nvDone"><b>'+ico.ok+'Bạn đã tới ô '+t+' theo tuyến gợi ý</b><small>'+msg+'</small></div>'+(act?replay:'')]
+  if(st.kind=='parked')msg='Xe của bạn đang đỗ tại ô '+t+'. Khi rời bãi, quầy hoặc cổng sẽ ghi nhận và tính phí.'
+  return [act||replay,'<div class="nvDone"><b>'+ico.ok+(st.kind=='parked'?'Xe của bạn ở ô '+t:'Bạn đã tới ô '+t+' theo tuyến gợi ý')+'</b><small>'+msg+'</small></div>'+(act?replay:'')]
  }
  function paint(){
   if(!st.open)return

@@ -40,7 +40,7 @@ function loginScreen(reg=false){
  <div class="authBg" aria-hidden="true"><i></i><i></i><i></i></div>
  <div class="authHero light">
   <span class="floatPin" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1C6 1 3 5 3 10c0 5 9 13 9 13s9-8 9-13c0-5-4-9-9-9"/><circle fill="white" cx="12" cy="10" r="3.5"/></svg></span>
-  <div class="authBrand"><b>P</b><span>SmartParking <em>AI</em></span></div>
+  <div class="authBrand"><b class="lg"><img src="assets/logo.webp" alt="SmartParking AI"></b><span>SmartParking <em>AI</em></span></div>
   <h1><span class="rise" style="--d:.05s">Chỗ đỗ của bạn</span><span class="rise grad" style="--d:.15s">tại An Phú</span></h1>
   <div class="twinWrap rise" style="--d:.35s">${twinScene()}</div>
  </div>
