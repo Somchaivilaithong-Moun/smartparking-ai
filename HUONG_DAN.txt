@@ -37,7 +37,7 @@ Trợ lý quản lý hỗ trợ lệnh nhanh như Giữ B05, Hủy B05, Khóa A1
   OLLAMA_MODEL=qwen2.5:3b
 Chạy docker compose up -d. Đảm bảo container truy cập được Ollama qua mạng riêng. Không công khai cổng Ollama. Khi thiếu mô hình hoặc dịch vụ gián đoạn, hệ thống vẫn tra cứu nhanh theo quy tắc. Máy chủ gửi câu hỏi và trạng thái ô đến Ollama, không đưa thông tin riêng tư vào câu hỏi. Mô hình không được ghi database.
 
-4A. Bật OpenAI cho quản lý và khách hàng (tối đa 5 lượt mỗi khách mỗi ngày)
+4A. Bật OpenAI cho quản lý và khách hàng (mặc định không giới hạn lượt; có thể đặt OPENAI_DAILY_LIMIT, OPENAI_CUSTOMER_LIMIT)
 Dùng tài khoản API còn hạn mức. Khuyến nghị tạo khóa riêng cho SmartParking trên https://platform.openai.com/api-keys để có thể thu hồi riêng. Kiểm tra chi phí trên https://platform.openai.com/usage.
 • Trên hosting, mở Variables của dịch vụ web FastAPI. Thêm OPENAI_API_KEY với giá trị là khóa riêng và triển khai lại. Không đặt vào dịch vụ MySQL.
 • Nếu chạy trên Windows, sau khi có .env từ setup_env.py, thêm dòng OPENAI_API_KEY= rồi dán khóa sau dấu bằng trong .env. Lưu và chạy docker compose up -d --build. Không đưa khóa vào Dockerfile, web, Git, ảnh báo cáo hoặc ZIP.

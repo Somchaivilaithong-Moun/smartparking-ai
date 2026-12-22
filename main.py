@@ -655,25 +655,44 @@ def provider():
         return 'Ollama'
     return None
 
-def reserve_request(uid, manager):
+_last_ask={}
+def _limit(name):
+    """Empty, 0 or invalid means unlimited."""
     try:
-        limit = int(env.get('OPENAI_DAILY_LIMIT', '30'))
+        v=int(env.get(name,'').strip() or 0)
     except ValueError:
-        return False
-    if limit <= 0:
-        return False
+        return 0
+    return max(v,0)
+
+def reserve_request(uid, manager):
+    # Chống spam: mỗi tài khoản tối đa 1 câu hỏi AI mỗi 2 giây.
+    now=time.time()
+    try:
+        gap=float(env.get('OPENAI_MIN_INTERVAL','2'))
+    except ValueError:
+        gap=2
+    if now-_last_ask.get(uid,0)<gap:
+        raise HTTPException(429,'Bạn hỏi hơi nhanh, đợi 2 giây rồi hỏi tiếp nhé.')
+    _last_ask[uid]=now
+    limit=_limit('OPENAI_DAILY_LIMIT')
+    per_user=_limit('OPENAI_CUSTOMER_LIMIT')
     day = today()
     with sql() as c:
         c.execute('INSERT IGNORE INTO ai_usage(usage_day) VALUES (%s)', (day,))
-        c.execute('UPDATE ai_usage SET calls=calls+1 WHERE usage_day=%s AND calls<%s', (day,limit))
-        if c.rowcount != 1:
-            return False
+        if limit:
+            c.execute('UPDATE ai_usage SET calls=calls+1 WHERE usage_day=%s AND calls<%s', (day,limit))
+            if c.rowcount != 1:
+                return False
+        else:
+            c.execute('UPDATE ai_usage SET calls=calls+1 WHERE usage_day=%s', (day,))
         if not manager:
             c.execute('INSERT IGNORE INTO ai_customer_usage(usage_day,uid) VALUES (%s,%s)',(day,uid))
-            c.execute('UPDATE ai_customer_usage SET calls=calls+1 WHERE usage_day=%s AND uid=%s AND calls<5',(day,uid))
-            if c.rowcount != 1:
-                # Roll back the global increment along with the per-account check.
-                raise HTTPException(429,'Bạn đã dùng hết 5 lượt hỏi AI hôm nay. Bạn vẫn tra cứu nhanh được.')
+            if per_user:
+                c.execute('UPDATE ai_customer_usage SET calls=calls+1 WHERE usage_day=%s AND uid=%s AND calls<%s',(day,uid,per_user))
+                if c.rowcount != 1:
+                    raise HTTPException(429,f'Bạn đã dùng hết {per_user} lượt hỏi AI hôm nay. Bạn vẫn tra cứu nhanh được.')
+            else:
+                c.execute('UPDATE ai_customer_usage SET calls=calls+1 WHERE usage_day=%s AND uid=%s',(day,uid))
         return True
 
 def openai_message(key, prompt, question):

@@ -37,7 +37,7 @@ Cổng mặc định 4000. Nếu Connect hiển thị cổng khác, sửa MYSQLP
 
 ### OpenAI tùy chọn
 
-Mặc định chưa bật. Muốn bật, mở Environment của dịch vụ web trên Render, thêm OPENAI_API_KEY rồi lưu và triển khai lại. Không chèn khóa vào render.yaml, file web hoặc ZIP. Cả hai vai trò có thể hỏi ParkAI. Mỗi khách có tối đa 5 lượt OpenAI mỗi ngày. Tối đa 30 lượt gửi mỗi ngày cho cả bãi, kể cả lượt lỗi. Phí API tính riêng. Chi tiết ở HUONG_DAN.txt mục 4A.
+Mặc định chưa bật. Muốn bật, mở Environment của dịch vụ web trên Render, thêm OPENAI_API_KEY rồi lưu và triển khai lại. Không chèn khóa vào render.yaml, file web hoặc ZIP. Cả hai vai trò có thể hỏi ParkAI. Mặc định không giới hạn số lượt hỏi (chỉ chặn hỏi dồn dập: tối đa 1 câu mỗi 2 giây mỗi tài khoản). Muốn giới hạn để kiểm soát chi phí, đặt OPENAI_DAILY_LIMIT (cả bãi) và OPENAI_CUSTOMER_LIMIT (mỗi khách) là số lượt mỗi ngày; để trống hoặc 0 là không giới hạn. Phí API tính riêng. Chi tiết ở HUONG_DAN.txt mục 4A.
 
 ## 4. Cập nhật sau mỗi lần sửa
 

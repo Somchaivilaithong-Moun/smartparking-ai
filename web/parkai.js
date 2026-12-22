@@ -122,13 +122,30 @@ const parkBot = (()=>{
   const k=x.match(/khu ([abc])\b/)?.[1].toUpperCase()
   if(k&&x.includes('trong'))return ['Khu '+k+' còn '+zone(k)+' ô trống. '+ids.filter(i=>i[0]===k&&slot(i).s==='free').join(', ')]
   if(x==='cach giu cho')return ['Với vé linh hoạt, chọn một ô trống trên sơ đồ rồi nhấn Giữ chỗ. Bạn có 15 phút để đến và xác nhận đã đỗ.']
-  if(!db.aiProvider){
-   if(/thanh toan|chuyen khoan/.test(x))return ['Mở Thanh toán để lấy mã đơn. Bạn có thể trả tiền mặt hoặc chuyển khoản tại quầy. Quản lý xác nhận thu để kích hoạt vé.']
-   if(/dang ky|gia|ve thang/.test(x))return ['Trong Vé xe, nhập họ tên và biển số, chọn gói, thời hạn và gửi đăng ký. Vé linh hoạt '+money(plans.flex)+' hoặc cố định '+money(plans.fixed)+' mỗi 30 ngày.']
-   if(/giu cho|giu o/.test(x))return ['Vé linh hoạt cho phép giữ một ô trống trong 15 phút. Chọn ô, nhấn Giữ chỗ rồi xác nhận khi đỗ xe.']
-   if(/trong|bao nhieu|con cho/.test(x))return [status]
-   return ['Mình chưa hiểu câu này. Bạn có thể hỏi “Tình trạng bãi”, “Giá vé tháng” hoặc nhập mã ô như B05.']
-  }
+  const local=offline(x,status)
+  if(local&&local.always)return [local.text]
+  if(!db.aiProvider)return [local?local.text:'Mình chưa hiểu câu này. Bạn có thể hỏi “Còn chỗ trống không”, “Giá vé tháng”, “Xe tôi ở đâu” hoặc nhập mã ô như B05.']
+ }
+ function offline(x,status){
+  const P=money(plans.flex),F=money(plans.fixed)
+  const r=(text,always=true)=>({text,always})
+  if(/^(xin )?chao|^hi\b|^hello|^alo|^hey/.test(x)&&x.length<25)return r('Chào bạn! Mình là ParkAI, trợ lý của bãi xe An Phú. '+status+' Bạn cần tìm chỗ, xem vé hay thanh toán?')
+  if(/ban la ai|ban ten gi|ten ban|ban la gi|parkai la/.test(x))return r('Mình là ParkAI, trợ lý ảo của SmartParking AI tại bãi xe An Phú B1. Mình giúp bạn tìm ô trống, tra vị trí xe, xem giá vé và hướng dẫn thanh toán QR.')
+  if(/lam (duoc )?gi|giup (duoc )?gi|chuc nang/.test(x))return r('Mình có thể: báo số ô trống và gợi ý ô tốt nhất, tra vị trí xe của bạn, báo giá vé lượt, vé tháng, vé năm, hướng dẫn đăng ký, gia hạn và thanh toán QR.')
+  if(/cam on|thank/.test(x))return r('Rất vui được giúp bạn! Chúc bạn đỗ xe thuận lợi 🚗')
+  if(/(con|het|co) (cho|o)( trong)?|cho trong|o trong|con trong|het cho|day chua|kin cho/.test(x))return r(status+(count('free')?' Gợi ý ô '+best()+'.':' Hiện bãi đã kín chỗ.'))
+  if(/gio mo|mo cua|dong cua|may gio|24\/7|hoat dong/.test(x))return r('Bãi xe An Phú mở cửa 24/7, kể cả ngày lễ.')
+  if(/hotline|so dien thoai|sdt|goi|lien he/.test(x))return r('Bạn gọi hotline 0818 070 778 hoặc bấm nút Liên hệ ở góc màn hình. Email: hotro@smartparking-ai.vn.')
+  if(/dia chi|o dau vay|nam o dau|duong nao/.test(x)&&!/xe (cua )?(toi|minh)/.test(x))return r('Bãi xe nằm tại Khu đô thị An Phú, TP. Thủ Đức, TP. Hồ Chí Minh, tầng B1.')
+  if(/ve nam|1 nam|mot nam|365/.test(x))return r('Vé năm 365 ngày: linh hoạt '+money(plans.flex*10)+', cố định '+money(plans.fixed*10)+'. Tặng 2 tháng so với mua lẻ.')
+  if(/ve luot|gui (xe )?(theo )?(gio|luot)|phi gui|bao nhieu tien|tinh tien|mat bao nhieu/.test(x))return r('Vé lượt ô tô: miễn phí 10 phút đầu, 25.000 đ cho 2 giờ đầu, thêm 10.000 đ mỗi giờ, tối đa 200.000 đ mỗi 24 giờ. Xe có vé tháng còn hạn không mất phí.')
+  if(/gia|ve thang|bang gia/.test(x))return r('Vé tháng linh hoạt '+P+', cố định '+F+' mỗi 30 ngày. Có kỳ 1, 3, 6 tháng và vé năm (tặng 2 tháng).')
+  if(/gia han/.test(x))return r('Vào Vé tháng, bấm Gia hạn, chọn 1, 3, 6 tháng hoặc 1 năm rồi thanh toán QR. Ngày mới được cộng tiếp từ hạn cũ.')
+  if(/thanh toan|chuyen khoan|qr|tien mat/.test(x))return r('Mở mục Thanh toán để quét mã QR bằng app ngân hàng, vé kích hoạt ngay khi ngân hàng báo có. Bạn cũng có thể trả tiền mặt tại quầy.')
+  if(/dang ky/.test(x))return r('Vào Vé tháng, nhập họ tên và biển số, chọn gói, thời hạn rồi thanh toán QR hoặc tiền mặt.')
+  if(/giu cho|giu o/.test(x))return r('Vé linh hoạt giữ được một ô trống trong 15 phút. Chọn ô trên sơ đồ, bấm Giữ chỗ rồi xác nhận khi đỗ xe.')
+  if(/trong|bao nhieu|con cho/.test(x))return r(status,false)
+  return null
  }
  async function sendQuestion(raw,inline=false){
   const q=raw.trim()
@@ -144,10 +161,14 @@ const parkBot = (()=>{
    if(quick)[text,action]=quick
    else{
     const r=await api('chat',{q,history})
-    text=r.answer||r.notice||'AI chưa phản hồi. Bạn vẫn có thể tra cứu theo mã ô.'
+    text=r.answer||(offline(normalize(q),'')||{}).text||r.notice||'AI chưa phản hồi. Bạn vẫn có thể tra cứu theo mã ô.'
     by=r.answer?r.provider:'Thông báo'
    }
-  }catch{ text='Chưa thể kết nối trợ lý. Vui lòng thử lại.';by='Thông báo' }
+  }catch(e){
+   const loc=offline(normalize(q),'Bãi có '+count('free')+'/68 ô trống, '+count('busy')+' ô có xe.')
+   if(loc){text=loc.text;by='Tra cứu tại bãi'}
+   else{text=/nhanh/.test(e?.message||'')?e.message:/hết|lượt/.test(e?.message||'')?'Hôm nay bạn đã dùng hết lượt hỏi AI tự do. Mình vẫn trả lời được các câu về chỗ trống, giá vé, giữ chỗ, thanh toán và mã ô như B05.':'Mạng đang chập chờn, mình chưa gửi được câu hỏi. Bạn thử lại sau ít giây nhé.';by='Thông báo'}
+  }
   if(gen!==generation||!db||context!==current())return
   busy=false;thread.push({text,by,fresh:true});botSound.play(by==='Thông báo'?'notice':'reply');thread=thread.slice(-36);paint()
   if(!guest()){

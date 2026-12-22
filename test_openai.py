@@ -7,7 +7,8 @@ import main
 
 class AssistantTest(unittest.TestCase):
     def test_chat(self):
-        with patch.dict(os.environ,OPENAI_API_KEY='unit-test',OPENAI_MODEL='gpt-6-luna',OPENAI_DAILY_LIMIT='7'):
+        with patch.dict(os.environ,OPENAI_API_KEY='unit-test',OPENAI_MODEL='gpt-6-luna',OPENAI_DAILY_LIMIT='7',OPENAI_CUSTOMER_LIMIT='5',OPENAI_MIN_INTERVAL='0'):
+            main._last_ask.clear()
             with TestClient(main.app,base_url='https://testserver',headers={'X-Parking':'1'}) as client:
                 def ask():
                     return client.post('/api/chat',json={'q':'Còn bao nhiêu ô?'})
@@ -36,5 +37,24 @@ class AssistantTest(unittest.TestCase):
                     self.assertIn('hạn mức',ask().json()['notice'])
                     self.assertIn('giới hạn',ask().json()['notice'])
                     self.assertEqual(post.call_count,2)
+    def test_unlimited(self):
+        with patch.dict(os.environ,OPENAI_API_KEY='unit-test',OPENAI_DAILY_LIMIT='',OPENAI_CUSTOMER_LIMIT='',OPENAI_MIN_INTERVAL='0'):
+            main._last_ask.clear()
+            with TestClient(main.app,base_url='https://testserver',headers={'X-Parking':'1'}) as client:
+                client.post('/api/auth/register',json={'email':secrets.token_hex(4)+'@parking.test','password':secrets.token_hex(12)}).raise_for_status()
+                with patch.object(main.httpx,'post') as post:
+                    req=httpx.Request('POST','https://api.openai.com/v1/responses')
+                    post.return_value=httpx.Response(200,request=req,json={'status':'completed','output':[{'type':'message','content':[{'type':'output_text','text':'OK'}]}]})
+                    for _ in range(12):
+                        self.assertEqual(client.post('/api/chat',json={'q':'Xin chào'}).json()['answer'],'OK')
+            os.environ['OPENAI_MIN_INTERVAL']='2'
+            main._last_ask.clear()
+            with TestClient(main.app,base_url='https://testserver',headers={'X-Parking':'1'}) as client:
+                client.post('/api/auth/register',json={'email':secrets.token_hex(4)+'@parking.test','password':secrets.token_hex(12)}).raise_for_status()
+                with patch.object(main.httpx,'post') as post:
+                    req=httpx.Request('POST','https://api.openai.com/v1/responses')
+                    post.return_value=httpx.Response(200,request=req,json={'status':'completed','output':[{'type':'message','content':[{'type':'output_text','text':'OK'}]}]})
+                    self.assertEqual(client.post('/api/chat',json={'q':'a'}).status_code,200)
+                    self.assertEqual(client.post('/api/chat',json={'q':'b'}).status_code,429)
 if __name__=='__main__':
     unittest.main()
