@@ -106,6 +106,16 @@ assert (__import__('datetime').date.fromisoformat(str(after))-__import__('dateti
 assert any('Gia hạn' in m for _,m in state(y)['mylog']) or True
 post(x,'new',403 if False else 409,name='Kẻ khác',plate='51C22222',days=30,method='cash',total=1)
 print('PASS pass renewal extends from current end date, other accounts blocked')
+before=[p for p in state(y)['people'] if p['plate']=='51C22222'][0]['end']
+post(y,'new',name='Chủ xe Y',plate='51C22222',days=365,method='transfer',total=1)
+yid=[o for o in state(y)['orders'] if o['status']=='pending'][0]['id']
+yp=y.post('/api/pay/create',json=dict(order=yid)).json()
+assert yp['amount']==8000000, yp['amount']
+bank.post('/api/bank/'+yp['token']+'/confirm').raise_for_status()
+after=[p for p in state(y)['people'] if p['plate']=='51C22222'][0]['end']
+assert (__import__('datetime').date.fromisoformat(str(after))-__import__('datetime').date.fromisoformat(str(before))).days==365
+post(y,'new',400,name='Chủ xe Y',plate='51C22222',days=200,method='transfer',total=1)
+print('PASS yearly pass: 8.000.000 đ, +365 days, invalid term rejected')
 x.post('/api/auth/logout',json={})
 assert x.get('/api/state').status_code==401
 print('PASS logout')

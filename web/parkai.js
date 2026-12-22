@@ -28,7 +28,7 @@ const parkBot = (()=>{
    reset();context=current()
    root.innerHTML=`<button class="botLaunch" aria-label="Hỏi ParkAI" aria-expanded="false" aria-controls="parkDialog">${icon}<span><strong>Hỏi ParkAI</strong><small>${guest()?'Trợ lý đỗ xe':'Trợ lý quản lý'}</small></span></button>
    <section id="parkDialog" role="dialog" aria-label="Hỏi ParkAI" hidden>
-    <div class="botHead"><span class="botLogo bot2" aria-hidden="true"><img src="parkbot.gif" alt=""></span><div><strong>ParkAI</strong><b class="botBadge">${guest()?'B1':'QUẢN LÝ'}</b><small>${guest()?'Trợ lý đỗ xe thông minh':'Trợ lý quản lý bãi xe'}</small></div>
+    <div class="botHead"><span class="botLogo bot2" aria-hidden="true"><img src="parkbot.webp" alt=""></span><div><strong>ParkAI</strong><b class="botBadge">${guest()?'B1':'QUẢN LÝ'}</b><small>${guest()?'Trợ lý đỗ xe thông minh':'Trợ lý quản lý bãi xe'}</small></div>
      <button data-bot="reset" title="Cuộc trò chuyện mới" aria-label="Cuộc trò chuyện mới">↻</button>
      <button data-bot="close" aria-label="Đóng ParkAI">×</button></div>
     <div class="botLog" role="log" aria-live="polite"></div>
@@ -79,7 +79,7 @@ const parkBot = (()=>{
   const log=el('.botLog')
   log.innerHTML=`<div class="botIntro">Xin chào! Mình là ParkAI. ${guestView?'Bạn cần tìm chỗ đỗ xe? Mình có thể gợi ý ô trống, tra vị trí xe hoặc hướng dẫn đăng ký vé tháng.':'Mình có thể kiểm tra từng khu, tra cứu giá vé và giúp bạn giữ hoặc khóa ô sau khi xác nhận.'}</div>`+
     thread.map((m,n)=>'<div class="botBubble '+(m.self?'botSelf':'')+(m.fresh?' botFresh':'')+'">'+(m.fresh?'':esc(m.text))+'</div>').join('')+
-    (busy?'<div class="botBubble botWait"><span class="bwBot"><img src="parkbot.gif" alt=""><span class="bwFx">'+snow+snow+snow+'</span></span><span class="bwRoad"><b></b></span><span class="bwText'+(waitSteps.length<2?' one':'')+'">'+waitSteps.map(t=>'<em>'+esc(t)+'</em>').join('')+'</span><span class="bwDots"><i></i><i></i><i></i></span></div>':'')
+    (busy?'<div class="botBubble botWait"><span class="bwBot"><img src="parkbot.webp" alt=""><span class="bwFx">'+snow+snow+snow+'</span></span><span class="bwRoad"><b></b></span><span class="bwText'+(waitSteps.length<2?' one':'')+'">'+waitSteps.map(t=>'<em>'+esc(t)+'</em>').join('')+'</span><span class="bwDots"><i></i><i></i><i></i></span></div>':'')
   log.scrollTop=log.scrollHeight
   const f=log.querySelector('.botFresh');if(f)typeOut(f,thread.find(m=>m.fresh))
  }
@@ -110,7 +110,7 @@ const parkBot = (()=>{
    const at=mine()
    return [(at?(slot(at).s==='held'?'Đang giữ ô ':'Đã ghi nhận xe tại ô ')+at:p.fixed?'Ô riêng của bạn là '+p.fixed:'Chưa ghi nhận vị trí xe.')+' Vé '+p.type.toLowerCase()+' '+(p.end<today()?'đã hết hạn':'đến '+dateVN(p.end))+'.']
   }
-  if(/^(gia ve|bang gia|gia ve thang|ve thang|phi gui xe)[?.!]*$/.test(x))return ['Vé 30 ngày linh hoạt '+money(plans.flex)+', cố định '+money(plans.fixed)+'. Bạn có thể đăng ký 30, 90 hoặc 180 ngày.']
+  if(/^(gia ve|bang gia|gia ve thang|ve thang|ve nam|gia ve nam|phi gui xe)[?.!]*$/.test(x))return ['Vé 30 ngày linh hoạt '+money(plans.flex)+', cố định '+money(plans.fixed)+'. Kỳ hạn 1, 3, 6 tháng hoặc vé năm: linh hoạt '+money(plans.flex*10)+', cố định '+money(plans.fixed*10)+' (tặng 2 tháng).']
   if(/^(tim cho trong|goi y cho do|cho trong|con bao nhieu o trong|tinh trang bai|tra cuu)[?.!]*$/.test(x)){
    const hint=p?.fixed?'Ô riêng của bạn là '+p.fixed+'.':p&&mine()?'Vị trí của bạn là '+mine()+'.':free?'Gợi ý ô '+best()+'.':'Hiện chưa có ô trống.'
    return [status+' '+hint]

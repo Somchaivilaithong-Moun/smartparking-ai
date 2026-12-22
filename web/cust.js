@@ -83,7 +83,7 @@ function carsPage(){
 function passPage(){
  const mine=db.people,pend=(db.orders||[]).filter(o=>o.status=='pending')
  const plansHtml=[['flex','Linh hoạt','Chọn ô trống khi đến · giữ chỗ trước 15 phút',800000,['Giữ chỗ 15 phút trên điện thoại','Đỗ ở mọi ô trống','Phù hợp đi làm linh hoạt']],['fixed','Cố định','Dành riêng một ô suốt thời hạn vé',1200000,['Ô riêng không ai chiếm','Vào thẳng ô của bạn','Phù hợp cư dân']]]
-  .map(([k,t,d,pr,f],n)=>'<article class="planCard'+(n?' hot':'')+'">'+(n?'<span class="ribbon">Phổ biến</span>':'')+'<h3>Vé '+t+'</h3><p class="sub">'+d+'</p><div class="price">'+money(pr)+'<small>/ 30 ngày</small></div><ul>'+f.map(x=>'<li>'+x+'</li>').join('')+'</ul>'+go('Đăng ký vé '+t.toLowerCase(),"visit('dangky')")+'</article>').join('')
+  .map(([k,t,d,pr,f],n)=>'<article class="planCard'+(n?' hot':'')+'">'+(n?'<span class="ribbon">Phổ biến</span>':'')+'<h3>Vé '+t+'</h3><p class="sub">'+d+'</p><div class="price">'+money(pr)+'<small>/ 30 ngày</small></div><button type="button" class="yearBar" onclick="visit(\'dangky\');setTimeout(()=>pickTerm(\''+k+'\',365),350)"><span class="ybIc">'+ic(13)+'</span><span><b>Vé năm '+money(termPrice(pr,365))+'</b><small>Tặng 2 tháng · tiết kiệm '+money(pr*2)+'</small></span><em>-17%</em></button><ul>'+f.map(x=>'<li>'+x+'</li>').join('')+'</ul>'+go('Đăng ký vé '+t.toLowerCase(),"visit('dangky')")+'</article>').join('')
  return pageHead('Vé tháng','Đăng ký vé mới hoặc gia hạn vé đang dùng. Thanh toán QR, kích hoạt tức thì.')
   +(mine.length?'<h3 class="secT">Vé của bạn</h3><div class="passList">'+mine.map(v=>{const left=daysLeft(v.end);return '<div class="passRow"><b class="plate">'+esc(plateFmt(v.plate))+'</b><span>Vé '+esc(v.type.toLowerCase())+(v.fixed?' · ô '+v.fixed:'')+'</span><span>Đến '+dateVN(v.end)+'</span><span class="tag '+(left<0?'pending':left<=7?'warnTag':'')+'">'+(left<0?'Hết hạn':'Còn '+left+' ngày')+'</span>'+go(left<0?'Đăng ký lại':'Gia hạn',left<0?"visit('dangky')":"renewPass('"+v.plate+"')")+'</div>'}).join('')+'</div>':'')
   +(pend.length?'<div class="warn">'+btn(pend.length+' đơn đang chờ thanh toán →',"visit('thanhtoan')")+'</div>':'')
@@ -93,10 +93,10 @@ function renewPass(plate){
  const v=db.people.find(x=>x.plate==plate);if(!v)return
  if((db.orders||[]).some(o=>o.plate==plate&&o.status=='pending'))return modal('Đã có đơn chờ','Xe '+esc(plate)+' đang có đơn chờ thanh toán.'+go('Mở thanh toán',"visit('thanhtoan')"))
  const unit=v.fixed?1200000:800000
- modal('Gia hạn vé · '+esc(plateFmt(plate)),'<div class="receiptCard"><div class="line"><span>Loại vé</span><b>'+esc(v.type)+(v.fixed?' · ô '+v.fixed:'')+'</b></div><div class="line"><span>Hạn hiện tại</span><b>'+dateVN(v.end)+'</b></div></div><form id="renewF" onchange="renewQuote('+unit+',\''+v.end+'\')"><div class="renewOpts">'+[30,90,180].map((d,n)=>'<label><input type=radio name=days value='+d+(n?'':' checked')+'><span><b>'+d+' ngày</b><small>'+money(unit*d/30)+'</small></span></label>').join('')+'</div><label class="payment"><input type=radio name=method value=transfer checked>Chuyển khoản QR<small>Kích hoạt ngay khi thanh toán</small></label><label class="payment"><input type=radio name=method value=cash>Tiền mặt tại quầy</label></form><div class="line total" id="renewSum"></div>'+go('Gia hạn ngay',"doRenew('"+plate+"')"))
+ modal('Gia hạn vé · '+esc(plateFmt(plate)),'<div class="receiptCard"><div class="line"><span>Loại vé</span><b>'+esc(v.type)+(v.fixed?' · ô '+v.fixed:'')+'</b></div><div class="line"><span>Hạn hiện tại</span><b>'+dateVN(v.end)+'</b></div></div><form id="renewF" onchange="renewQuote('+unit+',\''+v.end+'\')"><div class="renewOpts">'+TERMS.map(([d,l,mo],n)=>'<label class="'+(d==365?'yr':'')+'"><input type=radio name=days value='+d+(n?'':' checked')+'><span>'+(d==365?'<em class="saveTag">Tặng 2 tháng</em>':'')+'<b>'+l+'</b><small>'+money(termPrice(unit,d))+'</small></span></label>').join('')+'</div><label class="payment"><input type=radio name=method value=transfer checked>Chuyển khoản QR<small>Kích hoạt ngay khi thanh toán</small></label><label class="payment"><input type=radio name=method value=cash>Tiền mặt tại quầy</label></form><div class="line total" id="renewSum"></div>'+go('Gia hạn ngay',"doRenew('"+plate+"')"))
  renewQuote(unit,v.end)
 }
-function renewQuote(unit,end){const f=$('#renewF');if(!f)return;const d=+new FormData(f).get('days'),e=new Date(end);e.setDate(e.getDate()+d);$('#renewSum').innerHTML='<span>Hạn mới đến '+e.toLocaleDateString('vi-VN')+'</span><b>'+money(unit*d/30)+'</b>'}
+function renewQuote(unit,end){const f=$('#renewF');if(!f)return;const d=+new FormData(f).get('days'),e=new Date(end);e.setDate(e.getDate()+d);$('#renewSum').innerHTML='<span>Hạn mới đến '+e.toLocaleDateString('vi-VN')+'</span><b>'+money(termPrice(unit,d))+'</b>'+(d==365?'<em class="saveNote">Tiết kiệm '+money(unit*2)+'</em>':'')}
 function doRenew(plate){const v=db.people.find(x=>x.plate==plate),f=Object.fromEntries(new FormData($('#renewF')));send('new',{name:v.name,plate,days:+f.days,method:f.method,type:v.type,fixed:v.fixed||''})}
 // ---------- Lịch sử ----------
 function historyPage(){
@@ -131,3 +131,14 @@ function gateBanner(){
  +'</svg>'
  +'<div class="gbText"><span class="gbTag"><i></i>Camera AI đang nhận diện</span><b>Vào bãi nhanh, đỗ đúng ô</b><small>Nhận diện biển số tự động · chỉ đường tới ô trống gần nhất</small></div></div>'
 }
+
+const TERMS=[[30,'1 tháng',1],[90,'3 tháng',3],[180,'6 tháng',6],[365,'1 năm',10]]
+function termPrice(unit,d){const t=TERMS.find(x=>x[0]==d);return unit*(t?t[2]:Math.round(d/30))}
+function termPicker(id){return '<div class="termPick" id="tp_'+id+'">'+TERMS.map(([d,l,mo],n)=>'<label class="term'+(d==365?' yr':'')+'"><input type="radio" name="days" value="'+d+'"'+(n?'':' checked')+'><span>'+(d==365?'<em class="saveTag">Tặng 2 tháng</em>':'')+'<b>'+l+'</b><small>'+d+' ngày</small><i class="tpPrice" data-mo="'+mo+'"></i></span></label>').join('')+'</div>'}
+function termSummary(plan,d){
+ const unit=plans[plan],tot=termPrice(unit,d)
+ document.querySelectorAll('.tpPrice').forEach(e=>e.textContent=money(unit*+e.dataset.mo))
+ const save=d==365?unit*12-tot:0,end=new Date();end.setDate(end.getDate()+d-1)
+ return '<b>'+typeName(plan)+' · '+(TERMS.find(t=>t[0]==d)||[0,d+' ngày'])[1]+'</b><p class="note">Hiệu lực đến '+end.toLocaleDateString('vi-VN')+'</p><p class="note">Tổng thanh toán</p><h2 class="sumPrice">'+money(tot)+'</h2>'+(save?'<div class="saveNote big">🎉 Tiết kiệm '+money(save)+' so với mua lẻ 12 tháng</div>':'<p class="note">Chọn vé năm để được tặng 2 tháng.</p>')
+}
+function pickTerm(plan,d){const f=$('#register');if(!f)return;const p=f.querySelector('[name=plan][value='+plan+']');if(p)p.checked=true;const t=f.querySelector('[name=days][value="'+d+'"]');if(t){t.checked=true;t.closest('label').scrollIntoView({block:'center',behavior:'smooth'})}quote()}

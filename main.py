@@ -307,9 +307,9 @@ def ticket(c,u,d,mode):
     if mode=='new':
         check(not u['manager'],'Hãy dùng tài khoản khách',403)
         days=d.get('days')
-        check(type(days)==int and days in (30,90,180) and d.get('method') in ('cash','transfer'))
+        check(type(days)==int and days in TERMS and d.get('method') in ('cash','transfer'))
         check(renew or bool(fixed)==(d.get('type')=='Cố định'),'Chọn vị trí riêng')
-        total=(1200000 if fixed else 800000)*(days//30)
+        total=(1200000 if fixed else 800000)*TERMS[days]
         code='SP'+secrets.token_hex(5).upper()
         c.execute('INSERT INTO orders(id,uid,name,plate,fixed,days,total,method) VALUES(%s,%s,%s,%s,%s,%s,%s,%s)',
                   (code,uid,name,p,fixed,days,total,d['method']))
@@ -390,6 +390,7 @@ def change(c,u,d):
                                left=datetime.now(vn).strftime('%d/%m/%Y %H:%M'),minutes=minutes,fee=amount,method='cash' if amount else '')
     return msg
 
+TERMS={30:1,90:3,180:6,365:10}  # số ngày → số tháng tính tiền; vé năm tặng 2 tháng
 TARIFF=dict(grace=10,first_hours=2,first=25000,hourly=10000,day_cap=200000)
 
 def fee(minutes):
@@ -711,7 +712,7 @@ def assistant(req:Request,d:dict):
     groups={s:[i for i,v in slots.items() if v==s] for s in ('free','held','busy','lock')}
     summary={s:{'count':len(v),'ids':v} for s,v in groups.items()}
     prompt=(f'Bạn là ParkAI. Đang hỗ trợ {role}. Trả lời câu hỏi mới nhất (question), có thể dùng previous_questions làm ngữ cảnh. '
-            'Vé linh hoạt 800.000 đồng, cố định 1.200.000 đồng mỗi 30 ngày. Có kỳ 30, 90 và 180 ngày. '
+            'Vé linh hoạt 800.000 đồng, cố định 1.200.000 đồng mỗi 30 ngày. Có kỳ 30, 90, 180 ngày và vé năm 365 ngày: linh hoạt 8.000.000 đồng, cố định 12.000.000 đồng (tặng 2 tháng, tiết kiệm 1.600.000 và 2.400.000 đồng). '
             'Khách đăng ký tại Vé xe, mở Thanh toán để quét mã QR bằng ứng dụng ngân hàng, vé kích hoạt tự động khi ngân hàng báo có; hoặc trả tiền mặt tại quầy để quản lý xác nhận. '
             'Vé lượt ô tô: miễn phí 10 phút đầu, 25.000 đồng cho 2 giờ đầu, thêm 10.000 đồng mỗi giờ, tối đa 200.000 đồng mỗi 24 giờ; xe có vé tháng còn hạn không mất phí. '
             'Vé linh hoạt giữ ô trống 15 phút, vé cố định có ô riêng. Không nhận diện danh tính qua camera. '

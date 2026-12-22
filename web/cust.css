@@ -229,3 +229,36 @@ form#renewF{display:block}
 @media(min-width:1281px){.cNav{padding:0 clamp(24px,3vw,56px)!important;gap:clamp(6px,1vw,20px)!important}.cNav button{padding:0 clamp(8px,.7vw,14px)!important}}
 @media(min-width:1281px){body.client .cTop .cNav{justify-content:space-between!important;padding:0 clamp(40px,4.5vw,90px)!important;gap:8px!important}}
 @media(min-width:1281px){body.client .cTop .cNav{padding:0 clamp(28px,2.6vw,52px)!important}body.client .cTop .cNav button{padding:0 8px!important;gap:7px}}
+/* Kỳ hạn & vé năm */
+.termField{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.termLbl{font-weight:700;font-size:14px}
+.termPick{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.termPick label.term{position:relative;cursor:pointer;margin:0!important}
+.termPick input{position:absolute;opacity:0;pointer-events:none}
+.termPick span{display:flex;flex-direction:column;gap:2px;padding:14px 12px 12px;border:1.5px solid #dbe8df;border-radius:14px;background:white;transition:.2s;height:100%;box-sizing:border-box}
+.termPick b{font-size:15px;color:#0a2a1c}.termPick small{color:#6b7c72;font-size:12px}
+.termPick .tpPrice{font-style:normal;font-weight:800;color:#0b7a3b;font-size:13.5px;margin-top:6px}
+.termPick label:hover span{border-color:#86e0a6;transform:translateY(-2px)}
+.termPick input:checked+span{border-color:#22c55e;background:#f1fcf4;box-shadow:0 0 0 3px #22c55e26,0 10px 22px #16a34a1f}
+.termPick input:focus-visible+span{outline:2px solid #16a34a;outline-offset:2px}
+.termPick .yr span{background:linear-gradient(150deg,#fffbe6,#f1fcf4);border-color:#f5d76e}
+.termPick .yr input:checked+span{border-color:#f0b429;box-shadow:0 0 0 3px #f0b42933,0 12px 26px #f0b42933;background:linear-gradient(150deg,#fff6cc,#e9fbef)}
+.saveTag{position:absolute;top:-10px;right:8px;font-style:normal;font-size:10.5px;font-weight:800;color:white;background:linear-gradient(90deg,#f59e0b,#ef4444);padding:3px 8px;border-radius:99px;box-shadow:0 4px 10px #ef44443d;animation:tagPop 2.2s ease-in-out infinite;white-space:nowrap}
+@keyframes tagPop{0%,100%{transform:scale(1) rotate(0)}10%{transform:scale(1.12) rotate(-4deg)}20%{transform:scale(1) rotate(3deg)}30%{transform:none}}
+.sumPrice{animation:sumIn .4s ease-out}
+@keyframes sumIn{from{opacity:.2;transform:translateY(6px) scale(.97)}}
+.saveNote{display:inline-block;font-style:normal;font-weight:700;color:#b45309;background:#fff7e0;border:1px solid #f5d76e;border-radius:10px;padding:6px 10px;font-size:12.5px;margin-left:8px}
+.saveNote.big{display:block;margin:10px 0 0;font-size:13.5px;animation:sumIn .5s ease-out}
+.yearBar{display:flex;align-items:center;gap:12px;width:calc(100% - 52px);margin:14px 26px 0;padding:11px 14px;border:1.5px dashed #f0c14b;border-radius:14px;background:linear-gradient(100deg,#fffaeb,#fff3c4 50%,#fffaeb);background-size:200% 100%;cursor:pointer;text-align:left;font:inherit;color:#0a2a1c;animation:ybShine 4s linear infinite;transition:transform .2s,box-shadow .2s}
+.yearBar:hover{transform:translateY(-2px);box-shadow:0 10px 22px #f0b42933}
+.yearBar>span:nth-child(2){display:flex;flex-direction:column;flex:1}
+.yearBar b{font-size:15px}.yearBar small{color:#8a5a00;font-size:12.5px}
+.ybIc{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#f59e0b;color:white;flex:none}
+.ybIc svg{width:18px;height:18px}
+.yearBar em{font-style:normal;font-weight:800;color:white;background:#ef4444;border-radius:8px;padding:4px 8px;font-size:12.5px}
+@keyframes ybShine{to{background-position:-200% 0}}
+.renewOpts{grid-template-columns:repeat(4,1fr)!important}
+.renewOpts label{position:relative}
+.renewOpts label.yr span{background:linear-gradient(150deg,#fffbe6,#f1fcf4);border-color:#f5d76e!important}
+@media(max-width:700px){.termPick,.renewOpts{grid-template-columns:repeat(2,1fr)!important;row-gap:14px}.yearBar{width:calc(100% - 36px);margin:12px 18px 0}}
+@media(prefers-reduced-motion:reduce){.saveTag,.yearBar{animation:none}}
