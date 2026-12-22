@@ -23,7 +23,7 @@ function client(){
  const pages={khach:()=>homeTiles()+(p?myPass():welcome()),timcho:findPage,xecuatoi:carsPage,vethang:()=>hash=='#dangky'?gateBanner()+registration():passPage(),thanhtoan:()=>pageHead('Thanh toán & hóa đơn','Quét mã QR để thanh toán, xem biên nhận và hóa đơn vé tháng.')+orders(false),lichsu:historyPage,hotro:supportPage}
  main.innerHTML=`<header class="top cTop"><button class="brand" onclick="visit('khach')"><b>P</b>SmartParking AI</button>
  <nav class="cNav">${nav}</nav>
- <div class="row"><button class="bell" aria-label="Thông báo" onclick="notices()">${ic(8)}</button><button class="profile" aria-label="Đổi xe và tài khoản" onclick="account()"><span class="face"></span><span>${esc(p?customerLabel(p):db.me.email)}</span>⌄</button></div></header>
+ <div class="row"><button class="bell" aria-label="Thông báo" onclick="notices()">${ic(8)}</button><button class="profile" aria-label="Tài khoản" aria-haspopup="menu" aria-expanded="false" onclick="account()"><span class="face"></span><span>${esc(p?customerLabel(p):db.me.email)}</span>⌄</button></div></header>
  <div class="cPage" key="${cur}">${pages[cur]()}</div>
  ${siteFooter()}
  <nav class="cBar">${cBar.map(k=>{const m=cMenu.find(x=>x[0]==k);return '<button class="'+(cur==k?'on':'')+'" onclick="visit(\''+k+'\')">'+ci(m[2])+'<span>'+m[1]+'</span></button>'}).join('')}<button class="${['xecuatoi','lichsu','hotro'].includes(cur)?'on':''}" onclick="moreSheet()">${ci('more')}<span>Thêm</span></button></nav>`
@@ -77,7 +77,7 @@ function carsPage(){
    +'<div class="carStats"><div><small>Trạng thái</small><b>'+carStatus(v)+'</b></div><div><small>Hết hạn</small><b>'+dateVN(v.end)+'</b></div></div>'
    +'<div class="lifeBar '+(left<0?'end':left<=7?'warn':'')+'"><i style="--w:'+Math.max(0,Math.min(100,left/30*100))+'%"></i></div><small class="lifeText">'+(left<0?'Đã hết hạn':'Còn '+left+' ngày')+'</small>'
    +'<div class="row wrap">'+(cur?'<span class="tag">Xe đang chọn</span>':btn('Chọn xe này',"selectCar('"+v.plate+"')"))+go('Gia hạn',"renewPass('"+v.plate+"')")+'</div></article>'}).join('')
-  +'<button class="carCard addCar" onclick="visit(\'dangky\')"><i>'+ci('plus')+'</i><b>Thêm phương tiện</b><small>Đăng ký vé tháng cho xe mới</small></button></div>'
+  +'<button class="carCard addCar addCar2'+(cars.length?'':' solo')+'" onclick="visit(\'dangky\')"><span class="acArt"><span class="acGlow"></span><img src="add-car.webp" alt="" loading="lazy"><span class="acSpark s1"></span><span class="acSpark s2"></span><span class="acSpark s3"></span></span><span class="acText"><b>Thêm phương tiện</b><small>Đăng ký vé tháng cho xe mới</small><span class="acBtn">'+ci('plus')+'Đăng ký ngay</span></span></button></div>'
 }
 // ---------- Vé tháng ----------
 function passPage(){
@@ -142,3 +142,56 @@ function termSummary(plan,d){
  return '<b>'+typeName(plan)+' · '+(TERMS.find(t=>t[0]==d)||[0,d+' ngày'])[1]+'</b><p class="note">Hiệu lực đến '+end.toLocaleDateString('vi-VN')+'</p><p class="note">Tổng thanh toán</p><h2 class="sumPrice">'+money(tot)+'</h2>'+(save?'<div class="saveNote big">🎉 Tiết kiệm '+money(save)+' so với mua lẻ 12 tháng</div>':'<p class="note">Chọn vé năm để được tặng 2 tháng.</p>')
 }
 function pickTerm(plan,d){const f=$('#register');if(!f)return;const p=f.querySelector('[name=plan][value='+plan+']');if(p)p.checked=true;const t=f.querySelector('[name=days][value="'+d+'"]');if(t){t.checked=true;t.closest('label').scrollIntoView({block:'center',behavior:'smooth'})}quote()}
+
+/* ---------- Menu tài khoản (dropdown) ---------- */
+const accIc={
+ user:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>',
+ car:'<svg viewBox="0 0 24 24"><path d="M5 16V11l2-5h10l2 5v5M3 16h18v3H3zM7 19v2M17 19v2"/><circle cx="7.5" cy="13.5" r=".6"/><circle cx="16.5" cy="13.5" r=".6"/></svg>',
+ crown:'<svg viewBox="0 0 24 24"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 10H5z"/><path d="M5 21h14"/></svg>',
+ bill:'<svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>',
+ help:'<svg viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0116 0v2"/><rect x="3" y="13" width="4" height="6" rx="1.5"/><rect x="17" y="13" width="4" height="6" rx="1.5"/><path d="M19 19c0 1.5-2 2.5-5 2.5"/></svg>',
+ out:'<svg viewBox="0 0 24 24"><path d="M10 4H6a2 2 0 00-2 2v12a2 2 0 002 2h4"/><path d="M14 8l4 4-4 4M18 12H9"/></svg>',
+ check:'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
+}
+function closeAcc(){const m=document.getElementById('accMenu');if(!m)return;m.classList.add('bye');document.querySelector('.cTop .profile')?.setAttribute('aria-expanded','false');setTimeout(()=>m.remove(),160);document.removeEventListener('pointerdown',accOutside,true);document.removeEventListener('keydown',accKey,true);removeEventListener('resize',closeAcc);removeEventListener('scroll',closeAcc,true)}
+function accOutside(e){if(!e.target.closest('#accMenu,.cTop .profile'))closeAcc()}
+function accKey(e){
+ const items=[...document.querySelectorAll('#accMenu [role=menuitem]')],i=items.indexOf(document.activeElement)
+ if(e.key=='Escape'){e.preventDefault();closeAcc();document.querySelector('.cTop .profile')?.focus()}
+ else if(e.key=='ArrowDown'||e.key=='ArrowUp'){e.preventDefault();const n=(i+(e.key=='ArrowDown'?1:-1)+items.length)%items.length;items[n]?.focus()}
+}
+function accGo(fn){closeAcc();setTimeout(fn,120)}
+function account(){
+ if(document.getElementById('accMenu'))return closeAcc()
+ const btnEl=document.querySelector('.cTop .profile'),p=user(),cars=db.people||[]
+ const left=p?daysLeft(p.end):null
+ const pass=p?(left<0?'<span class="accPass bad">Vé đã hết hạn</span>':'<span class="accPass">Vé '+esc(p.type.toLowerCase())+' · còn '+left+' ngày</span>'):'<span class="accPass none">Chưa có vé tháng</span>'
+ const item=(ic,t,sub,fn,cls='')=>'<button type="button" role="menuitem" class="accItem '+cls+'" onclick="accGo(()=>{'+fn+'})"><i>'+accIc[ic]+'</i><span><b>'+t+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</span></button>'
+ const carList=cars.length>1?'<div class="accCars"><p>Xe đang chọn</p>'+cars.map(v=>'<button type="button" role="menuitem" class="accCar'+(p&&v.plate==p.plate?' on':'')+'" onclick="accGo(()=>selectCar(\''+v.plate+'\'))"><b class="plate">'+esc(plateFmt(v.plate))+'</b><small>'+esc(v.type)+'</small>'+(p&&v.plate==p.plate?'<i>'+accIc.check+'</i>':'')+'</button>').join('')+'</div>':''
+ const up=p&&p.end?"renewPass('"+p.plate+"');setTimeout(()=>{const r=document.querySelector('#renewF input[value=\\'365\\']');if(r){r.checked=true;r.dispatchEvent(new Event('change',{bubbles:true}))}},80)":"visit('dangky');setTimeout(()=>pickTerm('flex',365),350)"
+ const m=document.createElement('div');m.id='accMenu';m.setAttribute('role','menu');m.setAttribute('aria-label','Tài khoản')
+ m.innerHTML='<div class="accHead"><span class="face"></span><span><b>'+esc(p?customerLabel(p):'Khách hàng')+'</b><small>'+esc(db.me.email)+'</small>'+pass+'</span></div>'
+  +carList
+  +'<div class="accList">'
+  +item('user','Hồ sơ của tôi','Thông tin tài khoản và xe',"profileModal()")
+  +item('car','Xe của tôi',cars.length?cars.length+' xe đã đăng ký':'Thêm xe để đăng ký vé',"visit('xecuatoi')")
+  +item('crown','Nâng cấp vé năm','Tặng 2 tháng · tiết kiệm đến 17%',up,'gold')
+  +item('bill','Lịch sử & hóa đơn','Lượt gửi, đơn vé, giao dịch',"visit('lichsu')")
+  +item('help','Trung tâm hỗ trợ','Câu hỏi thường gặp · hotline '+contact.hotline,"visit('hotro')")
+  +'</div><div class="accSep"></div>'
+  +item('out','Đăng xuất','',"logout()",'danger')
+ document.body.appendChild(m)
+ const r=btnEl.getBoundingClientRect(),w=Math.min(320,innerWidth-20)
+ m.style.width=w+'px';m.style.top=(r.bottom+10)+'px';m.style.left=Math.max(10,Math.min(innerWidth-w-10,r.right-w))+'px'
+ m.style.setProperty('--ax',(r.left+r.width/2-parseFloat(m.style.left))+'px')
+ btnEl.setAttribute('aria-expanded','true')
+ requestAnimationFrame(()=>m.classList.add('show'))
+ setTimeout(()=>{document.addEventListener('pointerdown',accOutside,true);document.addEventListener('keydown',accKey,true);addEventListener('resize',closeAcc);addEventListener('scroll',closeAcc,true);m.querySelector('[role=menuitem]')?.focus({preventScroll:true})},0)
+}
+function profileModal(){
+ const cars=db.people||[],p=user(),paid=(db.orders||[]).filter(o=>o.status=='paid'),spent=paid.reduce((s,o)=>s+(+o.total||0),0)
+ modal('Hồ sơ của tôi','<div class="profCard"><span class="face big"></span><div><b>'+esc(p?customerLabel(p):'Khách hàng')+'</b><small>'+esc(db.me.email)+'</small><span class="tag">Khách hàng · An Phú B1</span></div></div>'
+  +'<div class="profStats"><div><b>'+cars.length+'</b><small>Xe đăng ký</small></div><div><b>'+paid.length+'</b><small>Đơn đã thanh toán</small></div><div><b>'+money(spent)+'</b><small>Tổng chi tiêu</small></div></div>'
+  +'<h3 class="secT">Xe và vé</h3>'+(cars.length?'<div class="receiptCard">'+cars.map(v=>{const l=daysLeft(v.end);return '<div class="line"><span><b class="plate">'+esc(plateFmt(v.plate))+'</b> Vé '+esc(v.type.toLowerCase())+(v.fixed?' · ô '+v.fixed:'')+'</span><b>'+(l<0?'Hết hạn':'Đến '+dateVN(v.end))+'</b></div>'}).join('')+'</div>':'<div class="msg">Bạn chưa đăng ký xe nào.</div>')
+  +'<div class="row" style="margin-top:14px;gap:8px">'+go('Xe của tôi',"visit('xecuatoi')")+btn('Đăng xuất','logout()')+'</div>')
+}
