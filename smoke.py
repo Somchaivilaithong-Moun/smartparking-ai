@@ -99,6 +99,7 @@ post(admin,'geo',400,**{'in':dict(lat=200,lng=106.7)})
 post(admin,'geo',**{'in':dict(lat=10.80123456,lng=106.74321),'address':'Cổng hầm B1'})
 gg=state(x)['lotmap']['geo']; assert gg['in']=={'lat':10.801235,'lng':106.74321} and gg['address']=='Cổng hầm B1'
 print('PASS parking location: manager-only, validated, visible to customers')
+post(admin,'navscale',404,slot=2.5)                                               # không còn thiết lập kích thước ô
 slot(admin,'C01','enter',400)
 slot(admin,'C01','enter',plate='59F-123.45')
 slot(admin,'C02','enter',409,plate='59F12345')

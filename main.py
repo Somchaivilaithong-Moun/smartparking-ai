@@ -852,6 +852,7 @@ def assistant(req:Request,d:dict):
             'Khách đăng ký tại Vé xe, mở Thanh toán để quét mã QR bằng ứng dụng ngân hàng, vé kích hoạt tự động khi ngân hàng báo có; hoặc trả tiền mặt tại quầy để quản lý xác nhận. '
             'Vé lượt ô tô: miễn phí 10 phút đầu, 25.000 đồng cho 2 giờ đầu, thêm 10.000 đồng mỗi giờ, tối đa 200.000 đồng mỗi 24 giờ; xe có vé tháng còn hạn không mất phí. '
             'Vé linh hoạt giữ ô trống 15 phút, vé cố định có ô riêng. Không nhận diện danh tính qua camera. '
+            'Dẫn đường: bấm "Chỉ đường đến bãi xe" để Google Maps dẫn tới cổng; tới cổng bấm "Tôi đã đến bãi xe", ParkAI kiểm tra vé, giữ ô phù hợp (vé linh hoạt) hoặc dẫn tới ô riêng (vé cố định) rồi chỉ đường từng bước, có giọng nói. '
             'Trợ lý bãi An Phú, 68 ô. Chỉ trả lời về vận hành bãi bằng tiếng Việt, tối đa 100 từ. '
             'Dùng số liệu hiện tại bên dưới. Không tự suy đoán lịch sử, doanh thu hay danh tính. '
             'Chỉ tư vấn, không thể thay đổi dữ liệu. free trống, held giữ, lock khóa hoặc dành riêng, busy có xe. '

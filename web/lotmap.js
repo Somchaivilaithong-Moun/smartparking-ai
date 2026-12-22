@@ -23,14 +23,15 @@ const LOT=(()=>{
  const centre=id=>{const p=pos[id];return {x:p.x+W/2,y:p.y+H/2}}
 
  /* Đường dẫn từ cổng vào tới ô (theo chiều xe chạy một chiều) */
- function route(id){
+ function routePts(id){
   const p=pos[id],c=centre(id),pts=[[18,LANES[0]],[LEFT+40,LANES[0]]]
   if(p.lane>=1){pts.push([RIGHT,LANES[0]],[RIGHT,LANES[1]])}
   if(p.lane>=2){pts.push([LEFT,LANES[1]],[LEFT,LANES[2]])}
   const ly=LANES[p.lane]
   pts.push([c.x,ly],[c.x,c.y])
-  return 'M'+pts.map(q=>q.join(' ')).join(' L')
+  return pts
  }
+ function route(id){return 'M'+routePts(id).map(q=>q.join(' ')).join(' L')}
 
  /* Màu xe cố định theo biển số (chỉ để phân biệt, không ảnh hưởng trạng thái) */
  // Ảnh xe thật nhìn từ trên xuống (đầu xe hướng lên). Màu chọn cố định theo biển số, chỉ để phân biệt.
@@ -162,5 +163,5 @@ const LOT=(()=>{
  // Đồng hồ đếm ngược cho ô đang giữ
  const tick=()=>{document.querySelectorAll('.lmTimer').forEach(t=>{const ms=+t.dataset.deadline-Date.now();if(ms<=0){t.textContent='hết giờ';return}const m=Math.floor(ms/60000),s=Math.floor(ms%60000/1000);t.textContent=m+':'+String(s).padStart(2,'0')})}
  setInterval(tick,1000)
- return {view,setMode,setZoom,pos,route,focusSlot}
+ return {view,setMode,setZoom,pos,route,routePts,svg,focusSlot,W,LIFT:['B05','B06','B11','B12']}
 })()

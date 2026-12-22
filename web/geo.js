@@ -29,7 +29,7 @@ const GEO=(()=>{
    +'<div class="tcTop"><span class="tcPin">'+ico.pin+'</span><div><b>Bãi xe An Phú · Tầng B1</b><small><i class="tcLive"></i>Đang hoạt động · còn <strong>'+free+'</strong>/68 chỗ trống'+(g?.address?' · '+esc(g.address):'')+'</small></div></div>'
    +'<div class="tcSteps">'
    +'<div class="tcStep"><em>1</em><div><b>Đến cổng bãi</b><small>Google Maps chỉ đường từ vị trí của bạn</small></div>'+(g?'<button type="button" class="tcBtn maps" onclick="GEO.go()">'+ico.nav+'Chỉ đường đến bãi xe</button>':'<span class="tcWait">Bãi đang cập nhật vị trí</span>')+'</div>'
-   +'<div class="tcStep"><em>2</em><div><b>Vào đúng ô '+(pick||'—')+'</b><small>'+(pick?esc(why||'ParkAI đề xuất'):'Bãi đang kín chỗ')+'</small></div>'+(pick?'<button type="button" class="tcBtn park" onclick="GEO.guide(\''+pick+'\')">'+ico.park+'Dẫn tôi đến ô '+pick+'</button>':'')+'</div>'
+   +'<div class="tcStep"><em>2</em><div><b>'+(pick?'ParkAI dẫn tới ô '+pick:'Vào bãi')+'</b><small>'+(pick?esc(why||'ParkAI đề xuất'):'Bãi đang kín chỗ')+'</small></div>'+(pick||held?'<button type="button" class="tcBtn park" onclick="NAV.open()">'+ico.park+(held&&slot(held).s=='busy'?'Dẫn tôi tới xe của tôi':'Tôi đã đến bãi xe')+'</button>':'<a class="tcBtn park" href="tel:0818070778">Bãi đã kín · Gọi quầy</a>')+'</div>'
    +'</div></article>'
  }
 
