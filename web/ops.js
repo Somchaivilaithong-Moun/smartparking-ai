@@ -168,7 +168,7 @@ function tariffModal(){
  modal('Bảng giá gửi xe ô tô','<h3>Vé lượt</h3><div class="receiptCard">'+[['10 phút đầu','Miễn phí'],[t.first_hours+' giờ đầu',vnd(t.first)],['Mỗi giờ tiếp theo',vnd(t.hourly)],['Tối đa mỗi 24 giờ',vnd(t.day_cap)]].map(([a,b])=>'<div class="line"><span>'+a+'</span><b>'+b+'</b></div>').join('')+'</div><h3>Vé tháng</h3><div class="receiptCard">'+[['Vé linh hoạt · 30 ngày','800.000 đ'],['Vé cố định ô · 30 ngày','1.200.000 đ'],['Gói 3 và 6 tháng','Nhân theo số tháng'],['Vé năm linh hoạt · 365 ngày','8.000.000 đ'],['Vé năm cố định ô · 365 ngày','12.000.000 đ']].map(([a,b])=>'<div class="line"><span>'+a+'</span><b>'+b+'</b></div>').join('')+'</div><p class="note">Vé năm tặng 2 tháng, tiết kiệm 1.600.000 đ (linh hoạt) và 2.400.000 đ (cố định). Thanh toán bằng tiền mặt tại quầy hoặc chuyển khoản qua mã QR.</p>')
 }
 function guideModal(){
- modal('Hướng dẫn gửi xe','<ol class="paySteps big"><li><b>Đăng ký vé tháng</b> tại mục Vé xe, chọn gói linh hoạt hoặc cố định.</li><li><b>Thanh toán</b> bằng mã QR trong mục Thanh toán, vé kích hoạt ngay khi ngân hàng báo có.</li><li><b>Giữ chỗ</b> trước 15 phút với vé linh hoạt, hoặc vào thẳng ô riêng với vé cố định.</li><li><b>Khách vãng lai</b> báo biển số tại cổng, thanh toán khi ra bằng tiền mặt hoặc QR.</li></ol>')
+ modal('Hướng dẫn gửi xe','<ol class="paySteps big"><li><b>Đăng ký vé tháng</b> tại mục Vé tháng, chọn gói linh hoạt hoặc cố định.</li><li><b>Thanh toán</b> bằng mã QR trong mục Thanh toán, vé kích hoạt ngay khi ngân hàng báo có.</li><li><b>Giữ chỗ</b> trước 15 phút với vé linh hoạt, hoặc vào thẳng ô riêng với vé cố định.</li><li><b>Khách vãng lai</b> báo biển số tại cổng, thanh toán khi ra bằng tiền mặt hoặc QR.</li></ol>')
 }
 function policyModal(){
  modal('Quy định bãi xe','<ul class="rules"><li>Bãi mở cửa 24/7, có bảo vệ và camera giám sát.</li><li>Chỗ giữ trước tự hủy sau 15 phút nếu xe chưa đến.</li><li>Mỗi biển số chỉ có một vé tháng còn hiệu lực.</li><li>Vé cố định được dành riêng một ô trong suốt thời hạn vé.</li><li>Giữ phiếu thu để đối chiếu khi cần hỗ trợ.</li><li>Thông tin cá nhân chỉ dùng cho việc quản lý gửi xe.</li></ul>')
@@ -176,10 +176,11 @@ function policyModal(){
 const contact={address:'Khu đô thị An Phú, TP. Thủ Đức, TP. Hồ Chí Minh',hotline:'0818 070 778',email:'hotro@smartparking-ai.vn',hours:'Mở cửa 24/7'}
 function siteFooter(){
  const y=new Date().getFullYear()
- if(!guest())return '<footer class="appFoot"><div class="fInner"><div class="fBrand"><b>P</b><span><strong>SmartParking AI</strong><small>Hệ thống quản lý bãi xe thông minh</small></span></div>'
-  +'<div class="fLinks">'+btn('Bảng giá','tariffModal()','simple')+btn('Hướng dẫn','guideModal()','simple')+btn('Quy định','policyModal()','simple')+'</div>'
-  +'<div class="fMeta"><span>'+ic(13)+contact.hours+'</span><span>Hỗ trợ '+contact.hotline+'</span></div></div>'
-  +'<div class="fCopy">© '+y+' SmartParking AI · Data Minds · Bãi xe An Phú, Tầng B1</div></footer>'
+ if(!guest()){const me=db.me?.email||'Quản lý',d0=new Date(),tm=String(d0.getHours()).padStart(2,'0')+':'+String(d0.getMinutes()).padStart(2,'0')+' '+String(d0.getDate()).padStart(2,'0')+'/'+String(d0.getMonth()+1).padStart(2,'0')
+  return '<footer class="appFoot adminFoot"><div class="fInner"><div class="fBrand"><b>P</b><span><strong>SmartParking AI · Quản lý</strong><small>Bảng điều khiển vận hành bãi An Phú B1</small></span></div>'
+  +'<div class="fLinks">'+btn('Quy trình vận hành','opsGuideModal()','simple')+btn('Biểu phí áp dụng','tariffModal()','simple')+btn('Báo cáo','jump(6)','simple')+btn('Xuất Excel','exportVisits()','simple')+'</div>'
+  +'<div class="fMeta"><span class="sysOk"><i></i>Hệ thống hoạt động</span><span>Ca trực · '+esc(me)+'</span></div></div>'
+  +'<div class="fCopy">© '+y+' SmartParking AI · Bảng quản lý nội bộ · Cập nhật '+tm+' · Hỗ trợ kỹ thuật: Data Minds</div></footer>'}
  const perks=[[13,'Giữ chỗ 15 phút','Chọn ô trống ngay trên điện thoại'],[4,'Thanh toán QR','Vé kích hoạt tự động, không chờ quầy'],[1,'Camera AI 24/7','Nhận diện xe, giám sát liên tục'],[10,'Gia hạn dễ dàng','Cộng tiếp ngày từ hạn cũ']]
  return '<div class="perkStrip"><div class="fInner">'+perks.map(([n,t,d])=>'<div><i>'+ic(n)+'</i><span><b>'+t+'</b><small>'+d+'</small></span></div>').join('')+'</div></div>'
   +'<footer class="siteFoot"><div class="fInner"><div class="fGrid"><div class="fAbout"><div class="fBrand"><b>P</b><span><strong>SmartParking <em>AI</em></strong><small>Bãi xe An Phú · Tầng B1</small></span></div><p>Tìm chỗ, giữ chỗ và thanh toán gửi xe ngay trên điện thoại. 68 ô đỗ, giám sát camera AI 24/7.</p><div class="payBadges"><span>'+ic(4)+'Chuyển khoản QR</span><span>'+ic(10)+'Tiền mặt</span></div></div>'
@@ -220,4 +221,9 @@ function searchMembers(value){
   if(!r.hidden)total++
  }
  const nm=$('#noMatches');if(nm)nm.hidden=!!total
+}
+
+function opsGuideModal(){
+ const st=[['Đầu ca','Mở Tổng quan, kiểm tra số ô trống, camera AI và các ô đang khóa hoặc đang giữ.'],['Xe vào','Vào mục Xe ra vào, nhập biển số và chọn ô. Hệ thống tự nhận vé tháng còn hạn để miễn phí.'],['Xe ra','Chọn xe trong danh sách đang trong bãi. Hệ thống tự tính phí; thu tiền mặt hoặc cho khách quét mã QR, rồi in phiếu thu.'],['Đơn vé tháng','Đối chiếu đơn chờ thu ở mục Vé tháng. Đơn chuyển khoản QR tự kích hoạt; đơn tiền mặt bấm Xác nhận thu sau khi nhận đủ tiền.'],['Sự cố','Khóa ô hư hỏng hoặc bị chiếm sai, ghi lại biển số và báo kỹ thuật. Không chia sẻ mật khẩu tài khoản quản lý.'],['Cuối ca','Xem Báo cáo doanh thu trong ngày, xuất Excel lịch sử ra vào và đối chiếu tiền mặt với số liệu hệ thống.']]
+ modal('Quy trình vận hành ca trực','<ol class="opsSteps">'+st.map(([t,d],i)=>'<li style="--d:'+(i*.05)+'s"><span>'+(i+1)+'</span><div><b>'+t+'</b><p>'+d+'</p></div></li>').join('')+'</ol><div class="row" style="gap:8px;margin-top:14px">'+go('Mở Xe ra vào','jump(9)')+btn('Biểu phí áp dụng','tariffModal()')+'</div>')
 }

@@ -267,3 +267,18 @@ body:not(.client) main>article.directory{flex-shrink:0!important;height:auto!imp
 body:not(.client) main>footer.appFoot:before{display:none!important}
 body:not(.client) main>footer.appFoot{margin-top:auto!important}
 body:not(.client) main>*:not(footer):nth-last-child(2){margin-bottom:28px!important}
+/* Footer & quy trình theo vai trò quản lý */
+.adminFoot .fLinks{display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:center}
+.adminFoot .fMeta{display:flex;gap:16px;align-items:center;color:#5c6d64;font-size:13px}
+.sysOk{display:inline-flex;align-items:center;gap:7px;font-weight:600;color:#0b7a3b}
+.sysOk i{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 0 #22c55e;animation:sysPing 1.8s infinite}
+@keyframes sysPing{70%{box-shadow:0 0 0 7px #22c55e00}}
+.opsSteps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.opsSteps li{display:flex;gap:12px;padding:12px;border:1px solid #e3ebe6;border-radius:14px;background:#f8fbf9;animation:mrIn .35s var(--d) both}
+.opsSteps li>span{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:10px;background:#22c55e;color:white;font-weight:800}
+.opsSteps b{font-size:14.5px}.opsSteps p{margin:3px 0 0;color:#55665d;font-size:13.5px;line-height:1.5}
+body:not(.client) .adminFoot .fInner{padding-right:200px!important}
+@media(max-width:1000px){body:not(.client) .adminFoot .fInner{padding-right:var(--px)!important}body:not(.client) .adminFoot .fCopy{padding-right:70px;padding-left:20px}}
+.adminFoot .fLinks{display:grid!important;grid-template-columns:repeat(2,max-content);justify-content:center;justify-items:start;gap:6px 28px}
+.adminFoot .fLinks button{padding-left:0!important;padding-right:0!important;text-align:left;justify-content:flex-start!important}
+@media(min-width:1500px){.adminFoot .fLinks{grid-template-columns:repeat(4,max-content)}}
