@@ -388,6 +388,8 @@ def change(c,u,d):
             msg+=f" · {v['plate']} · {duration(minutes)} · {amount:,} đ".replace(',','.')
             d['_receipt']=dict(id=v['id'],plate=v['plate'],slot=i,kind=v['kind'],entered=v['entered'].strftime('%d/%m/%Y %H:%M'),
                                left=datetime.now(vn).strftime('%d/%m/%Y %H:%M'),minutes=minutes,fee=amount,method='cash' if amount else '')
+            if v['kind']=='thang':
+                d['_receipt'].update(pass_info(c,v['plate']))
     return msg
 
 TERMS={30:1,90:3,180:6,365:10}  # số ngày → số tháng tính tiền; vé năm tặng 2 tháng
@@ -408,6 +410,18 @@ def fee(minutes):
 def duration(minutes):
     h,m=divmod(minutes,60)
     return f'{h} giờ {m} phút' if h and m else (f'{h} giờ' if h else f'{m} phút')
+
+def pass_info(c,plate):
+    """Thông tin vé tháng để in trên phiếu xác nhận gửi xe."""
+    p=one(c,'SELECT fixed,end_date FROM passes WHERE plate=%s',plate)
+    if not p:
+        return {}
+    o=one(c,"SELECT days,total,method FROM orders WHERE plate=%s AND status='paid' ORDER BY confirmedAt DESC,created DESC LIMIT 1",plate)
+    unit=1200000 if p['fixed'] else 800000
+    return dict(pass_type='Vé tháng cố định · ô '+p['fixed'] if p['fixed'] else 'Vé tháng linh hoạt',
+                pass_end=p['end_date'].strftime('%d/%m/%Y'),pass_unit=unit,
+                pass_days=o['days'] if o else None,pass_total=o['total'] if o else None,
+                pass_paid=True,pass_method=(o['method'] if o else ''))
 
 def pass_kind(c,plate,slot_id):
     if one(c,'SELECT plate FROM passes WHERE plate=%s AND end_date>=%s',plate,today()):
@@ -498,6 +512,22 @@ def visits_csv(req:Request,q:str='',days:int=30):
         w.writerow([v['id'],v['plate'],v['slot'],'Vé tháng' if v['kind']=='thang' else 'Vé lượt',v['entered'],v['left'],v['minutes'] if v['minutes'] is not None else '',v['fee'],{'cash':'Tiền mặt','qr':'Chuyển khoản QR'}.get(v['method'],'')])
     name=f"lich-su-ra-vao-{today().isoformat()}.csv"
     return Response('\ufeff'+out.getvalue(),media_type='text/csv; charset=utf-8',
+                    headers={'Content-Disposition':f'attachment; filename="{name}"','Cache-Control':'no-store'})
+
+@app.get('/api/export/visits.xlsx')
+def visits_xlsx(req:Request,q:str='',days:int=30):
+    import export_xlsx
+    days=max(1,min(int(days),366))
+    with sql() as c:
+        u=manager_only(c,req)
+        rows=search_visits(c,q,days,20000)
+        since=today()-timedelta(days=days-1)
+        c.execute("SELECT id,name,plate,fixed,days,total,method,confirmedAt,end_date FROM orders WHERE status='paid' AND confirmedAt>=%s ORDER BY confirmedAt",(since,))
+        orders=c.fetchall()
+    rows=sorted(rows,key=lambda r:r['id'])
+    data=export_xlsx.build(rows,orders,since,today(),u.get('email','Quản lý'),re.sub(r'[^0-9A-Za-z]','',str(q)).upper()[:16])
+    name=f"BaoCao_RaVao_{since:%Y%m%d}_{today():%Y%m%d}.xlsx"
+    return Response(data,media_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
                     headers={'Content-Disposition':f'attachment; filename="{name}"','Cache-Control':'no-store'})
 
 @app.get('/api/report')

@@ -63,13 +63,23 @@ async function gateEnter(e){
 function gateLeave(i){
  const v=(db.inside||{})[i];if(!v)return confirmAct(i,'leave')
  const m=minutesSince(v.entered)
- modal('Cho xe ra · '+i,'<div class="receiptCard preview"><div class="line"><span>Biển số</span><b class="plate">'+esc(plateFmt(v.plate))+'</b></div><div class="line"><span>Loại vé</span><b>'+kindName(v.kind)+'</b></div><div class="line"><span>Giờ vào</span><b>'+new Date(v.entered).toLocaleString('vi-VN')+'</b></div><div class="line"><span>Thời gian đỗ</span><b>'+spanText(m)+'</b></div><div class="line total"><span>Phí dự kiến</span><b>'+vnd(estimate(m,v.kind))+'</b></div></div><p class="note">Máy chủ tính phí chính thức theo giờ ra thực tế.</p>'+(estimate(m,v.kind)>0?'<div class="payChoice">'+btn(ic(10)+'<span><b>Tiền mặt</b><small>Thu tại quầy</small></span>',"commit('"+i+"','leave',"+slot(i).rev+")")+btn(ic(4)+'<span><b>Chuyển khoản QR</b><small>Khách quét mã</small></span>',"payQR({slot:'"+i+"'})",'go')+'</div>':go('Cho xe ra',"commit('"+i+"','leave',"+slot(i).rev+")")))
+ modal('Cho xe ra · '+i,'<div class="receiptCard preview"><div class="line"><span>Biển số</span><b class="plate">'+esc(plateFmt(v.plate))+'</b></div><div class="line"><span>Loại vé</span><b>'+kindName(v.kind)+'</b></div><div class="line"><span>Giờ vào</span><b>'+new Date(v.entered).toLocaleString('vi-VN')+'</b></div><div class="line"><span>Thời gian đỗ</span><b>'+spanText(m)+'</b></div><div class="line total"><span>'+(v.kind=='thang'?'Phí phát sinh':'Phí dự kiến')+'</span><b>'+vnd(estimate(m,v.kind))+'</b></div></div><p class="note">'+(v.kind=='thang'?'Xe có vé tháng còn hiệu lực · chi phí gửi xe đã bao gồm trong vé, không thu thêm.':'Máy chủ tính phí chính thức theo giờ ra thực tế.')+'</p>'+(estimate(m,v.kind)>0?'<div class="payChoice">'+btn(ic(10)+'<span><b>Tiền mặt</b><small>Thu tại quầy</small></span>',"commit('"+i+"','leave',"+slot(i).rev+")")+btn(ic(4)+'<span><b>Chuyển khoản QR</b><small>Khách quét mã</small></span>',"payQR({slot:'"+i+"'})",'go')+'</div>':go('Cho xe ra',"commit('"+i+"','leave',"+slot(i).rev+")")))
 }
 function showReceipt(r){
- const html='<div class="receiptCard" id="printable"><div class="rHead"><b>P</b><div><strong>SmartParking AI</strong><small>Bãi xe An Phú · Tầng B1</small></div></div><h3>PHIẾU THU PHÍ GỬI XE</h3><small class="center">Số phiếu: '+String(r.id).padStart(6,'0')+'</small>'
-  +[['Biển số',esc(plateFmt(r.plate))],['Vị trí',r.slot],['Loại vé',kindName(r.kind)],['Giờ vào',r.entered],['Giờ ra',r.left],['Thời gian đỗ',spanText(r.minutes)],...(r.fee?[['Hình thức',r.method=='qr'?'Chuyển khoản QR':'Tiền mặt']]:[]),...(r.txn?[['Mã giao dịch',r.txn]]:[])].map(([a,b])=>'<div class="line"><span>'+a+'</span><b>'+b+'</b></div>').join('')
-  +'<div class="line total"><span>Thành tiền</span><b>'+vnd(r.fee)+'</b></div><small class="center">'+(r.kind=='thang'?'Xe có vé tháng còn hạn · miễn phí.':'Cảm ơn quý khách. Hẹn gặp lại!')+'</small></div>'
- modal('Xe đã ra · '+r.slot,html+'<div class="row">'+go(ic(4)+' In phiếu thu','printReceipt()')+btn('Đóng','dlg.close()')+'</div>')
+ const pass=r.kind=='thang',no='Số phiếu: '+String(r.id).padStart(6,'0')
+ const term=d=>({30:'1 tháng',90:'3 tháng',180:'6 tháng',365:'1 năm'}[d]||(d?d+' ngày':''))
+ const rows=pass?[
+  ['Biển số',esc(plateFmt(r.plate))],['Vị trí',r.slot],['Loại vé',esc(r.pass_type||'Vé tháng')],
+  ['Giá vé tháng',vnd(r.pass_unit||0)+' / 30 ngày'],
+  ...(r.pass_total?[['Gói đã mua',term(r.pass_days)+' · '+vnd(r.pass_total)]]:[]),
+  ['Hạn sử dụng',r.pass_end||'—'],
+  ['Thanh toán vé tháng','<span class="paidTag">✓ Đã thanh toán'+(r.pass_method=='transfer'?' · QR':r.pass_method=='cash'?' · tiền mặt':'')+'</span>'],
+  ['Giờ vào',r.entered],['Giờ ra',r.left],['Thời gian đỗ',spanText(r.minutes)]
+ ]:[['Biển số',esc(plateFmt(r.plate))],['Vị trí',r.slot],['Loại vé',kindName(r.kind)],['Giờ vào',r.entered],['Giờ ra',r.left],['Thời gian đỗ',spanText(r.minutes)],...(r.fee?[['Hình thức',r.method=='qr'?'Chuyển khoản QR':'Tiền mặt']]:[]),...(r.txn?[['Mã giao dịch',r.txn]]:[])]
+ const html='<div class="receiptCard'+(pass?' passRc':'')+'" id="printable"><div class="rHead"><b>P</b><div><strong>SmartParking AI</strong><small>Bãi xe An Phú · Tầng B1</small></div></div><h3>'+(pass?'PHIẾU XÁC NHẬN GỬI XE':'PHIẾU THU PHÍ GỬI XE')+'</h3><small class="center">'+no+'</small>'
+  +rows.map(([a,b])=>'<div class="line"><span>'+a+'</span><b>'+b+'</b></div>').join('')
+  +'<div class="line total"><span>'+(pass?'Phí phát sinh':'Thành tiền')+'</span><b>'+vnd(r.fee)+'</b></div><small class="center">'+(pass?'Chi phí gửi xe đã được bao gồm trong vé tháng còn hiệu lực.':'Cảm ơn quý khách. Hẹn gặp lại!')+'</small></div>'
+ modal('Xe đã ra · '+r.slot,html+'<div class="row">'+go(ic(4)+(pass?' In phiếu xác nhận':' In phiếu thu'),'printReceipt()')+btn('Đóng','dlg.close()')+'</div>')
 }
 function printReceipt(){document.body.classList.add('printing');window.print();setTimeout(()=>document.body.classList.remove('printing'),500)}
 async function loadHistory(){
@@ -81,7 +91,7 @@ async function loadHistory(){
  box.innerHTML='<div class="histSum"><span>'+historyRows.length+' lượt vào</span><span>'+done.length+' lượt ra</span><span>Doanh thu vé lượt <b>'+vnd(sum)+'</b></span></div><div class="vrow vhead hist"><span>Mã</span><span>Biển số</span><span>Ô</span><span>Loại</span><span>Giờ vào</span><span>Giờ ra</span><span>Thời gian</span><span>Phí</span></div>'
   +(historyRows.length?historyRows.slice(0,historyLimit).map(r=>'<div class="vrow hist"><small>#'+String(r.id).padStart(6,'0')+'</small><b class="plate">'+esc(plateFmt(r.plate))+'</b><b class="spotCode">'+r.slot+'</b><span class="tag '+(r.kind=='thang'?'':'blue')+'">'+kindName(r.kind)+'</span><span>'+r.entered+'</span><span>'+(r.left||'<span class="tag pending">Trong bãi</span>')+'</span><span>'+(r.minutes!=null?spanText(r.minutes):'—')+'</span><b>'+(r.left?vnd(r.fee)+(r.method=='qr'?' <em class="qrTag">QR</em>':''):'—')+'</b></div>').join(''):'<div class="blank">Chưa có lượt xe trong khoảng thời gian này.</div>')+(historyRows.length>historyLimit?btn('Xem thêm '+Math.min(30,historyRows.length-historyLimit)+' lượt','historyLimit+=30;loadHistory()','moreRows'):'')
 }
-function exportVisits(){location.href='/api/export/visits.csv?days='+Math.max(historyDays,30)+'&q='+encodeURIComponent($('#histQ')?.value||'')}
+function exportVisits(){location.href='/api/export/visits.xlsx?days='+Math.max(historyDays,30)+'&q='+encodeURIComponent($('#histQ')?.value||'')}
 setInterval(()=>{
  for(const el of document.querySelectorAll('[data-since]'))el.textContent=spanText(minutesSince(+el.dataset.since))
  for(const el of document.querySelectorAll('[data-fee]'))el.textContent=vnd(estimate(minutesSince(+el.dataset.fee),el.dataset.kind))

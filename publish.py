@@ -38,14 +38,14 @@ def publish():
             val=input(title+': ').strip()
             require(val,'Thiếu thông tin tác giả Git.')
             git('config','--local','user.'+field,val)
-    for name in ('main.py','publish.py','setup_env.py','test_openai.py','smoke.py'):
+    for name in ('main.py','export_xlsx.py','publish.py','setup_env.py','test_openai.py','smoke.py'):
         compile(Path(name).read_bytes(),name,'exec')
     if shutil.which('node'):
         for f in Path('web').glob('*.js'):
             subprocess.run(['node','--check',str(f)],check=True)
     for entry in ('MERGE_HEAD','rebase-merge','rebase-apply','CHERRY_PICK_HEAD'):
         require(not Path('.git',entry).exists(),'Hoàn thành xử lý xung đột Git trước.')
-    allowed=set('main.py publish.py setup_env.py smoke.py test_openai.py .gitignore .dockerignore .gitattributes Dockerfile compose.yaml render.yaml schema.sql requirements.txt CAP_NHAT_WEB.bat KHOI_DONG.bat README.md HUONG_DAN.txt DATABASE.md'.split())
+    allowed=set('main.py export_xlsx.py publish.py setup_env.py smoke.py test_openai.py .gitignore .dockerignore .gitattributes Dockerfile compose.yaml render.yaml schema.sql requirements.txt CAP_NHAT_WEB.bat KHOI_DONG.bat README.md HUONG_DAN.txt DATABASE.md'.split())
     def safe(name):
         p=Path(name)
         return name in allowed or (name.startswith('web/') and p.suffix.lower() in

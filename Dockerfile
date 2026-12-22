@@ -2,7 +2,7 @@ FROM python:3.12-slim
 WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
-COPY main.py schema.sql ./
+COPY main.py export_xlsx.py schema.sql ./
 COPY web ./web
 USER 10001
 ENV PYTHONDONTWRITEBYTECODE=1

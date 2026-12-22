@@ -282,3 +282,7 @@ body:not(.client) .adminFoot .fInner{padding-right:200px!important}
 .adminFoot .fLinks{display:grid!important;grid-template-columns:repeat(2,max-content);justify-content:center;justify-items:start;gap:6px 28px}
 .adminFoot .fLinks button{padding-left:0!important;padding-right:0!important;text-align:left;justify-content:flex-start!important}
 @media(min-width:1500px){.adminFoot .fLinks{grid-template-columns:repeat(4,max-content)}}
+.paidTag{display:inline-block;color:#0b7a3b;background:#e3f9ea;border-radius:7px;padding:2px 8px;font-size:12.5px}
+.passRc h3{letter-spacing:.04em}
+.paidTag{display:inline-block;color:#0b7a3b;background:#e3f9ea;border-radius:7px;padding:2px 8px;font-size:12.5px}
+.passRc h3{letter-spacing:.04em}
