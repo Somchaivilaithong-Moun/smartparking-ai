@@ -7,6 +7,7 @@ const cIc={
  pay:'<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6.5 15h4"/>',
  hist:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7.5V12l3 2"/>',
  help:'<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="2.5" y="13" width="4.5" height="7" rx="2"/><rect x="17" y="13" width="4.5" height="7" rx="2"/><path d="M19 20a4 4 0 0 1-4 2h-2"/>',
+ menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
  more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
  spark:'<path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4z"/><path d="M19 15l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/>',
  plus:'<path d="M12 5v14M5 12h14"/>',
@@ -26,14 +27,32 @@ function client(){
  <div class="row"><button class="bell" aria-label="Thông báo" onclick="notices()">${ic(8)}</button><button class="profile" aria-label="Tài khoản" aria-haspopup="menu" aria-expanded="false" onclick="account()"><span class="face"></span><span>${esc(p?customerLabel(p):db.me.email)}</span>⌄</button></div></header>
  <div class="cPage" key="${cur}">${pages[cur]()}</div>
  ${siteFooter()}
- <nav class="cBar">${cBar.map(k=>{const m=cMenu.find(x=>x[0]==k);return '<button class="'+(cur==k?'on':'')+'" onclick="visit(\''+k+'\')">'+ci(m[2])+'<span>'+m[1]+'</span></button>'}).join('')}<button class="${['xecuatoi','lichsu','hotro'].includes(cur)?'on':''}" onclick="moreSheet()">${ci('more')}<span>Thêm</span></button></nav>`
+ <nav class="cBar">${cBar.map(k=>{const m=cMenu.find(x=>x[0]==k);return '<button class="'+(cur==k?'on':'')+'" onclick="visit(\''+k+'\')">'+ci(m[2])+'<span>'+m[1]+'</span></button>'}).join('')}<button class="${['xecuatoi','lichsu','hotro'].includes(cur)?'on':''}" onclick="moreSheet()" aria-label="Mở menu">${ci('menu')}<span>Menu</span></button></nav>`
  if(hash=='#dangky')quote()
  syncMotion();tick()
 }
 function pageHead(t,s,r=''){return '<div class="cHead"><div><h1>'+t+'</h1><p class="sub">'+s+'</p></div>'+r+'</div>'}
 function moreSheet(){
- modal('Tất cả dịch vụ','<div class="sheetGrid">'+cMenu.map(([k,t,i,d])=>'<button onclick="visit(\''+k+'\')"><i>'+ci(i)+'</i><b>'+t+'</b><small>'+d+'</small></button>').join('')+'</div>')
+ if(document.getElementById('cDrawer'))return closeDrawer()
+ const cur=cRoute(),p=user(),left=p?daysLeft(p.end):null
+ const item=k=>{const m=cMenu.find(x=>x[0]==k);return '<button type="button" class="cdItem'+(cur==k?' on':'')+'" onclick="drawerGo(()=>visit(\''+k+'\'))">'+ci(m[2])+'<span>'+m[1]+'</span></button>'}
+ const grp=(t,ks)=>'<p class="cdSec">'+t+'</p>'+ks.map(item).join('')
+ const d=document.createElement('div');d.id='cDrawer'
+ d.innerHTML='<div class="cdBack" onclick="closeDrawer()"></div><div class="cdPanel" role="dialog" aria-modal="true" aria-label="Menu">'
+  +'<div class="cdHead"><span class="cdBrand"><b>P</b>SmartParking <em>AI</em></span><button type="button" class="cdClose" aria-label="Đóng menu" onclick="closeDrawer()">✕</button></div>'
+  +'<button type="button" class="cdUser" onclick="drawerGo(()=>profileModal())"><span class="face"></span><span><b>'+esc(p?customerLabel(p):'Khách hàng')+'</b><small>'+esc(db.me.email)+'</small></span><em class="'+(p?(left<0?'bad':''):'none')+'">'+(p?(left<0?'Hết hạn':'Còn '+left+' ngày'):'Chưa có vé')+'</em></button>'
+  +'<nav class="cdNav">'+grp('Gửi xe',['khach','timcho','xecuatoi'])+grp('Vé & thanh toán',['vethang','thanhtoan','lichsu'])+grp('Hỗ trợ',['hotro'])
+  +'<button type="button" class="cdItem" onclick="drawerGo(()=>tariffModal())">'+ci('pay')+'<span>Bảng giá</span></button>'
+  +'<button type="button" class="cdItem gold" onclick="drawerGo(()=>{visit(\'dangky\');setTimeout(()=>pickTerm(\'flex\',365),350)})"><span class="cdCrown">👑</span><span>Vé năm · tặng 2 tháng</span></button></nav>'
+  +'<button type="button" class="cdItem cdOut" onclick="drawerGo(()=>logout())"><svg viewBox="0 0 24 24"><path d="M10 4H6a2 2 0 00-2 2v12a2 2 0 002 2h4"/><path d="M14 8l4 4-4 4M18 12H9"/></svg><span>Đăng xuất</span></button></div>'
+ document.body.appendChild(d);document.body.classList.add('cdOpen')
+ requestAnimationFrame(()=>d.classList.add('show'))
+ document.addEventListener('keydown',drawerKey)
+ setTimeout(()=>d.querySelector('.cdItem.on,.cdItem')?.focus({preventScroll:true}),250)
 }
+function drawerKey(e){if(e.key=='Escape')closeDrawer()}
+function closeDrawer(){const d=document.getElementById('cDrawer');if(!d)return;d.classList.remove('show');document.body.classList.remove('cdOpen');document.removeEventListener('keydown',drawerKey);setTimeout(()=>d.remove(),260)}
+function drawerGo(fn){closeDrawer();setTimeout(fn,180)}
 function homeTiles(){
  const free=count('free'),s=aiPicks()[0]
  return '<div class="tiles">'+[['timcho','find','Tìm chỗ đỗ',free+' ô trống · gợi ý '+(s?s.id:'—')],['vethang','ticket','Vé tháng','Đăng ký hoặc gia hạn'],['thanhtoan','pay','Thanh toán',pending()?pending()+' đơn chờ thanh toán':'Quét QR, xem hóa đơn'],['lichsu','hist','Lịch sử',(db.visits||[]).length+' lượt gửi gần đây']]
@@ -109,7 +128,7 @@ function historyPage(){
 }
 // ---------- Hỗ trợ ----------
 function supportPage(){
- const faq=[['Giữ chỗ trước được bao lâu?','Vé linh hoạt giữ một ô trống trong 15 phút. Quá thời gian, ô tự trả lại để người khác sử dụng.'],['Thanh toán QR bao lâu thì vé kích hoạt?','Ngay khi ngân hàng báo chuyển tiền thành công, vé được kích hoạt tự động, không cần chờ quầy xác nhận.'],['Gia hạn vé tháng thế nào?','Vào Xe của tôi hoặc Vé tháng, chọn Gia hạn. Ngày mới được cộng tiếp từ hạn cũ, không mất ngày nào.'],['Xe vãng lai tính phí ra sao?','Miễn phí 10 phút đầu, 25.000 đ cho 2 giờ đầu, thêm 10.000 đ mỗi giờ, tối đa 200.000 đ mỗi 24 giờ.'],['Tôi quên mật khẩu?','Liên hệ quầy tầng B1 hoặc hotline 1900 2468 để xác minh và đặt lại mật khẩu.']]
+ const faq=[['Giữ chỗ trước được bao lâu?','Vé linh hoạt giữ một ô trống trong 15 phút. Quá thời gian, ô tự trả lại để người khác sử dụng.'],['Thanh toán QR bao lâu thì vé kích hoạt?','Ngay khi ngân hàng báo chuyển tiền thành công, vé được kích hoạt tự động, không cần chờ quầy xác nhận.'],['Gia hạn vé tháng thế nào?','Vào Xe của tôi hoặc Vé tháng, chọn Gia hạn. Ngày mới được cộng tiếp từ hạn cũ, không mất ngày nào.'],['Xe vãng lai tính phí ra sao?','Miễn phí 10 phút đầu, 25.000 đ cho 2 giờ đầu, thêm 10.000 đ mỗi giờ, tối đa 200.000 đ mỗi 24 giờ.'],['Tôi quên mật khẩu?','Liên hệ quầy tầng B1 hoặc hotline 0818 070 778 để xác minh và đặt lại mật khẩu.']]
  return pageHead('Hỗ trợ','Hướng dẫn sử dụng, câu hỏi thường gặp và thông tin liên hệ.')
   +'<div class="supGrid"><button class="supCard" onclick="guideModal()"><i>'+ci('find')+'</i><b>Hướng dẫn gửi xe</b><small>4 bước từ đăng ký đến ra bãi</small></button><button class="supCard" onclick="tariffModal()"><i>'+ci('pay')+'</i><b>Bảng giá</b><small>Vé lượt và vé tháng</small></button><button class="supCard" onclick="policyModal()"><i>'+ci('ticket')+'</i><b>Quy định bãi xe</b><small>An toàn và quyền lợi</small></button><button class="supCard ai" onclick="document.querySelector(\'.botLaunch\')?.click()"><i>'+ci('spark')+'</i><b>Hỏi ParkAI</b><small>Trợ lý trả lời ngay</small></button></div>'
   +'<div class="supTwo"><article class="box"><h3>Câu hỏi thường gặp</h3>'+faq.map(([q,a])=>'<details class="faq"><summary>'+q+'</summary><p>'+a+'</p></details>').join('')+'</article>'
@@ -195,3 +214,15 @@ function profileModal(){
   +'<h3 class="secT">Xe và vé</h3>'+(cars.length?'<div class="receiptCard">'+cars.map(v=>{const l=daysLeft(v.end);return '<div class="line"><span><b class="plate">'+esc(plateFmt(v.plate))+'</b> Vé '+esc(v.type.toLowerCase())+(v.fixed?' · ô '+v.fixed:'')+'</span><b>'+(l<0?'Hết hạn':'Đến '+dateVN(v.end))+'</b></div>'}).join('')+'</div>':'<div class="msg">Bạn chưa đăng ký xe nào.</div>')
   +'<div class="row" style="margin-top:14px;gap:8px">'+go('Xe của tôi',"visit('xecuatoi')")+btn('Đăng xuất','logout()')+'</div>')
 }
+
+/* ---------- Nút gọi hotline nổi ---------- */
+const HOTLINE='0818070778'
+function callFab(){
+ if(!document.body.classList.contains('client')){document.getElementById('callFab')?.remove();return}
+ if(document.getElementById('callFab'))return
+ const a=document.createElement('a');a.id='callFab';a.href='tel:'+HOTLINE;a.setAttribute('aria-label','Gọi hotline 0818 070 778')
+ a.innerHTML='<span class="cfIc"><svg viewBox="0 0 24 24"><path d="M5 3.5h3.2l1.6 4-2.1 1.4a11 11 0 005.4 5.4l1.4-2.1 4 1.6V17a2.5 2.5 0 01-2.7 2.5A15.5 15.5 0 012.5 6.2 2.5 2.5 0 015 3.5z"/></svg></span><span class="cfTx"><b>Liên hệ</b><small>0818 070 778</small></span>'
+ document.body.appendChild(a)
+}
+new MutationObserver(callFab).observe(document.body,{attributes:true,attributeFilter:['class']})
+setInterval(callFab,1500)

@@ -173,7 +173,7 @@ function guideModal(){
 function policyModal(){
  modal('Quy định bãi xe','<ul class="rules"><li>Bãi mở cửa 24/7, có bảo vệ và camera giám sát.</li><li>Chỗ giữ trước tự hủy sau 15 phút nếu xe chưa đến.</li><li>Mỗi biển số chỉ có một vé tháng còn hiệu lực.</li><li>Vé cố định được dành riêng một ô trong suốt thời hạn vé.</li><li>Giữ phiếu thu để đối chiếu khi cần hỗ trợ.</li><li>Thông tin cá nhân chỉ dùng cho việc quản lý gửi xe.</li></ul>')
 }
-const contact={address:'Khu đô thị An Phú, TP. Thủ Đức, TP. Hồ Chí Minh',hotline:'1900 2468',email:'hotro@smartparking-ai.vn',hours:'Mở cửa 24/7'}
+const contact={address:'Khu đô thị An Phú, TP. Thủ Đức, TP. Hồ Chí Minh',hotline:'0818 070 778',email:'hotro@smartparking-ai.vn',hours:'Mở cửa 24/7'}
 function siteFooter(){
  const y=new Date().getFullYear()
  if(!guest())return '<footer class="appFoot"><div class="fInner"><div class="fBrand"><b>P</b><span><strong>SmartParking AI</strong><small>Hệ thống quản lý bãi xe thông minh</small></span></div>'
@@ -187,4 +187,37 @@ function siteFooter(){
   +'<div><h4>Hỗ trợ khách hàng</h4>'+btn('Hướng dẫn gửi xe','guideModal()','fl')+btn('Bảng giá','tariffModal()','fl')+btn('Quy định bãi xe','policyModal()','fl')+btn('Câu hỏi thường gặp',"visit('hotro')",'fl')+'</div>'
   +'<div><h4>Liên hệ</h4><p>'+contact.address+'</p><p>Hotline <b>'+contact.hotline+'</b></p><p>'+contact.email+'</p><p>'+contact.hours+'</p></div></div>'
   +'<div class="fBottom"><span>© '+y+' SmartParking AI · Phát triển bởi Data Minds</span><span>'+btn('Hỏi ParkAI',"document.querySelector('.botLaunch')?.click()",'simple')+btn('Đăng xuất','logout()','simple')+'</span></div></div></footer>'
+}
+
+/* ---------- Danh sách vé tháng (quản lý) ---------- */
+let memberFilter='all'
+function memberState(p){const l=Math.round((new Date(p.end)-new Date(today()))/864e5);return {l,k:l<0?'ended':l<=7?'soon':'ok'}}
+function people(){
+ const title=page==5?'Khách hàng có vé':'Danh sách vé tháng'
+ const list=[...db.people].sort((a,b)=>a.end<b.end?-1:1)
+ const cnt={all:list.length,ok:0,soon:0,ended:0};list.forEach(p=>cnt[memberState(p).k]++)
+ const items=list.map((p,n)=>{
+  const name=customerLabel(p),{l,k}=memberState(p),pct=Math.max(0,Math.min(100,l/365*100*(l>30?1:12.17)))
+  const bar=Math.max(4,Math.min(100,l<0?100:l>=30?100:l/30*100))
+  return '<div class="memberRow mr2 st-'+k+'" data-k="'+k+'" style="--d:'+Math.min(n,12)*.035+'s"><strong><i>'+esc(name.slice(0,1).toUpperCase())+'</i><span><b class="mrName">'+esc(name)+'</b><small>'+(p.uid?'Tài khoản web':'Tạo tại quầy')+'</small></span></strong>'
+   +'<b class="plate mrPlate">'+esc(plateFmt(p.plate))+'</b>'
+   +'<span class="mrType '+(p.fixed?'fx':'')+'">'+(p.fixed?'<em>Cố định</em> ô '+esc(p.fixed):'<em>Linh hoạt</em>')+'</span>'
+   +'<span class="mrEnd"><b>'+dateVN(p.end)+'</b><span class="mrBar"><i style="width:'+bar+'%"></i></span><small>'+(l<0?'Quá hạn '+(-l)+' ngày':'Còn '+l+' ngày')+'</small></span>'
+   +'<span class="tag mrTag">'+(k=='ended'?'Hết hạn':k=='soon'?'Sắp hết hạn':'Còn hạn')+'</span></div>'
+ }).join('')
+ const chip=(k,t)=>'<button type="button" class="mfChip'+(memberFilter==k?' on':'')+'" data-f="'+k+'" onclick="setMemberFilter(\''+k+'\')">'+t+'<b>'+cnt[k]+'</b></button>'
+ return '<article class="directory dir2">'+bar(page==5?5:4,title+' · '+db.people.length,go('+ Tạo vé','addPass()'))+'<div class="pad">'
+  +'<div class="mfTools"><input class="findMember" type="search" placeholder="Tìm theo tên, biển số hoặc loại vé" aria-label="Tìm vé" oninput="searchMembers(this.value)"><div class="mfChips">'+chip('all','Tất cả')+chip('ok','Còn hạn')+chip('soon','Sắp hết hạn')+chip('ended','Hết hạn')+'</div></div>'
+  +'<div class="memberTable"><div class="memberRowHead"><span>Chủ xe</span><span>Biển số</span><span>Loại vé</span><span>Hết hạn</span><span>Trạng thái</span></div>'+items
+  +'<div class="blank mfBlank" id="noMatches" '+(items?'hidden':'')+'><span class="mfEmpty">🔎</span>'+(items?'Không tìm thấy vé phù hợp.':'Chưa có vé tháng.')+'</div></div></div></article>'
+}
+function setMemberFilter(k){memberFilter=k;document.querySelectorAll('.mfChip').forEach(b=>b.classList.toggle('on',b.dataset.f==k));searchMembers(document.querySelector('.findMember')?.value||'')}
+function searchMembers(value){
+ const fold=t=>t.normalize('NFD').replace(/[\u0300-\u036f. -]/g,'').toLowerCase().replaceAll('đ','d')
+ let total=0
+ for(const r of document.querySelectorAll('.memberRow')){
+  r.hidden=!fold(r.textContent).includes(fold(value))||(memberFilter!='all'&&r.dataset.k!=memberFilter)
+  if(!r.hidden)total++
+ }
+ const nm=$('#noMatches');if(nm)nm.hidden=!!total
 }

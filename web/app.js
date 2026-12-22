@@ -121,7 +121,7 @@ function menuItems(){
  return (label?'<span class="sectionLabel">'+label+'</span>':'')+'<button title="'+t+'" aria-label="'+t+'" onclick="jump('+n+')" class="'+(n===page?'active':'')+'">'+ic(n==9?9:n)+'<span>'+t+'</span>'+(n==9&&Object.keys(db.inside||{}).length?'<em class="navCount">'+Object.keys(db.inside).length+'</em>':'')+'</button>'
  }).join('')
 }
-function searchMembers(value){
+function searchMembersOld(value){
  const fold=t=>t.normalize('NFD').replace(/[\u0300-\u036f. -]/g,'').toLowerCase().replaceAll('đ','d')
  let total=0
  for(const r of document.querySelectorAll('.memberRow')){
@@ -130,7 +130,7 @@ function searchMembers(value){
  }
  $('#noMatches').hidden=!!total
 }
-function people(){
+function peopleOld(){
  const title=page==5?'Khách hàng có vé':'Danh sách vé tháng'
  const items=db.people.map(p=>{
   const name=customerLabel(p),ended=p.end<today()

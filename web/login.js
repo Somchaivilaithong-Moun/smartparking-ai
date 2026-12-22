@@ -64,7 +64,7 @@ function loginScreen(reg=false){
    <p class="authSwitch">${reg?'Đã có tài khoản?':'Chưa có tài khoản?'} <a href="#" onclick="event.preventDefault();switchAuth(${!reg})">${reg?'Đăng nhập':'Đăng ký ngay'}</a></p>
    <div class="authSecure">${authIcons.shield}<span>Kết nối được mã hóa · Mật khẩu lưu dạng băm Argon2</span></div>
   </article>
-  <p class="authFoot">© ${new Date().getFullYear()} SmartParking AI · Data Minds · Hotline 1900 2468</p>
+  <p class="authFoot">© ${new Date().getFullYear()} SmartParking AI · Data Minds · Hotline 0818 070 778</p>
  </div>
  </section>`
  liveFree();twinTilt()
@@ -123,7 +123,7 @@ function pwdMeter(){
  $('#meterText').textContent=!v?'Tối thiểu 10 ký tự, nên có chữ hoa, số và ký hiệu.':v.length<10?'Còn thiếu '+(10-v.length)+' ký tự.':['Yếu','Yếu','Trung bình','Khá mạnh','Rất mạnh'][s]+' · '+v.length+' ký tự'
 }
 function forgotPwd(){
- modal('Quên mật khẩu','<p>Vì lý do an toàn, mật khẩu chỉ được đặt lại tại quầy bãi xe sau khi xác minh chủ tài khoản.</p><div class="receiptCard"><div class="line"><span>Hotline</span><b>1900 2468</b></div><div class="line"><span>Quầy hỗ trợ</span><b>Tầng B1 · Mở cửa 24/7</b></div><div class="line"><span>Mang theo</span><b>Email đăng ký, biển số xe</b></div></div>'+go('Đã hiểu','dlg.close()'))
+ modal('Quên mật khẩu','<p>Vì lý do an toàn, mật khẩu chỉ được đặt lại tại quầy bãi xe sau khi xác minh chủ tài khoản.</p><div class="receiptCard"><div class="line"><span>Hotline</span><b>0818 070 778</b></div><div class="line"><span>Quầy hỗ trợ</span><b>Tầng B1 · Mở cửa 24/7</b></div><div class="line"><span>Mang theo</span><b>Email đăng ký, biển số xe</b></div></div>'+go('Đã hiểu','dlg.close()'))
 }
 function authFail(msg,field){
  const e=$('#authErr');e.textContent=msg;e.classList.add('show')

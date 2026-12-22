@@ -218,3 +218,52 @@ body:not(.client) .appFoot .fInner{max-width:1500px;margin:0 auto;padding-left:0
 body:not(.client) main>*{flex-shrink:0}
 .client main{max-width:1400px!important}
 .fInner{max-width:1400px}
+/* Ảnh xe mới trên thẻ đơn vé */
+.carBanner{background:url(car-pass.webp) center 60%/contain no-repeat,radial-gradient(120% 90% at 50% 100%,#dff7e7,#f2fbf5 60%,#f8fcf9)!important;border:1px solid #e1efe6}
+.carBanner:after{display:none}
+/* Danh sách vé tháng mới */
+.directory.dir2{overflow:visible!important}
+.dir2 .pad{padding-bottom:18px!important}
+.mfTools{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:4px 0 16px}
+.mfTools .findMember{margin:0!important;flex:1 1 280px;max-width:380px}
+.mfChips{display:flex;flex-wrap:wrap;gap:8px}
+.mfChip{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:99px;border:1px solid #dfe7e2;background:white;font:inherit;font-size:13px;font-weight:600;color:#3c4a43;cursor:pointer;transition:.18s}
+.mfChip b{min-width:20px;padding:1px 7px;border-radius:99px;background:#eef3ef;font-size:12px;text-align:center}
+.mfChip:hover{border-color:#86e0a6}
+.mfChip.on{background:#0b7a3b;border-color:#0b7a3b;color:white;box-shadow:0 6px 14px #0b7a3b33}.mfChip.on b{background:#ffffff2e;color:white}
+.mfChip[data-f=soon] b{background:#fff1d6;color:#a16207}.mfChip[data-f=ended] b{background:#fde8e8;color:#b91c1c}
+.memberTable{border:1px solid #e8eeea;border-radius:16px;overflow:hidden}
+.memberTable .memberRowHead{border-radius:0!important;background:#f5f8f6!important;padding:12px 16px!important;text-transform:uppercase;letter-spacing:.05em;font-size:11.5px!important}
+.memberRow.mr2:not([hidden]){padding:12px 16px;grid-template-columns:1.6fr 1fr 1fr 1fr .8fr;position:relative;animation:mrIn .4s var(--d,0s) both;transition:background .18s}
+.memberRow.mr2:before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:#22c55e;opacity:0;transition:.18s}
+.memberRow.mr2:hover{background:#f4fbf6}.memberRow.mr2:hover:before{opacity:1}
+.memberRow.mr2 strong>span{display:flex;flex-direction:column;min-width:0}
+.mrName{font-size:14px;color:#0a2a1c}.memberRow.mr2 strong small{font-weight:500;color:#7d8c84;font-size:11.5px}
+.memberRow.mr2 strong i{width:36px!important;height:36px!important;font-weight:800}
+.mrPlate{justify-self:start;font-family:ui-monospace,Consolas,monospace;font-size:13px!important;padding:4px 9px;border:1.5px solid #1f2d26;border-radius:7px;background:white;letter-spacing:.06em!important;box-shadow:inset 0 -2px 0 #e7ece9}
+.mrType em{font-style:normal;font-weight:700;color:#0b7a3b;background:#e9f9ef;padding:3px 8px;border-radius:7px;margin-right:4px;font-size:12px}
+.mrType.fx em{color:#1d4ed8;background:#e7efff}
+.mrEnd{display:flex;flex-direction:column;gap:4px}.mrEnd b{font-size:13px}
+.mrBar{display:block;height:5px;width:100%;max-width:120px;border-radius:9px;background:#e9efeb;overflow:hidden}
+.mrBar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#22c55e,#16a34a);animation:mrBar .9s var(--d,0s) cubic-bezier(.2,.8,.2,1) both;transform-origin:left}
+.mrEnd small{color:#7d8c84;font-size:11.5px}
+.st-soon .mrBar i{background:linear-gradient(90deg,#f59e0b,#f97316)}.st-ended .mrBar i{background:#ef4444}
+.st-soon .mrTag{background:#fff1d6!important;color:#a16207!important}
+.st-soon .mrTag:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#f59e0b;margin-right:6px;animation:mrPing 1.4s infinite}
+.st-ended .mrTag{background:#fde8e8!important;color:#b91c1c!important}
+.st-ok .mrTag:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#22c55e;margin-right:6px}
+.mfBlank{padding:34px 10px;text-align:center;color:#6b7c72}.mfEmpty{display:block;font-size:26px;margin-bottom:6px}
+@keyframes mrIn{from{opacity:0;transform:translateY(6px)}}
+@keyframes mrBar{from{transform:scaleX(0)}}
+@keyframes mrPing{50%{box-shadow:0 0 0 4px #f59e0b33}}
+@media(max-width:760px){.memberTable{border:0;overflow:visible}.memberRow.mr2:not([hidden]){grid-template-columns:1fr auto!important;border:1px solid #e8eeea;border-radius:14px;margin-bottom:10px;padding:12px!important}.memberRow.mr2 strong{grid-column:1/-1}.mrEnd{grid-column:1/-1}.mrBar{max-width:none}.mfTools .findMember{max-width:none}}
+@media(prefers-reduced-motion:reduce){.memberRow.mr2,.mrBar i{animation:none!important}}
+.memberRow.mr2 .mrBar i{background:linear-gradient(90deg,#22c55e,#16a34a)!important;color:inherit;width:auto;height:100%;border-radius:9px}
+.memberRow.mr2.st-soon .mrBar i{background:linear-gradient(90deg,#f59e0b,#f97316)!important}
+.memberRow.mr2.st-ended .mrBar i{background:#ef4444!important}
+body:not(.client) main>article.directory{flex-shrink:0!important;height:auto!important;min-height:0}
+@media(max-width:760px){.memberRow.mr2 .mrTag{justify-self:end;grid-column:2;grid-row:2}.memberRow.mr2 .mrPlate{grid-row:2}.memberRow.mr2 .mrType{grid-column:1/-1}}
+/* Sửa: dải nền của footer quản lý che mất đáy khung nội dung */
+body:not(.client) main>footer.appFoot:before{display:none!important}
+body:not(.client) main>footer.appFoot{margin-top:auto!important}
+body:not(.client) main>*:not(footer):nth-last-child(2){margin-bottom:28px!important}
