@@ -135,6 +135,7 @@ const parkBot = (()=>{
   if(/cam on|thank/.test(x))return r('Rất vui được giúp bạn! Chúc bạn đỗ xe thuận lợi 🚗')
   if(/(con|het|co) (cho|o)( trong)?|cho trong|o trong|con trong|het cho|day chua|kin cho/.test(x))return r(status+(count('free')?' Gợi ý ô '+best()+'.':' Hiện bãi đã kín chỗ.'))
   if(/gio mo|mo cua|dong cua|may gio|24\/7|hoat dong/.test(x))return r('Bãi xe An Phú mở cửa 24/7, kể cả ngày lễ.')
+  if(/chi duong|duong (den|toi|di)|(den|toi) bai|ban do|google ?map|dan duong|lam sao (den|toi)/.test(x))return r(GEO.mapsUrl()?'Bấm “Chỉ đường đến bãi xe” ở Trang chủ hoặc trang Tìm chỗ đỗ, Google Maps sẽ dẫn bạn tới đúng cổng hầm B1. Tới cổng, bấm “Dẫn tôi đến ô” để ParkAI chỉ tiếp tới chỗ đỗ.':'Bãi đang cập nhật vị trí trên bản đồ. Bạn gọi hotline 0818 070 778 để được chỉ đường nhé.')
   if(/hotline|so dien thoai|sdt|goi|lien he/.test(x))return r('Bạn gọi hotline 0818 070 778 hoặc bấm nút Liên hệ ở góc màn hình. Email: hotro@smartparking-ai.vn.')
   if(/dia chi|o dau vay|nam o dau|duong nao/.test(x)&&!/xe (cua )?(toi|minh)/.test(x))return r('Bãi xe nằm tại Khu đô thị An Phú, TP. Thủ Đức, TP. Hồ Chí Minh, tầng B1.')
   if(/ve nam|1 nam|mot nam|365/.test(x))return r('Vé năm 365 ngày: linh hoạt '+money(plans.flex*10)+', cố định '+money(plans.fixed*10)+'. Tặng 2 tháng so với mua lẻ.')

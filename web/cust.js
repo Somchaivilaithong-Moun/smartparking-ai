@@ -55,13 +55,21 @@ function closeDrawer(){const d=document.getElementById('cDrawer');if(!d)return;d
 function drawerGo(fn){closeDrawer();setTimeout(fn,180)}
 function homeTiles(){
  const free=count('free'),s=aiPicks()[0]
- return '<div class="tiles">'+[['timcho','find','Tìm chỗ đỗ',free+' ô trống · gợi ý '+(s?s.id:'—')],['vethang','ticket','Vé tháng','Đăng ký hoặc gia hạn'],['thanhtoan','pay','Thanh toán',pending()?pending()+' đơn chờ thanh toán':'Quét QR, xem hóa đơn'],['lichsu','hist','Lịch sử',(db.visits||[]).length+' lượt gửi gần đây']]
+ return GEO.trip()+'<div class="tiles">'+[['timcho','find','Tìm chỗ đỗ',free+' ô trống · gợi ý '+(s?s.id:'—')],['vethang','ticket','Vé tháng','Đăng ký hoặc gia hạn'],['thanhtoan','pay','Thanh toán',pending()?pending()+' đơn chờ thanh toán':'Quét QR, xem hóa đơn'],['lichsu','hist','Lịch sử',(db.visits||[]).length+' lượt gửi gần đây']]
   .map(([k,i,t,d],n)=>'<button class="tile" style="--d:'+(n*.06)+'s" onclick="visit(\''+k+'\')"><i>'+ci(i)+'</i><span><b>'+t+'</b><small>'+d+'</small></span></button>').join('')+'</div>'
 }
 // ---------- AI đề xuất chỗ đỗ ----------
 const lift=['B05','B06','B11','B12']
 // Khoảng cách tới sảnh thang máy theo đúng vị trí ô trên mặt bằng (đơn vị: số ô)
 function liftDistance(i){
+ const pub=db.lotmap?.published
+ if(pub&&pub.z){                       // Sơ đồ theo camera: dùng quãng đường thật từ cổng vào theo làn đã xác nhận
+  if(!pub.z[i])return 14
+  const g=DYN.geom(pub),r=DYN.route(g,i);if(!r)return 14
+  let len=0;for(let k=1;k<r.length;k++)len+=Math.hypot(r[k][0]-r[k-1][0],r[k][1]-r[k-1][1])
+  const unit=Math.max(...Object.values(g.S).map(s=>Math.max(s.w,s.h)))||60
+  return Math.min(14,len/unit/2.2)
+ }
  const p=LOT.pos[i];if(!p)return 14
  const gx=150+6*64+64,doors=[[gx,401],[gx,609]],cx=p.x+32,cy=p.y+50
  return Math.min(...doors.map(([x,y])=>Math.abs(cx-x)/64+Math.abs(cy-y)/100*.8))
@@ -75,7 +83,7 @@ function aiPicks(){
   const nb=[a.n-1,a.n+1].map(n=>a.z+String(n).padStart(2,'0')).filter(x=>ids.includes(x))
   const roomy=nb.filter(x=>slot(x).s=='free').length/Math.max(1,nb.length)
   const score=Math.round(55*Math.max(0,1-near/14)+25*zoneFree(a.z)+20*roomy)
-  const why=[near<=2?'Sát thang máy':near<=6?'Gần thang máy':'Khu '+a.z+' yên tĩnh',roomy==1?'Hai ô bên cạnh trống, dễ đỗ':roomy>0?'Một bên trống':'',zoneFree(a.z)>.6?'Khu '+a.z+' còn thoáng':''].filter(Boolean)
+  const dyn=!!db.lotmap?.published?.z,why=[near<=2?(dyn?'Gần cổng vào':'Sát thang máy'):near<=6?(dyn?'Đường đi ngắn':'Gần thang máy'):'Khu '+a.z+' yên tĩnh',roomy==1?'Hai ô bên cạnh trống, dễ đỗ':roomy>0?'Một bên trống':'',zoneFree(a.z)>.6?'Khu '+a.z+' còn thoáng':''].filter(Boolean)
   return {id:i,score,why}
  }).sort((x,y)=>y.score-x.score)
 }
@@ -86,7 +94,7 @@ function findPage(){
   +(picks.length?picks.map((s,n)=>'<div class="pick'+(n?'':' best')+'" style="--d:'+(n*.08)+'s" onclick="'+(canHold?"confirmAct('"+s.id+"','hold')":"detail('"+s.id+"')")+'"><b class="spotCode">'+s.id+'</b><div class="pickInfo"><div class="score"><i style="--w:'+s.score+'%"></i></div><small>'+s.why.join(' · ')+'</small></div><strong>'+s.score+'<small>điểm</small></strong>'+'</div>').join(''):'<div class="blank">Bãi đang kín chỗ. Vui lòng quay lại sau.</div>')
   +(p?'':'<p class="note">Đăng ký vé tháng linh hoạt để giữ chỗ trước 15 phút.</p>')+(p&&p.fixed?'<p class="note">Xe của bạn có ô riêng '+p.fixed+'.</p>':'')+'</article>'
  return pageHead('Tìm chỗ đỗ','Sơ đồ trực tiếp 68 ô · cập nhật theo thời gian thực.','<span class="liveTag"><i></i>Trực tiếp</span>')
-  +'<div class="zoneRow3">'+zones+'</div><div class="findGrid2"><div class="mapCol">'+LOT.view(picks[0]?.id||'','Sơ đồ tầng B1')+'</div>'+ai+'</div>'
+  +GEO.trip()+'<div class="zoneRow3">'+zones+'</div><div class="findGrid2"><div class="mapCol">'+LOT.view(picks[0]?.id||'','Sơ đồ tầng B1')+'</div>'+ai+'</div>'
 }
 // ---------- Xe của tôi ----------
 function daysLeft(d){return Math.round((new Date(d)-new Date(today()))/864e5)}

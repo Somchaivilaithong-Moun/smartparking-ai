@@ -57,6 +57,8 @@ def setup():
                 c.execute(stmt)
         if not one(c,"SELECT COUNT(*) AS n FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='visits' AND column_name='method'")['n']:
             c.execute("ALTER TABLE visits ADD COLUMN method VARCHAR(10) NOT NULL DEFAULT ''")
+        if not one(c,"SELECT COUNT(*) AS n FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='garage' AND column_name='lotmap'")['n']:
+            c.execute('ALTER TABLE garage ADD COLUMN lotmap JSON NULL')
         c.execute('INSERT IGNORE INTO garage(id) VALUES(1)')
         c.executemany('INSERT IGNORE INTO slots(id) VALUES(%s)',[(i,) for i in ids])
         if not one(c,'SELECT id FROM users WHERE manager=1'):
@@ -196,7 +198,7 @@ def state(req:Request):
     with sql() as c:
         u=current(c,req)
         admin=u['manager']
-        g=one(c,'SELECT version,layout FROM garage WHERE id=1')
+        g=one(c,'SELECT version,layout,lotmap FROM garage WHERE id=1')
         c.execute("SELECT name,plate,COALESCE(fixed,'') fixed,end_date AS `end` FROM passes WHERE %s OR uid=%s ORDER BY end_date DESC",(admin,u['id']))
         people=c.fetchall()
         c.execute("SELECT id,name,plate,COALESCE(fixed,'') fixed,days,total,method,status,created,confirmedAt,start_date AS start,end_date AS `end` FROM orders WHERE %s OR uid=%s ORDER BY created DESC",(admin,u['id']))
@@ -229,7 +231,8 @@ def state(req:Request):
             visits=[visit_row(r) for r in c.fetchall()]
         return dict(me=u,aiProvider=provider(),people=people,orders=orders,slots=slots,log=log,version=g['version'],
                     inside=inside,visits=visits,mylog=mylog,tariff=TARIFF,
-                    layout=json.loads(g['layout']) if admin and g['layout'] else None)
+                    layout=json.loads(g['layout']) if admin and g['layout'] else None,
+                    lotmap=lotmap_view(g.get('lotmap'),admin))
 
 def version(ws):
     with sql() as c:
@@ -411,6 +414,86 @@ def duration(minutes):
     h,m=divmod(minutes,60)
     return f'{h} giờ {m} phút' if h and m else (f'{h} giờ' if h else f'{m} phút')
 
+# ---------- Sơ đồ động theo vùng camera ----------
+def _num(v,lo=0.0,hi=1.0):
+    return type(v) in (int,float) and lo<=v<=hi
+
+def _iou(a,b):
+    ix=max(0,min(a['x']+a['w'],b['x']+b['w'])-max(a['x'],b['x']))
+    iy=max(0,min(a['y']+a['h'],b['y']+b['h'])-max(a['y'],b['y']))
+    inter=ix*iy
+    return inter/min(a['w']*a['h'],b['w']*b['h']) if inter else 0
+
+def check_lotmap(d):
+    """Kiểm tra cấu hình sơ đồ: tọa độ chuẩn hóa 0..1, số lượng giới hạn, không trùng vùng đỗ."""
+    ratio=d.get('ratio');z=d.get('z');lanes=d.get('lanes',[]);obs=d.get('obstacles',[]);gates=d.get('gates',{})
+    check(_num(ratio,.2,8),'Tỷ lệ ảnh không hợp lệ')
+    check(isinstance(z,dict) and 0<len(z)<=68 and all(k in ids for k in z),'Danh sách vùng đỗ không hợp lệ')
+    for b in z.values():
+        check(isinstance(b,dict) and set(b)==set('xywh') and all(_num(b[k]) for k in 'xywh') and b['w']>=.004 and b['h']>=.004
+              and b['x']+b['w']<=1.0001 and b['y']+b['h']<=1.0001,'Tọa độ vùng đỗ không hợp lệ')
+    keys=sorted(z)
+    dup=[(a,b) for n,a in enumerate(keys) for b in keys[n+1:] if _iou(z[a],z[b])>.35]
+    check(not dup,'Vùng đỗ bị trùng: '+', '.join(f'{a}–{b}' for a,b in dup[:6]))
+    check(isinstance(lanes,list) and len(lanes)<=24,'Quá nhiều làn đường')
+    for ln in lanes:
+        check(isinstance(ln,dict) and isinstance(ln.get('pts'),list) and 2<=len(ln['pts'])<=24
+              and all(isinstance(p,list) and len(p)==2 and _num(p[0]) and _num(p[1]) for p in ln['pts'])
+              and type(ln.get('ok',False))==bool and ln.get('dir','two') in ('two','fwd'),'Làn đường không hợp lệ')
+    check(isinstance(obs,list) and len(obs)<=40 and all(isinstance(b,dict) and set(b)==set('xywh') and all(_num(b[k]) for k in 'xywh') for b in obs),'Vật cản không hợp lệ')
+    check(isinstance(gates,dict) and set(gates)<= {'in','out'} and all(isinstance(p,list) and len(p)==2 and _num(p[0]) and _num(p[1]) for p in gates.values()),'Cổng không hợp lệ')
+    return dict(ratio=float(ratio),z={k:{c:float(v[c]) for c in 'xywh'} for k,v in z.items()},
+                lanes=[dict(pts=[[float(x),float(y)] for x,y in ln['pts']],ok=bool(ln.get('ok')),dir=ln.get('dir','two')) for ln in lanes],
+                obstacles=[{c:float(b[c]) for c in 'xywh'} for b in obs],gates={k:[float(v[0]),float(v[1])] for k,v in gates.items()})
+
+def save_lotmap(c,d):
+    action=d.get('action')
+    check(action in ('draft','publish','unpublish'),'Thao tác không hợp lệ')
+    row=one(c,'SELECT lotmap FROM garage WHERE id=1')
+    cur=json.loads(row['lotmap']) if row and row['lotmap'] else {}
+    if action=='unpublish':
+        cur['published']=None
+        c.execute('UPDATE garage SET lotmap=%s WHERE id=1',(json.dumps(cur),))
+        return 'Đã chuyển về sơ đồ thiết kế mặc định'
+    m=check_lotmap(d.get('map') or {})
+    if action=='draft':
+        cur['draft']=m
+        c.execute('UPDATE garage SET lotmap=%s WHERE id=1',(json.dumps(cur),))
+        return f"Đã lưu nháp sơ đồ · {len(m['z'])} ô"
+    ok=[ln for ln in m['lanes'] if ln['ok']]
+    check(ok,'Cần xác nhận ít nhất một làn đường trước khi áp dụng')
+    check('in' in m['gates'],'Cần đặt cổng vào trước khi áp dụng')
+    m['lanes']=ok                                   # chỉ làn đã xác nhận được dùng để dẫn đường
+    m['published_at']=datetime.now(vn).strftime('%d/%m/%Y %H:%M')
+    cur['draft']=d.get('map') and check_lotmap(d['map'])
+    cur['published']=m
+    c.execute('UPDATE garage SET lotmap=%s WHERE id=1',(json.dumps(cur),))
+    return f"Đã áp dụng sơ đồ theo camera · {len(m['z'])} ô"
+
+def save_geo(c,d):
+    """Vị trí cổng bãi trên bản đồ (quản lý chọn trên bản đồ, hệ thống tự lưu tọa độ)."""
+    def pt(p):
+        check(isinstance(p,dict) and type(p.get('lat')) in (int,float) and type(p.get('lng')) in (int,float)
+              and -90<=p['lat']<=90 and -180<=p['lng']<=180,'Vị trí không hợp lệ')
+        return {'lat':round(float(p['lat']),6),'lng':round(float(p['lng']),6)}
+    g={'in':pt(d.get('in'))}
+    if d.get('out') is not None: g['out']=pt(d['out'])
+    addr=str(d.get('address') or '').strip()[:200]
+    g['address']=addr
+    g['updated']=datetime.now(vn).strftime('%d/%m/%Y %H:%M')
+    row=one(c,'SELECT lotmap FROM garage WHERE id=1')
+    cur=json.loads(row['lotmap']) if row and row['lotmap'] else {}
+    cur['geo']=g
+    c.execute('UPDATE garage SET lotmap=%s WHERE id=1',(json.dumps(cur),))
+    return 'Đã lưu vị trí bãi xe'
+
+def lotmap_view(raw,admin):
+    cur=json.loads(raw) if raw else {}
+    out={'published':cur.get('published'),'geo':cur.get('geo')}
+    if admin:
+        out['draft']=cur.get('draft')
+    return out
+
 def pass_info(c,plate):
     """Thông tin vé tháng để in trên phiếu xác nhận gửi xe."""
     p=one(c,'SELECT fixed,end_date FROM passes WHERE plate=%s',plate)
@@ -451,6 +534,10 @@ def update(mode:str,d:dict,req:Request):
                           and not one(c,'SELECT plate FROM passes WHERE fixed=%s',i),'Kiểm tra lại ô '+i,409)
                     c.execute('UPDATE slots SET s=%s,who=%s,rev=rev+1 WHERE id=%s',(item['state'],'Camera 01' if item['state']=='busy' else '',i))
                 msg=f'Đối soát camera · {len(changes)} ô'
+            elif mode=='lotmap':
+                msg=save_lotmap(c,d)
+            elif mode=='geo':
+                msg=save_geo(c,d)
             elif mode=='layout':
                 z=d.get('z')
                 check(isinstance(z,dict) and 0<len(z)<=68 and type(d.get('ratio')) in (float,int) and 0<d['ratio']<100)

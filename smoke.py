@@ -71,6 +71,34 @@ assert s2['C15']['s']=='held' and s2['C16']['s']=='lock' and s2['C17']['s']=='bu
 assert len(admin.get('/api/visits?days=1').json()['rows'])==n_visits
 slot(admin,'C15','cancel');slot(admin,'C16','open');slot(admin,'C17','leave')
 print('PASS camera cannot override hold, lock or gate-recorded vehicles; visit history intact')
+# Sơ đồ động theo camera
+Z={'A01':dict(x=.10,y=.10,w=.10,h=.05),'A02':dict(x=.10,y=.16,w=.10,h=.05),'B01':dict(x=.40,y=.10,w=.10,h=.05)}
+lane=dict(pts=[[.3,.05],[.3,.9]],ok=False,dir='two')
+M=dict(ratio=1.5,z=Z,lanes=[lane],obstacles=[],gates={})
+before={k:(v['s'],v['rev']) for k,v in state(admin)['slots'].items()}
+post(x,'lotmap',403,action='draft',map=M)
+post(admin,'lotmap',action='draft',map=M)
+assert state(admin)['lotmap']['draft']['z']['A01']['x']==.1 and 'draft' not in state(x)['lotmap'] and state(x)['lotmap']['published'] is None
+post(admin,'lotmap',400,action='publish',map=M)                                   # chưa xác nhận làn
+post(admin,'lotmap',400,action='publish',map={**M,'lanes':[{**lane,'ok':True}]})   # chưa có cổng vào
+dupe={**M,'z':{**Z,'A03':dict(x=.105,y=.105,w=.1,h=.05)}}
+r=admin.post('/api/update/lotmap',json=dict(action='draft',map=dupe)); assert r.status_code==400 and 'trùng' in r.text, r.text
+post(admin,'lotmap',400,action='draft',map={**M,'z':{'Z99':dict(x=.1,y=.1,w=.1,h=.1)}})
+post(admin,'lotmap',400,action='draft',map={**M,'z':{'A01':dict(x=.95,y=.1,w=.2,h=.1)}})
+ok={**M,'lanes':[lane,{**lane,'pts':[[.6,.05],[.6,.9]],'ok':True}],'gates':{'in':[.3,.02]}}
+post(admin,'lotmap',action='publish',map=ok)
+pub=state(x)['lotmap']['published']
+assert pub and len(pub['lanes'])==1 and pub['lanes'][0]['ok'] and set(pub['z'])=={'A01','A02','B01'}
+after={k:(v['s'],v['rev']) for k,v in state(admin)['slots'].items()}
+assert before==after, 'lotmap must not touch live slot state'
+post(admin,'lotmap',action='unpublish')
+assert state(x)['lotmap']['published'] is None and state(admin)['lotmap']['draft']
+print('PASS dynamic map: manager-only, validation, no duplicate zones, only confirmed lanes, live data untouched')
+post(x,'geo',403,**{'in':dict(lat=10.8,lng=106.7)})
+post(admin,'geo',400,**{'in':dict(lat=200,lng=106.7)})
+post(admin,'geo',**{'in':dict(lat=10.80123456,lng=106.74321),'address':'Cổng hầm B1'})
+gg=state(x)['lotmap']['geo']; assert gg['in']=={'lat':10.801235,'lng':106.74321} and gg['address']=='Cổng hầm B1'
+print('PASS parking location: manager-only, validated, visible to customers')
 slot(admin,'C01','enter',400)
 slot(admin,'C01','enter',plate='59F-123.45')
 slot(admin,'C02','enter',409,plate='59F12345')

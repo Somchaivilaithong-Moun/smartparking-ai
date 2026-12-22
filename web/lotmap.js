@@ -33,22 +33,15 @@ const LOT=(()=>{
  }
 
  /* Màu xe cố định theo biển số (chỉ để phân biệt, không ảnh hưởng trạng thái) */
- const PAL=['#f8fafc','#1f2937','#2563eb','#dc2626','#9ca3af','#0f766e','#e5e7eb','#475569','#b45309','#16a34a']
- const carColor=key=>{let h=0;for(const ch of String(key))h=(h*31+ch.charCodeAt(0))>>>0;return PAL[h%PAL.length]}
+ // Ảnh xe thật nhìn từ trên xuống (đầu xe hướng lên). Màu chọn cố định theo biển số, chỉ để phân biệt.
+ const CARS=['white','gray','silver','blue','red']   // car-green dành riêng cho xe ParkAI dẫn đường
+ const carImg=key=>{let h=0;for(const ch of String(key))h=(h*31+ch.charCodeAt(0))>>>0;return 'assets/cars/car-'+CARS[h%CARS.length]+'.webp'}
 
- function car(x,y,dir,color,cls=''){
-  // ô tô nhìn từ trên xuống, đầu xe theo hướng dir
-  const rot=dir=='up'?0:180,cx=x+W/2,cy=y+H/2-7   // lùi xe về phía vạch dừng để chừa chỗ cho mã ô
-  const dark=['#1f2937','#475569','#0f766e','#2563eb','#dc2626','#b45309','#16a34a'].includes(color)
+ function car(x,y,dir,img,cls=''){
+  const rot=dir=='up'?0:180,cw=40,ch=76,cx=x+W/2,cy=y+H/2-9
   return '<g class="lmCar '+cls+'" transform="rotate('+rot+' '+(x+W/2)+' '+(y+H/2)+')">'
-   +'<rect x="'+(cx-21)+'" y="'+(cy-40)+'" width="42" height="78" rx="13" fill="#0b1f1426" transform="translate(3 4)"/>'
-   +'<rect x="'+(cx-21)+'" y="'+(cy-40)+'" width="42" height="78" rx="13" fill="'+color+'" stroke="#00000022"/>'
-   +'<rect x="'+(cx-16)+'" y="'+(cy-26)+'" width="32" height="15" rx="5" fill="'+(dark?'#cfe3f5':'#1e293b')+'" opacity=".9"/>'
-   +'<rect x="'+(cx-15)+'" y="'+(cy-8)+'" width="30" height="26" rx="5" fill="'+(dark?'#ffffff1f':'#0000000f')+'"/>'
-   +'<rect x="'+(cx-15)+'" y="'+(cy+20)+'" width="30" height="11" rx="4" fill="'+(dark?'#cfe3f5':'#1e293b')+'" opacity=".85"/>'
-   +'<rect x="'+(cx-19)+'" y="'+(cy-40)+'" width="9" height="4" rx="2" fill="#fde68a"/><rect x="'+(cx+10)+'" y="'+(cy-40)+'" width="9" height="4" rx="2" fill="#fde68a"/>'
-   +'<rect x="'+(cx-19)+'" y="'+(cy+36)+'" width="9" height="3" rx="1.5" fill="#ef4444"/><rect x="'+(cx+10)+'" y="'+(cy+36)+'" width="9" height="3" rx="1.5" fill="#ef4444"/>'
-   +'<rect x="'+(cx-24)+'" y="'+(cy-17)+'" width="4" height="7" rx="2" fill="'+color+'" stroke="#00000022"/><rect x="'+(cx+20)+'" y="'+(cy-17)+'" width="4" height="7" rx="2" fill="'+color+'" stroke="#00000022"/>'
+   +'<ellipse cx="'+(cx+2)+'" cy="'+(cy+4)+'" rx="19" ry="37" fill="#0b1f1438" filter="url(#lmBlur)"/>'
+   +'<image href="'+img+'" x="'+(cx-cw/2)+'" y="'+(cy-ch/2)+'" width="'+cw+'" height="'+ch+'" preserveAspectRatio="xMidYMid meet"/>'
    +'</g>'
  }
 
@@ -58,7 +51,7 @@ const LOT=(()=>{
   const fixedPass=admin?fix(id):null
   const lineY=p.dir=='up'?p.y:p.y+H
   let inner=''
-  if(o.s=='busy')inner=car(p.x,p.y,p.dir,carColor(o.who||id),own?'mine':'')
+  if(o.s=='busy')inner=car(p.x,p.y,p.dir,carImg(o.who||id),own?'mine':'')
   else if(o.s=='held'){
    inner='<rect class="lmHeld" x="'+(p.x+9)+'" y="'+(p.y+12)+'" width="'+(W-18)+'" height="'+(H-24)+'" rx="12"/>'
     +'<text class="lmHeldTx" x="'+(p.x+W/2)+'" y="'+(p.y+H/2+4)+'">ĐÃ GIỮ</text>'
@@ -103,10 +96,10 @@ const LOT=(()=>{
   const camera=(x,y,rot,label)=>'<g class="lmCamDev" transform="translate('+x+' '+y+') rotate('+rot+')"><path class="lmCone2" d="M0 0 L120 -46 L120 46 Z"/><rect x="-12" y="-8" width="24" height="16" rx="4"/><circle cx="8" cy="0" r="4"/></g>'+(label?'<text class="lmLabel" x="'+(x+(rot>90?-18:18))+'" y="'+(y-14)+'">'+label+'</text>':'')
   const hi=high&&pos[high]?high:''
   const guide=hi?'<path class="lmRoute" d="'+route(hi)+'"/><path class="lmRouteDot" d="'+route(hi)+'"/>'
-   +'<g class="lmGuideCar"><g transform="translate(-36 -19)"><rect x="0" y="0" width="72" height="38" rx="12" fill="#16a34a"/><rect x="50" y="5" width="13" height="28" rx="4" fill="#d1fae5"/><rect x="10" y="5" width="9" height="28" rx="3" fill="#d1fae5"/><rect x="67" y="4" width="4" height="8" rx="2" fill="#fde68a"/><rect x="67" y="26" width="4" height="8" rx="2" fill="#fde68a"/></g>'
+   +'<g class="lmGuideCar"><g transform="rotate(90)"><ellipse cx="2" cy="4" rx="20" ry="38" fill="#0b1f1440" filter="url(#lmBlur)"/><image href="assets/cars/car-green.webp" x="-20" y="-39" width="40" height="78" preserveAspectRatio="xMidYMid meet"/></g>'
    +'<animateMotion dur="5.5s" repeatCount="indefinite" rotate="auto" keyPoints="0;1;1" keyTimes="0;.8;1" calcMode="linear" path="'+route(hi)+'"/></g>':''
   return '<svg class="lmSvg" viewBox="0 0 1200 1000" role="img" aria-label="Mặt bằng tầng B1, 68 ô đỗ">'
-   +'<defs><pattern id="lmHatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#f1f5f9"/><rect width="4" height="10" fill="#cbd5e1"/></pattern>'
+   +'<defs><filter id="lmBlur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3"/></filter><pattern id="lmHatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#f1f5f9"/><rect width="4" height="10" fill="#cbd5e1"/></pattern>'
    +'<linearGradient id="lmFloor" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f8faf9"/><stop offset="1" stop-color="#eef3f0"/></linearGradient></defs>'
    +'<rect class="lmWall" x="6" y="22" width="1188" height="972" rx="22"/>'
    +'<rect x="16" y="32" width="1168" height="952" rx="16" fill="url(#lmFloor)"/>'
@@ -150,16 +143,20 @@ const LOT=(()=>{
    list:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="7" rx="1.5"/><rect x="14" y="4" width="7" height="7" rx="1.5"/><rect x="3" y="13" width="7" height="7" rx="1.5"/><rect x="14" y="13" width="7" height="7" rx="1.5"/></svg>'}
   const head='<div class="lmHead"><b class="lmTitle"><svg viewBox="0 0 24 24"><path d="M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>'+esc(title)+'<span class="lmLive"><i></i>Trực tiếp</span></b>'
    +'<div class="lmTabs" role="group" aria-label="Chế độ hiển thị">'+tab('2d','Mặt bằng 2D',ico.map)+tab('3d','Phối cảnh',ico.persp)+tab('list','Danh sách nhanh',ico.list)+'</div></div>'
+  const pub=db.lotmap?.published&&db.lotmap.published.z?db.lotmap.published:null
   if(mode=='list')return '<div class="lotMap mode-list" data-high="'+high+'" data-title="'+esc(title)+'">'+head+grid(high)+'</div>'
-  const tools='<div class="lmTools">'+(high?'<span class="lmHint"><i></i>ParkAI dẫn đường tới <b>'+high+'</b></span>':'<span></span>')
+  const src=pub?'<span class="lmSrc">Theo camera · '+Object.keys(pub.z).length+' ô</span>':''
+  const tools='<div class="lmTools">'+src+(high?'<span class="lmHint"><i></i>ParkAI dẫn đường tới <b>'+high+'</b></span>':'<span></span>')
    +'<span class="lmZoom"><button type="button" onclick="LOT.setZoom(-.2)" aria-label="Thu nhỏ">−</button><button type="button" onclick="LOT.setZoom(.2)" aria-label="Phóng to">+</button></span></div>'
   setTimeout(tick,30)
   if(high)setTimeout(()=>focusSlot(high),60)
   return '<div class="lotMap mode-'+mode+'" data-high="'+high+'" data-title="'+esc(title)+'">'+head+legend()+tools
-   +'<div class="lmScroll"><div class="lmStage" style="--z:'+zoom+'"><div class="lmTilt">'+svg(high)+'</div></div></div>'
+   +'<div class="lmScroll"><div class="lmStage" style="--z:'+zoom+'"><div class="lmTilt">'+(pub?DYN.svg(pub,high):svg(high))+'</div></div></div>'
+   +(pub?unmapped(pub):'')
    +'<p class="lmNote">Trạng thái ô cập nhật theo dữ liệu hệ thống: xe vào/ra tại cổng, giữ chỗ, khóa ô và đối soát Camera AI. Bấm vào ô để xem chi tiết.</p></div>'
  }
 
+ function unmapped(m){const miss=DYN.missing(m);if(!miss.length)return '';return '<div class="lmMiss"><b>Ô chưa có vùng camera ('+miss.length+')</b><small>Không hiển thị trên mặt bằng để tránh đặt sai vị trí.</small><div>'+miss.map(i=>'<button type="button" class="slot '+slot(i).s+'" onclick="detail(\''+i+'\')">'+i+'</button>').join('')+'</div></div>'}
  // Trên màn hình hẹp: tự cuộn sơ đồ tới ô được ParkAI đề xuất
  function focusSlot(id){document.querySelectorAll('.lmScroll').forEach(sc=>{if(sc.scrollWidth<=sc.clientWidth+4)return;const g=sc.querySelector('.lmSlot[data-id="'+id+'"]');if(!g)return;const r=g.getBoundingClientRect(),b=sc.getBoundingClientRect();sc.scrollLeft+=r.left-b.left-(b.width-r.width)/2})}
  // Đồng hồ đếm ngược cho ô đang giữ

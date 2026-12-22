@@ -111,3 +111,116 @@
 .lmTabs{max-width:100%}
 @media(max-width:480px){.lmTab{gap:5px;padding:7px 4px!important;font-size:11.5px}.lmTab svg{width:15px;height:15px}.lmTitle{font-size:15.5px}}
 @media(max-width:700px){.lmStage{min-width:calc(600px * var(--z,1))}}
+.lmCar.mine image{filter:drop-shadow(0 0 3px #22c55e) drop-shadow(0 0 2px #22c55e)}
+.lmGuideCar{filter:none}
+.mode-3d .lmCar ellipse{transform:translate(6px,8px)}
+/* ===== Sơ đồ theo camera ===== */
+.dmGround{fill:#4b5563}
+.dmIsland{fill:#e5e7eb;stroke:#cbd5e1;stroke-width:2}
+.dmSvg .lmBay{fill:#ecfdf3}
+.dmSvg .s-busy .lmBay{fill:#d9dee5}
+.dmSvg .lmLine{stroke:#fff;stroke-width:2}
+.dmLaneMid{fill:none;stroke:#fbbf24;stroke-width:2.5;stroke-dasharray:14 12;stroke-linecap:round;opacity:.9}
+.dmLaneDraft{fill:none;stroke:#f59e0b;stroke-width:7;stroke-dasharray:10 8;stroke-linecap:round;opacity:.85}
+.dmSvg .lmArrow{stroke-width:3}
+.dmSvg .lmCode{stroke-width:2.5px}
+.dmGate .lmArm{transform-box:fill-box;transform-origin:0 50%;animation:dmArm 6s ease-in-out infinite}
+@keyframes dmArm{0%,8%{transform:rotate(0)}16%,40%{transform:rotate(-80deg)}50%,100%{transform:rotate(0)}}
+.lmSrc{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:#5b21b6;background:#f3e8ff;border-radius:99px;padding:5px 11px;margin-right:8px}
+.lmTools>span:first-child:not(.lmSrc){}
+.lmMiss{margin-top:12px;padding:12px;border:1px dashed #cbd5e1;border-radius:14px;background:#f8fafc}
+.lmMiss b{display:block;font-size:13.5px}.lmMiss small{color:#6b7c72;font-size:12px}
+.lmMiss div{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.lmMiss .slot{min-height:0!important;padding:6px 10px!important;font-size:12px}
+/* Trình thiết lập */
+.mapEditor{margin-top:18px;background:#fff;border:1px solid #e3ebe6;border-radius:20px;padding:18px}
+.meHead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap;margin-bottom:12px}
+.meHead b{font-size:17px;color:#0a2a1c;display:block}.meHead small{color:#6b7c72}
+.meBadge{font-size:12.5px;font-weight:700;padding:5px 11px;border-radius:99px;background:#f1f5f9;color:#475569}
+.meBadge.on{background:#e6f9ec;color:#0b7a3b}
+.meStart .meInfo{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:12px;color:#3c4a43;font-size:14px}
+.meStart .row{gap:8px;flex-wrap:wrap}
+.meStart button.off{opacity:.5}
+.meSteps{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.meSteps span{font-size:12.5px;padding:6px 11px;border-radius:99px;background:#f1f5f9;color:#475569}
+.meSteps span.done{background:#e6f9ec;color:#0b7a3b;font-weight:600}
+.meTools{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.meTool{border:1px solid #dfe7e2!important;background:#fff!important;border-radius:10px!important;padding:7px 12px!important;font:inherit;font-size:13px;cursor:pointer;min-height:0!important}
+.meTool.on{background:#0b7a3b!important;color:#fff;border-color:#0b7a3b!important}
+.meGrid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+.meCanvasWrap{min-width:0}
+.meCanvas{border-radius:14px;touch-action:none;user-select:none}
+.meCanvas .lmSlot{pointer-events:none}
+.meCanvas.tool-lane,.meCanvas.tool-in,.meCanvas.tool-out,.meCanvas.tool-obstacle{cursor:crosshair}
+.mePending{fill:none;stroke:#22c55e;stroke-width:6;stroke-dasharray:8 6}
+.mePt{fill:#22c55e;stroke:#fff;stroke-width:2}
+.meDrag{fill:#e5e7eb88;stroke:#64748b;stroke-dasharray:6 4}
+.meDel{fill:#dc2626;font-size:16px;font-weight:800;cursor:pointer;text-anchor:end}
+.mePhotoBar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:8px;font-size:13px;color:#4b5b53}
+.meFile{position:relative;display:inline-flex;padding:7px 12px;border:1px dashed #94a3b8;border-radius:10px;cursor:pointer;font-weight:600}
+.meFile input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.meSide h4{margin:12px 0 4px;font-size:14px}.meSide h4:first-child{margin-top:0}
+.meSide .note{font-size:12.5px;color:#6b7c72;margin:0 0 8px}
+.meLane{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;align-items:center;padding:8px 10px;border:1px solid #fde68a;background:#fffbeb;border-radius:12px;margin-bottom:6px;font-size:13px}
+.meLane.ok{border-color:#bbf7d0;background:#f0fdf4}
+.meLane small{color:#6b7c72}
+.meLane .meChk{grid-column:1/-1;display:flex;align-items:center;gap:6px}
+.meLane button{border:1px solid #e2e8f0!important;background:#fff!important;border-radius:8px!important;padding:3px 9px!important;min-height:0!important;font-size:13px;cursor:pointer;justify-self:start}
+.meLane button.del{color:#dc2626}
+.meLane{grid-template-columns:auto 1fr auto auto auto}
+.meLane .meChk{grid-column:1/-1;order:9}
+.meMiss{display:flex;flex-wrap:wrap;gap:5px}.meMiss span{font-size:12px;padding:3px 8px;border-radius:7px;background:#f1f5f9;border:1px solid #e2e8f0}
+.okLine{color:#0b7a3b;font-size:13px;font-weight:600}
+.meFoot{display:flex;justify-content:flex-end;gap:8px;margin-top:14px;flex-wrap:wrap}
+@media(max-width:1100px){.meGrid{grid-template-columns:1fr}}
+.meLane .meChk{display:flex!important;flex-direction:row!important;align-items:center;gap:7px;margin:4px 0 0!important;font-size:13px;font-weight:600;color:#0b5a30;width:auto!important}
+.meLane .meChk input{width:16px!important;height:16px!important;margin:0!important;flex:none;accent-color:#16a34a}
+.lmTools{flex-wrap:wrap;row-gap:8px}
+.lmTools .lmSrc,.lmTools .lmHint{white-space:nowrap}
+@media(max-width:560px){.lmTools{display:grid;grid-template-columns:1fr auto;align-items:center}.lmTools .lmSrc{grid-column:1/-1;justify-self:start;margin:0}.lmHint{font-size:12.5px;padding:5px 10px}}
+/* ===== Hành trình 2 chặng (khách) ===== */
+.tripCard{background:linear-gradient(135deg,#ffffff,#f0fbf4);border:1px solid #d6efdf;border-radius:20px;padding:16px 18px;margin:0 0 18px;box-shadow:0 10px 26px #0b3b240d}
+.tcTop{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.tcTop b{font-size:16.5px;color:#0a2a1c;display:block}
+.tcTop small{color:#55665d;font-size:13px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.tcTop strong{color:#0b7a3b}
+.tcPin{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:#22c55e;flex:none;box-shadow:0 8px 16px #16a34a40}
+.tcPin svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2;stroke-linejoin:round}
+.tcLive{width:8px;height:8px;border-radius:50%;background:#22c55e;display:inline-block;animation:lmPing 1.6s infinite}
+.tcSteps{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tcStep{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center;background:#fff;border:1px solid #e3ebe6;border-radius:16px;padding:12px}
+.tcStep em{grid-row:1/3;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#e6f9ec;color:#0b7a3b;font-style:normal;font-weight:800}
+.tcStep b{font-size:14.5px}.tcStep small{color:#6b7c72;font-size:12.5px}
+.tcStep>div{min-width:0}
+.tcBtn{grid-column:1/-1;display:flex!important;align-items:center;justify-content:center;gap:8px;margin-top:8px;padding:11px 14px!important;border-radius:12px!important;font:inherit;font-weight:700;font-size:14.5px;cursor:pointer;border:0!important;transition:transform .15s,box-shadow .2s}
+.tcBtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.tcBtn.maps{background:#1a73e8!important;color:#fff;box-shadow:0 8px 18px #1a73e833}
+.tcBtn.park{background:#22c55e!important;color:#06311b;box-shadow:0 8px 18px #22c55e40}
+.tcBtn:hover{transform:translateY(-2px)}
+.tcWait{grid-column:1/-1;font-size:12.5px;color:#8a5a00;background:#fff7e0;border-radius:10px;padding:8px 10px;margin-top:6px;text-align:center}
+@media(max-width:640px){.tcSteps{grid-template-columns:1fr}.tripCard{padding:14px}}
+/* ===== Vị trí bãi (quản lý) ===== */
+.geoCard{margin-top:18px;background:#fff;border:1px solid #e3ebe6;border-radius:20px;padding:18px}
+.gcHead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap;margin-bottom:10px}
+.gcHead b{font-size:17px;color:#0a2a1c;display:block}.gcHead small{color:#6b7c72}
+.gcAddr{margin:8px 0;font-size:14px;color:#26352e}.gcAddr small{color:#7d8c84}
+.gcSearch{display:flex!important;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.gcSearch input{flex:1 1 260px;min-width:0}
+.gcSearch button{white-space:nowrap}
+.gcResults{display:flex;flex-direction:column;gap:4px;margin-bottom:8px;max-height:190px;overflow:auto}
+.gcResults button{text-align:left;justify-content:flex-start!important;font-size:13px;padding:8px 10px!important;border-radius:10px!important;border:1px solid #e3ebe6!important;background:#f8fbf9!important;min-height:0!important}
+.gcPick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.gcPick button{border:1px solid #dfe7e2!important;background:#fff!important;border-radius:99px!important;padding:6px 12px!important;font-size:13px;min-height:0!important}
+.gcPick button.on{background:#0b7a3b!important;color:#fff;border-color:#0b7a3b!important}
+.gcPick small{color:#6b7c72}
+.geoMap{height:360px;border-radius:14px;overflow:hidden;border:1px solid #e3ebe6;background:#eef3f0;z-index:0}
+.gcMk span{display:grid;place-items:center;width:44px;height:44px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#16a34a;border:3px solid #fff;box-shadow:0 6px 14px #0006}
+.gcMk span{font-size:0}.gcMk span:after{content:attr(data-x)}
+.gcMk.in span{background:#16a34a}.gcMk.out span{background:#dc2626}
+.gcMk span::before{content:"";}
+.gcCredit{font-size:11px;color:#8a9a90;margin:8px 0 0}
+.geoCard button[disabled]{opacity:.5;cursor:not-allowed}
+.gcMk span i{transform:rotate(45deg);font-style:normal;font-size:10px;font-weight:800;color:#fff}
+.tcStep b,.tcStep small{display:block!important}
+.tcTop small{display:block!important;line-height:1.5}
+.tcTop small .tcLive{margin-right:6px;vertical-align:1px}
