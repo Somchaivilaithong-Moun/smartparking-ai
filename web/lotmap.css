@@ -1,0 +1,113 @@
+/* ===== Sơ đồ mặt bằng bãi xe ===== */
+.lotMap{background:#fff;border:1px solid #e3ebe6;border-radius:20px;padding:18px;box-shadow:0 10px 30px #0b3b240d;min-width:0}
+.lmHead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.lmTitle{display:flex;align-items:center;gap:10px;font-size:17px;color:#0a2a1c}
+.lmTitle>svg{width:22px;height:22px;fill:none;stroke:#16a34a;stroke-width:1.8;stroke-linejoin:round}
+.lmLive{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#0b7a3b;background:#e6f9ec;border-radius:99px;padding:4px 10px}
+.lmLive i{width:7px;height:7px;border-radius:50%;background:#22c55e;animation:lmPing 1.6s infinite}
+.lmTabs{display:inline-flex;gap:4px;padding:4px;background:#f1f5f3;border-radius:14px}
+.lmTab{display:inline-flex!important;align-items:center;gap:7px;border:0!important;background:transparent!important;padding:8px 13px!important;border-radius:10px!important;font:inherit;font-size:13.5px;font-weight:600;color:#4b5b53;cursor:pointer;box-shadow:none!important;min-height:0!important}
+.lmTab svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.lmTab.on{background:#fff!important;color:#0b7a3b;box-shadow:0 2px 8px #0b3b2418!important}
+.lmLegend{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.lmLegend span{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:99px;background:#f6f9f7;border:1px solid #e3ebe6;font-size:13px;color:#3c4a43}
+.lmLegend b{color:#0a2a1c}
+.lmLegend i{width:14px;height:14px;border-radius:4px;display:inline-block}
+.lg-free i{background:#dcfce7;border:2px solid #22c55e}
+.lg-busy i{background:#334155;border-radius:4px 4px 6px 6px}
+.lg-held i{border:2px dashed #2563eb;background:#dbeafe}
+.lg-lock i{background:repeating-linear-gradient(45deg,#cbd5e1 0 3px,#f1f5f9 3px 7px)}
+.lg-cam i{border-radius:50%;background:#7c3aed;width:10px;height:10px}
+.lmTools{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;min-height:32px}
+.lmHint{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;color:#0b5a30;background:#ecfbf1;border:1px solid #c9eed6;border-radius:99px;padding:6px 12px}
+.lmHint i{width:9px;height:9px;border-radius:50%;background:#22c55e;animation:lmPing 1.4s infinite}
+.lmZoom{display:inline-flex;gap:6px}
+.lmZoom button{width:34px!important;height:34px!important;padding:0!important;border-radius:10px!important;border:1px solid #dfe7e2!important;background:#fff!important;font-size:18px;color:#0a2a1c;cursor:pointer;min-height:0!important}
+.lmScroll{overflow:auto;border-radius:16px;background:#f4f7f5;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.lmStage{width:calc(100% * var(--z,1));min-width:calc(680px * var(--z,1));transition:width .25s}
+.lmTilt{transition:transform .6s cubic-bezier(.2,.8,.2,1);transform-origin:50% 40%}
+.lmSvg{display:block;width:100%;height:auto;font-family:Inter,system-ui,sans-serif}
+.lmNote{margin:10px 2px 0;font-size:12.5px;color:#6b7c72}
+/* Phối cảnh */
+.mode-3d .lmScroll{background:linear-gradient(180deg,#eaf6ef,#f7faf8 60%);perspective:1600px;padding:10px 0 0}
+.mode-3d .lmTilt{transform:rotateX(46deg) rotateZ(-14deg) scale(.86);transform-style:preserve-3d}
+.mode-3d .lmSvg{filter:drop-shadow(0 30px 30px #0b3b2433)}
+.mode-3d .lmCar rect:first-child{transform:translate(8px,10px)}
+/* Bản vẽ */
+.lmWall{fill:#d7e2dc}
+.lmLane{fill:#4b5563}
+.lmMid{stroke:#fbbf24;stroke-width:3;stroke-dasharray:22 18;opacity:.85}
+.lmArrow{fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+.lmPillar{fill:#94a3b8;stroke:#64748b;stroke-width:2}
+.lmPlant{fill:#bbf7d0;stroke:#86efac}
+.lmTree{fill:#22c55e}
+.lmLift rect{fill:#e0f2fe;stroke:#38bdf8;stroke-width:2}
+.lmLift text{text-anchor:middle;font-size:24px;font-weight:800;fill:#0369a1}
+.lmLift text.sm{font-size:10.5px;letter-spacing:.08em}
+.lmZebra rect{fill:#f8fafc;opacity:.85}
+.lmZoneTag{fill:#16a34a}
+.lmZoneTx{fill:#fff;font-size:11px;font-weight:800;text-anchor:middle;letter-spacing:.06em}
+.lmSlot{cursor:pointer;outline:none}
+.lmBay{fill:#ecfdf3;transition:fill .2s}
+.s-busy .lmBay{fill:#e2e8f0}
+.s-held .lmBay{fill:#eff6ff}
+.s-lock .lmBay{fill:#f1f5f9}
+.lmLine{stroke:#fff;stroke-width:3}
+.lmStop{stroke:#22c55e;stroke-width:4;stroke-linecap:round;opacity:.7}
+.s-busy .lmStop{stroke:#94a3b8}.s-held .lmStop{stroke:#3b82f6}.s-lock .lmStop{stroke:#94a3b8}
+.lmP{text-anchor:middle;font-size:26px;font-weight:800;fill:#22c55e;opacity:.35}
+.lmCode{text-anchor:middle;font-size:12.5px;font-weight:800;fill:#0f3d24;letter-spacing:.02em;paint-order:stroke;stroke:#ffffffcc;stroke-width:3px}
+.s-busy .lmCode{fill:#1e293b}
+.lmHeld{fill:#dbeafe;stroke:#2563eb;stroke-width:2.5;stroke-dasharray:7 5;animation:lmDash 1.2s linear infinite}
+.lmHeldTx{text-anchor:middle;font-size:10px;font-weight:800;fill:#1d4ed8}
+.lmTimer{text-anchor:middle;font-size:12px;font-weight:800;fill:#1e40af;font-variant-numeric:tabular-nums}
+.lmFixed{text-anchor:middle;font-size:10px;font-weight:800;fill:#475569}
+.lmCone{fill:#fb923c;stroke:#ea580c;stroke-width:1}
+.lmCam{fill:#7c3aed;stroke:#fff;stroke-width:2}
+.lmCar{transition:opacity .3s}
+.lmCar.mine rect:nth-child(2){stroke:#22c55e;stroke-width:4}
+.lmSlot:hover .lmBay,.lmSlot:focus-visible .lmBay{fill:#bbf7d0}
+.s-busy:hover .lmBay,.s-busy:focus-visible .lmBay{fill:#cbd5e1}
+.lmSlot:focus-visible{filter:drop-shadow(0 0 4px #16a34a)}
+.lmSlot.own .lmBay{fill:#dcfce7}
+.lmGlow{fill:none;stroke:#22c55e;stroke-width:4;animation:lmGlow 1.6s ease-in-out infinite}
+.lmRoute{fill:none;stroke:#22c55e;stroke-width:14;stroke-linecap:round;stroke-linejoin:round;opacity:.22}
+.lmRouteDot{fill:none;stroke:#bbf7d0;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:2 16;animation:lmRun 1s linear infinite}
+.lmGuideCar{filter:drop-shadow(0 4px 6px #0b3b2466)}
+.lmBooth{fill:#fff;stroke:#16a34a;stroke-width:2}
+.lmGateTx{text-anchor:middle;font-size:11px;font-weight:800;fill:#0b7a3b}
+.lmPost{fill:#334155}
+.lmArm rect{fill:#ef4444;stroke:#fff;stroke-width:3;stroke-dasharray:14 10}
+.lmGate.in .lmArm{transform-box:fill-box;transform-origin:50% 0;animation:lmBarrier 5.5s ease-in-out infinite}
+.lmGate.out .lmArm{transform-box:fill-box;transform-origin:50% 100%;animation:lmBarrier 7s 2s ease-in-out infinite}
+.lmCamDev rect{fill:#1f2937}.lmCamDev circle{fill:#38bdf8;animation:lmBlink 1.4s steps(2) infinite}
+.lmCone2{fill:#38bdf8;opacity:.14;animation:lmScan 3s ease-in-out infinite}
+.lmLabel{font-size:10px;font-weight:800;fill:#475569}
+@keyframes lmPing{0%{box-shadow:0 0 0 0 #22c55e80}70%{box-shadow:0 0 0 7px #22c55e00}100%{box-shadow:0 0 0 0 #22c55e00}}
+@keyframes lmDash{to{stroke-dashoffset:-24}}
+@keyframes lmRun{to{stroke-dashoffset:-36}}
+@keyframes lmGlow{0%,100%{opacity:.35}50%{opacity:1}}
+@keyframes lmBarrier{0%,8%{transform:scaleY(1)}16%,40%{transform:scaleY(.08)}50%,100%{transform:scaleY(1)}}
+@keyframes lmBlink{50%{opacity:.2}}
+@keyframes lmScan{0%,100%{opacity:.08}50%{opacity:.22}}
+@media(max-width:700px){
+ .lotMap{padding:12px;border-radius:16px}
+ .lmTabs{width:100%}.lmTab{flex:1;justify-content:center;padding:8px 6px!important;font-size:12.5px}
+ .lmTab span{white-space:nowrap}
+ .lmLegend span{font-size:12px;padding:5px 9px}
+ .mode-3d .lmTilt{transform:rotateX(40deg) rotateZ(-10deg) scale(.9)}
+}
+@media(prefers-reduced-motion:reduce){.lotMap *{animation:none!important}.lmGuideCar{display:none}}
+/* Danh sách nhanh giữ lưới cũ */
+.mode-list .pad{padding:0}
+.findGrid2{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:20px;align-items:start}
+.findGrid2 .aiCard{position:sticky;top:90px}
+@media(max-width:1100px){.findGrid2{grid-template-columns:1fr}.findGrid2 .aiCard{position:static;order:-1}}
+.mode-3d .lmScroll{overflow:hidden}
+.mode-3d .lmTilt{margin:-70px 0 -130px}
+@media(max-width:700px){.mode-3d .lmTilt{margin:-40px 0 -70px}}
+.mapCol,.lotMap{min-width:0}
+@media(max-width:1100px){.findGrid2{grid-template-columns:minmax(0,1fr)}}
+.lmTabs{max-width:100%}
+@media(max-width:480px){.lmTab{gap:5px;padding:7px 4px!important;font-size:11.5px}.lmTab svg{width:15px;height:15px}.lmTitle{font-size:15.5px}}
+@media(max-width:700px){.lmStage{min-width:calc(600px * var(--z,1))}}

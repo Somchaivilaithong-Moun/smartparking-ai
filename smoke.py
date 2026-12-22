@@ -59,6 +59,18 @@ assert state(x)['slots']['A03']['s']=='lock'
 post(admin,'camera',changes=[dict(id='A01',state='busy',rev=0)])
 post(y,'camera',403,changes=[])
 print('PASS concurrent holds, expiry, privacy, fixed space, camera rollback')
+# Camera AI không được ghi đè giữ chỗ, ô khóa hoặc xe đã ghi nhận tại cổng
+slot(admin,'C15','hold',plate='Khách vãng lai')
+slot(admin,'C16','lock')
+slot(admin,'C17','enter',plate='51G-777.77')
+n_visits=len(admin.get('/api/visits?days=1').json()['rows'])
+for i,st in (('C15','free'),('C15','busy'),('C16','free'),('C16','busy'),('C17','free')):
+    post(admin,'camera',409,changes=[dict(id=i,state=st,rev=state(admin)['slots'][i]['rev'])])
+s2=state(admin)['slots']
+assert s2['C15']['s']=='held' and s2['C16']['s']=='lock' and s2['C17']['s']=='busy' and s2['C17']['who']=='51G77777'
+assert len(admin.get('/api/visits?days=1').json()['rows'])==n_visits
+slot(admin,'C15','cancel');slot(admin,'C16','open');slot(admin,'C17','leave')
+print('PASS camera cannot override hold, lock or gate-recorded vehicles; visit history intact')
 slot(admin,'C01','enter',400)
 slot(admin,'C01','enter',plate='59F-123.45')
 slot(admin,'C02','enter',409,plate='59F12345')
