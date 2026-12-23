@@ -201,7 +201,10 @@ const AutoLot=(()=>{
   const paint=b=>{let m=0,n=0;const x0=Math.round(b.x+b.w*.18),x1=Math.round(b.x+b.w*.82),y0=Math.round(b.y+b.h*.18),y1=Math.round(b.y+b.h*.82)
    for(let y=Math.max(0,y0);y<Math.min(H,y1);y++)for(let x=Math.max(0,x0);x<Math.min(W,x1);x++){m+=M[y*W+x];n++}
    return n?m/n:0}
-  for(const r of all)r.bays=r.bays.filter(b=>hasCar(b)||(greenFrac(b)<.4&&(!b.inferred||paint(b)<.1)))
+  for(const r of all)r.bays=r.bays.filter(b=>hasCar(b)||(greenFrac(b)<.4&&paint(b)<(b.inferred?.1:.33)))
+  // chiều sâu dãy phải tương đương các dãy khác (loại dải hẹp giữa hai dãy, vạch qua đường)
+  {const ds=all.filter(r=>r.bays.length>=3).map(r=>r.b1-r.b0).sort((a,b)=>a-b),mD=ds.length?ds[Math.floor(ds.length/2)]:0
+   if(mD)for(const r of all)if((r.b1-r.b0)<.56*mD||(r.b1-r.b0)>1.7*mD)r.bays=r.bays.filter(b=>hasCar(b)&&(r.b1-r.b0)>=.45*mD)}
   // tách dãy tại chỗ đứt (đảo, lối đi) — mỗi đoạn liên tục phải có ít nhất 3 ô
   {const parts=[]
    for(const r of all){

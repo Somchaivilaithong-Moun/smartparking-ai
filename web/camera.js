@@ -38,7 +38,7 @@ class CameraPanel extends HTMLElement{
  this.open(null)
  }
  disconnectedCallback(){this.dead=true;this.cleanup()}
- cleanup(){this.seq++;clearTimeout(this.timer);this.worker?.terminate();this.worker=null;this.video?.pause();this.video=null;this.playing=false;if(this.url)URL.revokeObjectURL(this.url);this.url=null}
+ cleanup(){this.seq++;if(this.pending){const r=this.pending;this.pending=null;r({error:'cancel'})}this.checking=false;clearTimeout(this.timer);this.worker?.terminate();this.worker=null;this.video?.pause();this.video=null;this.playing=false;if(this.url)URL.revokeObjectURL(this.url);this.url=null}
  say(t){this.q('.runStatus').textContent=t}
  original(){this.open(null)}
  async open(file){
