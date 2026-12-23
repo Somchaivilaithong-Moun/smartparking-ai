@@ -95,7 +95,7 @@ const parkBot = (()=>{
   const x=normalize(q),i=x.match(/\b[abc]\d\d\b/)?.[0].toUpperCase()
   const p=guest()?user():null
   const free=count('free')
-  const status='Bãi có '+free+'/68 ô trống, '+count('busy')+' ô có xe, '+count('held')+' ô đang giữ và '+count('lock')+' ô khóa hoặc dành riêng.'
+  const status='Bãi có '+free+'/'+ids.length+' ô trống, '+count('busy')+' ô có xe, '+count('held')+' ô đang giữ và '+count('lock')+' ô khóa hoặc dành riêng.'
   if(/^((xin )?chao|hello|hi)\b.{0,12}$/.test(x))return ['Chào bạn! '+status]
   if(/^(giu|huy|khoa|mo)( cho| o| khoa)? [abc]\d\d[.!?]?$/.test(x)&&i){
    const a={giu:'hold',huy:'cancel',khoa:'lock',mo:'open'}[x.split(' ')[0]]
@@ -116,7 +116,7 @@ const parkBot = (()=>{
    return [status+' '+hint]
   }
   if(/khu nao.*(nhat|nhieu)/.test(x)){
-   const ks=['A','B','C'],n=Math.max(...ks.map(zone))
+   const ks=zoneKeys(),n=Math.max(...ks.map(zone))
    return [n?'Khu '+ks.filter(k=>zone(k)===n).join(' và ')+' còn nhiều chỗ nhất với '+n+' ô trống.':'Hiện bãi không có ô trống.']
   }
   const k=x.match(/khu ([abc])\b/)?.[1].toUpperCase()
@@ -166,7 +166,7 @@ const parkBot = (()=>{
     by=r.answer?r.provider:'Thông báo'
    }
   }catch(e){
-   const loc=offline(normalize(q),'Bãi có '+count('free')+'/68 ô trống, '+count('busy')+' ô có xe.')
+   const loc=offline(normalize(q),'Bãi có '+count('free')+'/'+ids.length+' ô trống, '+count('busy')+' ô có xe.')
    if(loc){text=loc.text;by='Tra cứu tại bãi'}
    else{text=/nhanh/.test(e?.message||'')?e.message:/hết|lượt/.test(e?.message||'')?'Hôm nay bạn đã dùng hết lượt hỏi AI tự do. Mình vẫn trả lời được các câu về chỗ trống, giá vé, giữ chỗ, thanh toán và mã ô như B05.':'Mạng đang chập chờn, mình chưa gửi được câu hỏi. Bạn thử lại sau ít giây nhé.';by='Thông báo'}
   }

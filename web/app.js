@@ -17,8 +17,12 @@ const titles=['Tổng quan','Camera AI','Sơ đồ bãi','Giữ chỗ','Vé thá
 const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const btn=(t,fn,c='')=>'<button class="'+c+'" onclick="'+fn+'">'+t+'</button>',go=(t,fn)=>btn(t,fn,'go')
 const bar=(n,t,r='')=>'<div class="bar"><b>'+ic(n)+t+'</b>'+r+'</div>'
-const ids=['A','B','C'].flatMap(a=>Array.from({length:a=='C'?20:24},(_,i)=>a+String(i+1).padStart(2,'0')))
-const names={free:'Khả dụng',busy:'Có xe',held:'Đã giữ',lock:'Đã khóa'}
+let ids=['A','B','C'].flatMap(a=>Array.from({length:a=='C'?20:24},(_,i)=>a+String(i+1).padStart(2,'0')))   // cập nhật theo dữ liệu ô từ máy chủ
+const DEFAULT_IDS=ids.join(',')
+function syncIds(){if(db&&db.slots){const k=Object.keys(db.slots).sort();if(k.length)ids=k}}
+const zoneKeys=()=>[...new Set(ids.map(i=>i[0]))]
+const isDefaultLot=()=>ids.join(',')===DEFAULT_IDS
+const names={free:'Khả dụng',busy:'Có xe',held:'Đã giữ',lock:'Không khả dụng'}
 
 
 const sections=['quanly','camera','sodo','giucho','don','khachhang','baocao','troly','khach','xeravao']
@@ -35,10 +39,10 @@ function toast(t){clearTimeout(timer);$('#toast').textContent=t;$('#toast').hidd
 
 function modal(t,h){dlg.innerHTML='<div class="bar"><b>'+t+'</b>'+btn('✕','dlg.close()')+'</div>'+h;if(!dlg.open)dlg.showModal()}
 function jump(i){dlg.close();nav.classList.remove('open');page=i;filter='';location.hash=sections[i];render();scrollTo(0,0)}
-function stats(){return '<div class="stats">'+[['Tổng số ô',68,2,'#124d33','#e7f7ef'],['Có xe',count('busy'),9,'#df3446','#ffedef'],['Đã giữ',count('held'),3,'#1675e7','#e7f4ff'],['Khả dụng',count('free'),10,'#099831','#e0fae3']].map(([t,v,n,c,b])=>'<article><div class="icon" style="color:'+c+';background:'+b+'">'+ic(n)+'</div><div><span>'+t+'</span><strong style="color:'+c+'">'+v+'</strong></div></article>').join('')+'</div>'}
+function stats(){return '<div class="stats">'+[['Tổng số ô',ids.length,2,'#124d33','#e7f7ef'],['Có xe',count('busy'),9,'#df3446','#ffedef'],['Đã giữ',count('held'),3,'#1675e7','#e7f4ff'],['Khả dụng',count('free'),10,'#099831','#e0fae3']].map(([t,v,n,c,b])=>'<article><div class="icon" style="color:'+c+';background:'+b+'">'+ic(n)+'</div><div><span>'+t+'</span><strong style="color:'+c+'">'+v+'</strong></div></article>').join('')+'</div>'}
 function grid(high=''){return '<div class="pad"><div class="legend">'+Object.keys(names).map(s=>'<span class="'+s+'">'+names[s]+' · '+count(s)+'</span>').join('')+'</div>'+['A','B','C'].map(a=>'<p style="margin:10px 0">Khu '+a+'</p><div class="grid">'+ids.filter(i=>i[0]==a).map(i=>btn(i,"detail('"+i+"')",'slot '+slot(i).s+(i===high?' focus':''))).join('')+'</div>').join('')+'</div>'}
 function zoneSummary(){
- const zones=['A','B','C'].map(k=>{
+ const zones=zoneKeys().map(k=>{
    const group=ids.filter(i=>i[0]===k), free=group.filter(i=>slot(i).s==='free').length
    return '<div><span>Khu '+k+'<small>'+free+'/'+group.length+' trống</small></span><i style="--w:'+100*free/group.length+'%"></i></div>'
  })
@@ -144,13 +148,13 @@ function bookings(){
  return '<div class="reserveLayout"><article>'+bar(3,'Đang giữ · '+active.length)+'<div class="pad">'+(rows||'<div class="blank">'+ic(3)+'<h3>Chưa có chỗ đang giữ</h3><p>Chọn một ô trống để giữ trong 15 phút.</p></div>')+'</div></article><article>'+bar(2,'Chọn vị trí')+grid(best())+'</article></div>'
 }
 function reportView(){
- let pc=Math.round(count('busy')/68*100)
+ let pc=Math.round(count('busy')/ids.length*100)
  const tones={free:'#18ba6c',busy:'#f26370',held:'#4c90ee',lock:'#8595a5'}
  let start=0
  const segments=Object.keys(names).map(s=>{
    const from=start
    start+=count(s)
-   return tones[s]+' '+(from/68*100)+'% '+(start/68*100)+'%'
+   return tones[s]+' '+(from/ids.length*100)+'% '+(start/ids.length*100)+'%'
  }).join(',')
  const details=Object.keys(names).map(s=>'<div class="line"><i class="keydot" style="background:'+tones[s]+'"></i><span class="wide">'+names[s]+'</span><b>'+count(s)+' ô</b></div>').join('')
  return reportExtra()+'<div class="pair reports"><article>'+bar(6,'Công suất hiện tại')+'<div class="pad"><div class="usage"><div class="ring" style="background:conic-gradient('+segments+')"><div><strong>'+pc+'%</strong><small>Có xe</small></div></div><div>'+details+'</div></div><h3>Chỗ trống theo khu</h3>'+zoneSummary()+'</div></article>'+historyBox(120)+'</div>'
@@ -170,7 +174,7 @@ function choose(){modal('Chọn ô để giữ',grid(best()))}
 
 let paintedHash=null
 function render(){paintedHash=location.hash;parkBot.mount();document.body.classList.toggle("client",guest());if(guest())return client();nav.innerHTML='<div class="brand"><b class="lg"><img src="assets/logo.webp" alt="SmartParking AI"></b><span>SmartParking <em>AI</em></span></div>'+'<button title="Đóng menu" aria-label="Đóng menu" class="closeRail" onclick="toggleRail()"></button>'+menuItems()+'<div class="end"></div>'+btn(ic(5)+'<span>Đăng xuất</span>','logout()')+'<div class="row"><div class="avatar">P</div><span>Quản lý<br><small>Data Minds</small></span></div>'
-let content=[()=>'<div class="split">'+map()+camera()+'</div><div class="pair">'+historyBox()+chat()+'</div>',()=>'<camera-panel></camera-panel>',()=>LOT.view(aiPicks()[0]?.id||'','Sơ đồ tầng B1 · 68 ô')+GEO.admin()+MAPED.panel(),bookings,()=>orders(true)+people(),people,reportView,assistantPage,client,gateView][page]()
+let content=[()=>'<div class="split">'+map()+camera()+'</div><div class="pair">'+historyBox()+chat()+'</div>',()=>'<camera-panel></camera-panel>',()=>LOT.view(aiPicks()[0]?.id||'','Sơ đồ tầng B1 · '+ids.length+' ô')+GEO.admin()+MAPED.panel(),bookings,()=>orders(true)+people(),people,reportView,assistantPage,client,gateView][page]()
 main.innerHTML='<header><div class="row">'+railButton()+'<h1>'+(page==0?'Tổng quan bãi xe':guest()?'SmartParking AI':titles[page])+'</h1><span class="tag">An Phú · B1</span></div><div class="row">'+(guest()?btn('Về quản lý','jump(0)'):btn('Thu vé ('+pending()+')','jump(4)')+btn(ic(8)+(pending()?'<span class="dot"></span>':''),'alerts()')+btn('＋ Giữ chỗ','choose()')+go(ic(9)+' Xe vào / ra','jump(9)'))+'</div></header>'+(guest()||page==9?'':stats())+content+siteFooter()
 syncRail();tabbar();if(page==9)loadHistory();if(page==6)loadReport();if(page==0)main.querySelector('footer').insertAdjacentHTML('beforebegin',road(best()));syncMotion();if(window.GEO)GEO.mount();let c=$('.chatbox');if(c)c.scrollTop=c.scrollHeight}
 function tabbar(){

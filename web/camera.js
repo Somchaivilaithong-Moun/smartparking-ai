@@ -1,5 +1,5 @@
 
-const statusName={busy:'Có xe',free:'Trống',check:'Cần kiểm tra'}
+const statusName={busy:'Có xe',free:'Trống',unknown:'Không khả dụng',na:'Không khả dụng'}
 class CameraPanel extends HTMLElement{
  connectedCallback(){
  this.dead=false;this.seq=0;this.threshold=.25
@@ -17,20 +17,23 @@ class CameraPanel extends HTMLElement{
  <div><article class="box report"><div class="row"><h3>Kết quả nhận diện</h3></div>
  <div class="measures"></div>
  <label>Ngưỡng nhận diện <b class="pct">25%</b><input class="threshold" type="range" min="10" max="85" step="5" value="25"></label>
- <p class="note">Khung trắng đánh dấu xe. Ô đỏ có xe, xanh là ô có thể trống, vàng cần kiểm tra. Xe ngoài ô không được tính vào sức chứa.</p>
- <button class="go full" data-cmd="review" disabled>Đối soát với sơ đồ</button>
+ <p class="note">Khung trắng là xe. Ô đỏ có xe, xanh trống, xám tạm không khả dụng (AI chưa xác định được, không đề xuất cho khách). Xe trên làn và khung nhận nhầm không được tính.</p>
+ <button class="go full" data-cmd="review" disabled>Đồng bộ trạng thái với hệ thống</button>
  <div class="conflicts"></div></article>
- <article class="box calibration"><h3>Vùng đỗ xe <span class="tag zoneCount"></span></h3>
- <p class="note">Dùng góc quay cố định từ trên cao. Với ảnh mới, chọn mã ô rồi kéo khung quanh từng vị trí đỗ. Chỉ dùng lại sơ đồ khi camera ở đúng góc.</p>
- <div class="row wrap"><select class="code" aria-label="Mã ô">${ids.map(i=>'<option>'+i+'</option>').join('')}</select><button data-cmd="edit">Vẽ ô</button><button data-cmd="remove">Xóa ô</button></div>
- <div class="row wrap"><button data-cmd="save">Lưu vùng</button><button data-cmd="restore">Mở vùng đã lưu</button><button data-cmd="preset">Sơ đồ 68 ô</button></div>
+ <article class="box calibration"><h3>Sơ đồ ô đỗ tự động <span class="tag zoneCount"></span></h3>
+ <p class="note autoNote">ParkAI tự nhận diện vạch kẻ, đếm ô, chia khu và đặt mã ngay sau khi phân tích ảnh.</p>
+ <div class="autoSum" aria-live="polite"></div>
+ <button class="go full" data-cmd="applyAuto" disabled>Xác nhận và áp dụng sơ đồ</button>
+ <div class="row wrap autoTools"><button data-cmd="edit">Hiệu chỉnh</button><button data-cmd="resetAuto">Khôi phục kết quả AI</button></div>
+ <p class="note editHint" hidden>Chạm vào một ô để bỏ ô nhận diện sai · kéo trên ảnh để thêm ô bị sót. Mã ô được đặt lại tự động.</p>
+ <details class="adv"><summary>Tùy chọn khác</summary><div class="row wrap"><button data-cmd="restore">Mở vùng đã lưu</button><button data-cmd="preset">Vùng mẫu ảnh mặc định</button></div></details>
  </article></div></div>
  <details class="credits"><summary>Chi tiết mô hình và nguồn ảnh</summary>YOLOv8n-OBB · DOTA · <a href="https://huggingface.co/mobilint/YOLOv8n-obb" target="_blank" rel="noopener">Ultralytics / Mobilint</a> · <a href="ai/agpl.txt">AGPL-3.0</a> · <a href="https://github.com/quanzz123/Parking-Spaces-Counter" target="_blank" rel="noopener">Nguồn ảnh bãi xe</a> · <a href="ai/ort.txt">ONNX Runtime Web</a> · <a href="ai/notice.txt">Thư viện</a><br>Mã nguồn <a href="vision.js">nhận diện</a>, <a href="engine.js">xử lý nền</a>, <a href="camera.js">giao diện</a> · <a href="https://github.com/ultralytics/ultralytics">Ultralytics</a>.<br>Ảnh và video được xử lý trên thiết bị. Kết quả phụ thuộc góc quay và độ rõ của ảnh. Mỗi lần phân tích chỉ phản ánh khung hình đang hiển thị.</details>`
  const q=s=>this.querySelector(s);this.q=q;this.canvas=q('canvas')
  this.onpointer()
  this.onclick=e=>{let cmd=e.target.closest('button')?.dataset.cmd;if(cmd)this[cmd]()}
  q('input[type=file]').onchange=e=>{let f=e.target.files[0];if(f)this.open(f);e.target.value=''}
- q('.threshold').oninput=e=>{this.threshold=+e.target.value/100;q('.pct').textContent=e.target.value+'%';this.paint()}
+ q('.threshold').oninput=e=>{this.threshold=+e.target.value/100;q('.pct').textContent=e.target.value+'%';clearTimeout(this.rt);this.rt=setTimeout(()=>{if(!this.edited)this.autoRun();else{this.occ=null;this.paint()}this.check(this.seq)},250)}
  for(let el of this.querySelectorAll('input[type=checkbox]'))el.onchange=()=>this.paint()
  this.open(null)
  }
@@ -41,7 +44,7 @@ class CameraPanel extends HTMLElement{
  async open(file){
  this.cleanup();this.setBusy(false);const seq=this.seq
  this.boxes=null;this.frame=null;this.drag=null;this.setEdit(false)
- this.zones=file?{}:Vision.layout()
+ this.zones={};this.meta={};this.auto=null;this.edited=false
  this.q('.player').innerHTML=''
  this.canvas.width=1100;this.canvas.height=720;this.paint()
  this.say('Đang mở tệp…')
@@ -96,9 +99,10 @@ class CameraPanel extends HTMLElement{
  worker.onerror=fail
  worker.onmessage=({data})=>{
  if(seq!=this.seq)return
+ if(this.pending){const r=this.pending;this.pending=null;return r(data)}
  if(data.error)return fail(data.error)
- this.boxes=data.boxes;this.setBusy(false);this.paint()
- this.say('Đã phân tích trong '+((performance.now()-t)/1000).toFixed(2)+' giây'+(this.video?' · Quét mỗi giây video một khung hình':'')+' · '+(this.url?'Tệp cá nhân':'Ảnh mặc định'))
+ this.boxes=data.boxes;this.setBusy(false);this.occ=null;if(!this.edited||!Object.keys(this.zones).length)this.autoRun();else this.paint()
+ this.lastMsg=('Đã phân tích trong '+((performance.now()-t)/1000).toFixed(2)+' giây'+(this.video?' · Quét mỗi giây video một khung hình':'')+' · '+(this.url?'Tệp cá nhân':'Ảnh mặc định'));this.say(this.lastMsg);this.check(seq)
  if(this.playing&&this.video.currentTime+1<this.video.duration)this.timer=setTimeout(()=>{if(this.playing)this.seek(this.video.currentTime+1)},180)
  else this.stop()
  }
@@ -109,15 +113,18 @@ class CameraPanel extends HTMLElement{
  paint(){
  const ctx=this.canvas.getContext('2d'),w=this.canvas.width,h=this.canvas.height
  if(this.frame)ctx.drawImage(this.frame,0,0)
- const boxes=this.boxes||[],hits=boxes.filter(b=>b.score>=this.threshold)
- this.results=this.boxes?Vision.classify(this.zones,boxes,this.threshold):{}
+ const boxes=this.boxes||[],bad=new Set(this.occ?.bad||[]),hits=boxes.filter(b=>b.score>=this.threshold&&!bad.has(b))
+ if(this.boxes&&!this.occ&&Object.keys(this.zones).length)try{this.occ=AutoLot.occupancy(this.frame,Object.fromEntries(Object.entries(this.zones).map(([id,z])=>[id,{...z,inferred:!!this.meta[id]?.inferred}])),this.boxes,this.threshold)}catch(e){console.error(e)}
+ this.results=this.occ?this.occ.states:{}
  const nc=s=>Object.values(this.results).filter(x=>x.state==s).length
  const num=Object.keys(this.zones).length
- this.q('.zoneCount').textContent=num+' / 68'
+ this.q('.zoneCount').textContent=num?num+' ô':''
  const stat=(a,b,c)=>'<div class="'+c+'"><strong>'+a+'</strong>'+b+'</div>'
- this.q('.measures').innerHTML=stat(this.boxes?hits.length:'–','Xe phát hiện','total')+['busy','free','check'].map(s=>stat(this.boxes&&num?nc(s):'–',statusName[s],s)).join('')
- this.q('.conflicts').textContent=!num?'Chưa gán vùng. Có thể đếm xe nhưng chưa thể xác định số ô trống.':!hits.length&&this.boxes?'Không phát hiện xe ở ngưỡng này. Kiểm tra góc quay trước khi kết luận.':''
- this.q('[data-cmd=review]').disabled=this.busy||!num||!hits.length
+ const extra=Object.values(this.results).filter(o=>o.src=='phân tích lại'&&o.state=='busy').length
+ this.q('.measures').innerHTML=stat(this.boxes?hits.length+extra:'–','Xe phát hiện','total')+['busy','free','unknown'].map(s=>stat(this.boxes&&num?nc(s):'–',statusName[s],s=='unknown'?'check':s)).join('')
+ this.q('.conflicts').textContent=!num?(this.boxes?'Chưa nhận diện được ô đỗ trong ảnh này. Hãy dùng ảnh chụp từ trên cao, thấy rõ vạch sơn.':''):this.unknown()?'Sơ đồ trong ảnh khác sơ đồ đang dùng. Bấm “Xác nhận và áp dụng sơ đồ” trước khi đồng bộ trạng thái.':!hits.length&&this.boxes?'Không phát hiện xe ở ngưỡng này. Kiểm tra góc quay trước khi kết luận.':''
+ this.q('[data-cmd=review]').disabled=this.busy||this.checking||!num||this.unknown()
+ this.summary()
  const unit=Math.max(.6,w/1100),box=(b,color,title,fill)=>{
  const x=b.x*w,y=b.y*h,bw=b.w*w,bh=b.h*h
  ctx.lineWidth=unit*(fill?3:1.4);ctx.strokeStyle=color;ctx.strokeRect(x,y,bw,bh)
@@ -127,49 +134,148 @@ class CameraPanel extends HTMLElement{
  ctx.fillStyle=color;ctx.fillRect(tx,ty,tw,17*unit);ctx.fillStyle='#081d1a';ctx.fillText(title,tx+3,ty+13*unit)
  }
  if(this.q('.showBox').checked)for(let b of hits)box(b,'#ffffff',Math.round(b.score*100)+'%',false)
- if(this.q('.showSlot').checked||this.editing)for(let [id,b] of Object.entries(this.zones))box(b,({busy:'#ff6868',free:'#64ff53',check:'#ffca42'})[this.results[id]?.state]||'#7aeaff',id,true)
- if(this.drag)box(this.drag,'#56dcff',this.q('.code').value,true)
+ if(this.q('.showSlot').checked||this.editing)for(let [id,b] of Object.entries(this.zones))box(b,({busy:'#ff6868',free:'#64ff53',unknown:'#aab4af'})[this.results[id]?.state]||'#7aeaff',id,true)
+ if(this.drag)box(this.drag,'#56dcff','Ô mới',true)
  }
- setEdit(v){this.stop();this.editing=v;this.canvas.classList.toggle('drawing',v);this.q('[data-cmd=edit]').textContent=v?'Vẽ xong':'Vẽ ô'}
+ setEdit(v){this.stop();this.editing=v;this.canvas.classList.toggle('drawing',v);this.q('[data-cmd=edit]').textContent=v?'Xong hiệu chỉnh':'Hiệu chỉnh';this.q('.editHint').hidden=!v}
  edit(){this.setEdit(!this.editing)}
  onpointer(){
  const c=this.canvas,pos=e=>{const r=c.getBoundingClientRect();return [Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))]}
  let start
  c.onpointerdown=e=>{if(!this.editing)return;c.setPointerCapture(e.pointerId);start=pos(e)}
  c.onpointermove=e=>{if(!start)return;let [x,y]=pos(e),[a,b]=start;this.drag={x:Math.min(x,a),y:Math.min(y,b),w:Math.abs(x-a),h:Math.abs(y-b)};this.paint()}
- c.onpointerup=e=>{if(!start)return;const sel=this.q('.code')
- if(this.drag&&this.drag.w>.012&&this.drag.h>.012){this.zones[sel.value]=this.drag;sel.value=ids.find((i,j)=>j>sel.selectedIndex&&!this.zones[i])||ids.find(i=>!this.zones[i])||sel.value}
+ c.onpointerup=e=>{if(!start)return
+ const d=this.drag
+ if(d&&d.w>.012&&d.h>.012){this.relabel([...Object.entries(this.zones).map(([id,b])=>({...b,inferred:!!this.meta[id]?.inferred})),{...d,inferred:false}])}
+ else{const [x,y]=pos(e),hit=Object.entries(this.zones).find(([id,b])=>x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h);if(hit)this.relabel(Object.entries(this.zones).filter(([id])=>id!=hit[0]).map(([id,b])=>({...b,inferred:!!this.meta[id]?.inferred})))}
  this.drag=start=null;this.paint()}
  c.onpointercancel=()=>{start=this.drag=null;this.paint()}
  }
- remove(){delete this.zones[this.q('.code').value];this.paint()}
- save(){if(!this.frame||!Object.keys(this.zones).length)return toast('Hãy vẽ ô trước khi lưu');send('layout',{ratio:this.canvas.width/this.canvas.height,z:this.zones})}
  restore(){let item=db.layout;if(!item)return toast('Chưa có sơ đồ đã lưu');this.applyZones(item.ratio,item.z)}
  preset(){this.applyZones(1100/720,Vision.layout())}
- applyZones(r,z){if(!this.frame||Math.abs(r-this.canvas.width/this.canvas.height)>.025)return toast('Tỷ lệ hình khác sơ đồ. Hãy vẽ lại vùng đỗ.');this.zones=z;this.paint();this.say('Kiểm tra khung ô có trùng với vạch đỗ trước khi đối soát.')}
+ applyZones(r,z){if(!this.frame||Math.abs(r-this.canvas.width/this.canvas.height)>.025)return toast('Tỷ lệ hình khác sơ đồ đã lưu.');this.edited=true;this.relabel(Object.values(z).map(b=>({...b,inferred:false})),z);this.say('Đã mở vùng đỗ. Kiểm tra khung ô trước khi áp dụng.')}
+ // ---- Sơ đồ tự động ----
+ ratio(){return this.canvas.width/this.canvas.height}
+ unknown(){return Object.keys(this.zones).some(id=>!db.slots[id])}
+ refs(){const r=this.ratio(),out=[];if(db.layout?.z&&Math.abs((db.layout.ratio||0)-r)<.025)out.push(db.layout.z);if(!this.url&&Math.abs(r-1100/720)<.025)out.push(Vision.layout());return out.map(z=>Object.fromEntries(Object.entries(z).filter(([i])=>db.slots[i])))}
+ // camera cùng góc với sơ đồ đã lưu → giữ nguyên mã ô đang vận hành
+ keepIds(a,ref){
+  const z={},meta={},used=new Set(),ents=Object.entries(a.z)
+  if(ref){
+   const ov=(p,q)=>{const ix=Math.max(0,Math.min(p.x+p.w,q.x+q.w)-Math.max(p.x,q.x)),iy=Math.max(0,Math.min(p.y+p.h,q.y+q.h)-Math.max(p.y,q.y));return ix*iy/Math.min(p.w*p.h,q.w*q.h)}
+   const m={};for(const [id,b] of ents){let best=null,bv=.5;for(const [rid,rb] of Object.entries(ref)){if(used.has(rid))continue;const v=ov(b,rb);if(v>bv){bv=v;best=rid}}if(best){m[id]=best;used.add(best)}}
+   if(Object.keys(m).length>=ents.length*.8){
+    const next={};for(const rid of used){const L=rid[0],n=+rid.slice(1);next[L]=Math.max(next[L]||0,n)}
+    const cen=b=>[b.x+b.w/2,b.y+b.h/2]
+    for(const [id,b] of ents){let nid=m[id]
+     if(!nid){   // ô mới: theo khu của ô đã có gần nhất
+      const [x,y]=cen(b);let L=id[0],bd=1e9;for(const [aid,rid] of Object.entries(m)){const [u,v]=cen(a.z[aid]),d=Math.hypot(u-x,v-y);if(d<bd){bd=d;L=rid[0]}}
+      next[L]=(next[L]||0)+1;nid=L+String(next[L]).padStart(2,'0')}
+     z[nid]=b;meta[nid]=a.meta[id]||{}}
+    return {z,meta,kept:true}
+   }
+  }
+  return {z:a.z,meta:a.meta,kept:false}
+ }
+ pickIds(a){for(const r of this.refs()){const k=this.keepIds(a,r);if(k.kept)return k}return this.keepIds(a,null)}
+ autoRun(){
+  if(!this.frame||!this.boxes)return this.paint()
+  let a;try{a=AutoLot.analyze(this.frame,this.boxes,this.threshold)}catch(e){console.error(e);a=null}
+  this.auto=a;this.edited=false
+  if(a){const k=this.pickIds(a);this.zones=k.z;this.meta=k.meta;this.kept=k.kept}else{this.zones={};this.meta={}}
+  this.occ=null;this.paint()
+ }
+ relabel(rects,fixedZ){
+  const a=AutoLot.rename(rects,this.ratio());a.onLane=this.auto?.onLane||0;a.angle=this.auto?.angle||0
+  this.auto=a;this.edited=true
+  const k=fixedZ?{z:fixedZ,meta:Object.fromEntries(Object.keys(fixedZ).map(i=>[i,{}])),kept:true}:this.pickIds(a)
+  this.zones=k.z;this.meta=k.meta;this.kept=k.kept;this.occ=null;this.paint()
+ }
+ resetAuto(){this.setEdit(false);this.autoRun();this.say('Đã khôi phục kết quả nhận diện của ParkAI.')}
+ summary(){
+  const el=this.q('.autoSum'),btn=this.q('[data-cmd=applyAuto]');if(!el)return
+  const ids0=Object.keys(db.slots),n=Object.keys(this.zones).length
+  if(!this.boxes){el.innerHTML='';btn.disabled=true;return}
+  if(!n){el.innerHTML='<p class="warnBox">Chưa nhận diện được vạch kẻ ô. Ảnh cần chụp từ trên cao, thấy rõ vạch sơn phân ô.</p>';btn.disabled=true;return}
+  const blocks={};for(const id of Object.keys(this.zones))blocks[id[0]]=(blocks[id[0]]||0)+1
+  const inf=Object.values(this.meta).filter(m=>m.inferred).length,add=Object.keys(this.zones).filter(i=>!db.slots[i]).length,rem=ids0.filter(i=>!this.zones[i]).length
+  const same=!add&&!rem&&db.lotmap?.published?.source=='auto'
+  el.innerHTML='<div class="autoGrid"><div><b>'+n+'</b><small>ô đỗ</small></div><div><b>'+Object.keys(blocks).length+'</b><small>khu</small></div><div><b>'+(this.auto?.lanes?.length||0)+'</b><small>làn gợi ý</small></div><div><b>'+(this.auto?.onLane||0)+'</b><small>xe trên làn</small></div></div>'
+   +'<p class="autoLine">'+Object.entries(blocks).map(([k,v])=>'Khu '+k+' · '+v+' ô').join(' &nbsp;·&nbsp; ')+'</p>'
+   +(inf?'<p class="autoLine">'+inf+' ô có vạch kẻ mờ: tạm không khả dụng cho đến khi quản lý kiểm tra.</p>':'')
+   +(this.auto?.onLane?'<p class="autoLine">Xe đang chạy trên làn không được tính là xe đỗ.</p>':'')
+   +(this.occ?.bad?.length?'<p class="autoLine">Đã loại '+this.occ.bad.length+' khung YOLO nhận nhầm (vạch sơn, vật nhỏ).</p>':'')
+   +(this.auto?.angle?'<p class="autoLine">Đã tự cân chỉnh ảnh nghiêng '+Math.abs(this.auto.angle).toString().replace('.',',')+'°.</p>':'')
+   +'<p class="autoLine">'+(add||rem?'Hệ thống đang dùng '+ids0.length+' ô · sơ đồ mới '+(add?'thêm '+add+' ô':'')+(add&&rem?', ':'')+(rem?'bỏ '+rem+' ô':''):'Khớp '+ids0.length+' ô đang vận hành'+(this.kept?' · giữ nguyên mã ô':''))+'</p>'
+  btn.disabled=this.busy||n<2||!(this.auto?.lanes?.length)
+  btn.textContent=same?'Cập nhật sơ đồ ('+n+' ô)':'Xác nhận và áp dụng sơ đồ '+n+' ô'
+ }
+ applyAuto(){
+  this.setEdit(false)
+  const n=Object.keys(this.zones).length,a=this.auto;if(!n||!a)return
+  const add=Object.keys(this.zones).filter(i=>!db.slots[i]),rem=Object.keys(db.slots).filter(i=>!this.zones[i])
+  const lanes=a.lanes.map(l=>({...l,ok:true}))
+  modal('Áp dụng sơ đồ tự động','<p class="note">ParkAI sẽ dùng sơ đồ này cho mặt bằng 2D, giữ chỗ, giao diện khách hàng và dẫn đường.</p>'
+   +'<div class="diff"><p><b>'+n+' ô đỗ</b> · '+[...new Set(Object.keys(this.zones).map(i=>i[0]))].map(k=>'Khu '+k).join(', ')+'</p><p>'+lanes.length+' làn đường · cổng vào/ra đặt theo đầu làn (chỉnh được ở Sơ đồ bãi)</p>'
+   +(add.length?'<p>Thêm '+add.length+' ô mới</p>':'')+(rem.length?'<p>Bỏ '+rem.length+' ô không còn trong ảnh: '+rem.slice(0,12).join(', ')+(rem.length>12?'…':'')+'</p>':'')+'</div>'
+   +'<p class="note">Ô đang có xe, đang giữ, đã khóa hoặc là ô riêng của vé cố định sẽ không bị bỏ. Vé tháng, thanh toán và lịch sử xe ra vào giữ nguyên.</p>'
+   +'<button id="applyAutoGo" class="go full">Áp dụng sơ đồ</button>')
+  $('#applyAutoGo').onclick=async()=>{await send('autolayout',{ratio:this.ratio(),z:this.zones,lanes,gates:a.gates,obstacles:[]});if(!this.unknown()&&this.occ&&!this.checking)this.review(true)}
+ }
  download(){if(!this.boxes)return toast('Hãy phân tích trước');const a=document.createElement('a');a.download='SmartParking-YOLO.png';a.href=this.canvas.toDataURL();a.click()}
- review(){
- this.setEdit(false);const updates=[],alerts=[]
-
- for(const [id,{state}] of Object.entries(this.results)){
- const o=slot(id)
- if(state=='check'){alerts.push(id+' · Chưa rõ');continue}
- if(state==o.s)continue
- if(fix(id)||['held','lock'].includes(o.s)||db.people.some(p=>p.plate===o.who)||o.who&&o.who!='Camera 01'){
- if(state=='busy'||o.s=='busy')alerts.push(id+' · '+names[o.s]+' / Ảnh '+statusName[state].toLowerCase())
- continue}
- updates.push({id,state,rev:o.rev||0,old:o.s})
+ // Phân tích lại các ô chưa rõ: cắt vùng quanh ô, phóng to, ghép thành một ảnh và chạy YOLO thêm một lượt
+ async check(seq){
+  if(!this.occ||!this.occ.suspects.length||!this.worker||this.checking)return
+  const ids=this.occ.suspects.slice(0,27),T=256,N=3,F=this.frame,found={}
+  this.checking=true;this.say((this.lastMsg||'')+' · Đang phân tích lại '+ids.length+' ô chưa rõ…');this.paint()
+  try{
+   for(let k=0;k<ids.length;k+=N*N){
+    const part=ids.slice(k,k+N*N),cv=new OffscreenCanvas(T*N,T*N),cx=cv.getContext('2d'),map=[]
+    cx.fillStyle='#727272';cx.fillRect(0,0,T*N,T*N)
+    part.forEach((id,j)=>{const z=this.zones[id],w=z.w*F.width,h=z.h*F.height,side=Math.max(w,h)*1.9,sx=z.x*F.width+w/2-side/2,sy=z.y*F.height+h/2-side/2,col=j%N,row=Math.floor(j/N)
+     cx.drawImage(F,sx,sy,side,side,col*T,row*T,T,T);map.push({id,sx,sy,side,col,row})})
+    const bm=await createImageBitmap(cv)
+    const data=await new Promise(res=>{this.pending=res;this.worker.postMessage(bm,[bm])})
+    if(seq!=this.seq||data.error)break
+    for(const b of data.boxes){const mx=(b.x+b.w/2)*T*N,my=(b.y+b.h/2)*T*N,col=Math.floor(mx/T),row=Math.floor(my/T),m=map.find(m=>m.col==col&&m.row==row);if(!m)continue
+     const k2=m.side/T,bx=(b.x*T*N-col*T)*k2+m.sx,by=(b.y*T*N-row*T)*k2+m.sy
+     ;(found[m.id]??=[]).push({x:bx/F.width,y:by/F.height,w:b.w*T*N*k2/F.width,h:b.h*T*N*k2/F.height,score:b.score})}
+   }
+   if(seq==this.seq&&this.occ){
+    AutoLot.resolve(this.occ,this.zones,found,this.threshold)
+    // video: ô vẫn chưa rõ thì đối chiếu các khung hình trước
+    if(this.video){this.hist??={};for(const [id,o] of Object.entries(this.occ.states)){const h=(this.hist[id]??=[]);if(o.state!='unknown'){h.push(o.state);if(h.length>3)h.shift()}else if(h.length>=2&&h.every(x=>x==h[0]))this.occ.states[id]={state:h[0],score:.4,src:'khung hình trước'}}}
+    const left=Object.values(this.occ.states).filter(o=>o.state=='unknown').length
+    this.say((this.lastMsg||'')+' · Đã phân tích lại '+ids.length+' ô'+(left?' · '+left+' ô chưa xác định được, tạm không khả dụng':''))
+   }
+  }catch(e){console.error(e)}
+  this.checking=false;this.paint()
  }
- modal('Đối soát ô đỗ','<p class="note">Chọn từng thay đổi sau khi kiểm tra ảnh. Ô có vé riêng, đang giữ, đã khóa hoặc gắn với khách được bảo vệ.</p><div class="diff">'+updates.map(({id,state,old})=>'<label><input type=checkbox value="'+id+'"> '+id+' · '+names[old]+' → '+statusName[state]+'</label>').join('')+'</div>'+(alerts.length?'<div class="warn">Cần kiểm tra<br>'+alerts.join('<br>')+'</div>':'')+(updates.length?'<button id=syncYOLO class="go full">Cập nhật ô đã chọn</button>':'<p>Không có thay đổi có thể áp dụng.</p>'))
- if(updates.length)$('#syncYOLO').onclick=()=>{
- if(!this.isConnected||page!==1)return
- const chosen=updates.filter(u=>dlg.querySelector('input[value="'+u.id+'"]:checked'))
- if(!chosen.length){$('#syncYOLO').textContent='Hãy đánh dấu ô cần cập nhật';return}
- send('camera',{changes:chosen})
-
-
-
+ // Đồng bộ trạng thái ô từ ảnh vào hệ thống (bảo vệ ô giữ chỗ, khóa của quản lý, xe ghi nhận tại cổng, vé cố định)
+ plan(){
+  const updates=[],kept=[],na=[]
+  for(const [id,{state}] of Object.entries(this.results||{})){
+   const o=slot(id);if(!o)continue
+   const camLock=o.s=='lock'&&o.who=='Camera AI',camFree=['free','busy'].includes(o.s)&&(!o.who||o.who=='Camera 01')&&!db.people.some(p=>p.plate===o.who)
+   const want=state=='unknown'?'na':state
+   if(fix(id)||!(camLock||camFree)){if(state!=o.s&&!(state=='unknown'))kept.push(id+' · '+names[o.s]);continue}
+   if(want=='na'){if(o.s=='free'){updates.push({id,state:'na',rev:o.rev||0,old:o.s});na.push(id)}continue}
+   if(want==o.s&&!camLock)continue
+   updates.push({id,state:want,rev:o.rev||0,old:camLock?'na':o.s})
+  }
+  return {updates,kept,na}
  }
+ review(auto){
+  this.setEdit(false)
+  const {updates,kept,na}=this.plan()
+  const go=()=>send('camera',{changes:updates.map(({id,state,rev})=>({id,state,rev}))}).then(()=>{const t=[];if(na.length)t.push(na.length+' ô tạm không khả dụng, chờ kiểm tra: '+na.slice(0,6).join(', '));if(kept.length)t.push(kept.length+' ô giữ nguyên theo dữ liệu cổng, giữ chỗ hoặc vé cố định');if(t.length)toast(t.join(' · '))})
+  if(auto){if(updates.length)go();return}
+  const lbl={free:'Trống',busy:'Có xe',na:'Không khả dụng',held:'Đã giữ',lock:'Không khả dụng'}
+  modal('Đồng bộ trạng thái từ camera','<p class="note">ParkAI cập nhật các ô theo ảnh vừa phân tích. Ô chưa xác định được sẽ tạm không khả dụng, không đề xuất cho khách cho đến khi quản lý kiểm tra.</p>'
+   +(updates.length?'<div class="diff">'+updates.map(u=>'<p>'+u.id+' · '+lbl[u.old]+' → <b>'+lbl[u.state]+'</b></p>').join('')+'</div>':'<p>Trạng thái các ô đã khớp với ảnh.</p>')
+   +(kept.length?'<div class="warn">Giữ nguyên (giữ chỗ, khóa, xe ghi nhận tại cổng, vé cố định)<br>'+kept.slice(0,12).join('<br>')+'</div>':'')
+   +(updates.length?'<button id=syncYOLO class="go full">Đồng bộ '+updates.length+' ô</button>':''))
+  if(updates.length)$('#syncYOLO').onclick=()=>{if(this.isConnected&&page===1)go()}
  }
 }
 customElements.define('camera-panel',CameraPanel)

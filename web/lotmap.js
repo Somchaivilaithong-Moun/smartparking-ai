@@ -126,9 +126,9 @@ const LOT=(()=>{
  }
 
  function legend(){
-  const all={free:'Trống',busy:'Có xe',held:'Đã giữ',lock:'Đã khóa'}
+  const all={free:'Trống',busy:'Có xe',held:'Đã giữ',lock:'Không khả dụng'}
   return '<div class="lmLegend">'+Object.keys(all).map(s=>'<span class="lg-'+s+'"><i></i>'+all[s]+' <b>'+count(s)+'</b></span>').join('')
-   +(!guest()&&db.layout&&db.layout.z?'<span class="lg-cam"><i></i>Vùng Camera AI <b>'+Object.keys(db.layout.z).filter(k=>ids.includes(k)).length+'/68</b></span>':'')+'</div>'
+   +(!guest()&&db.layout&&db.layout.z?'<span class="lg-cam"><i></i>Vùng Camera AI <b>'+Object.keys(db.layout.z).filter(k=>ids.includes(k)).length+'/'+ids.length+'</b></span>':'')+'</div>'
  }
 
  let mode=(()=>{try{return localStorage.getItem('sp.lotMode')||'2d'}catch{return '2d'}})()
@@ -145,7 +145,7 @@ const LOT=(()=>{
   const head='<div class="lmHead"><b class="lmTitle"><svg viewBox="0 0 24 24"><path d="M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>'+esc(title)+'<span class="lmLive"><i></i>Trực tiếp</span></b>'
    +'<div class="lmTabs" role="group" aria-label="Chế độ hiển thị">'+tab('2d','Mặt bằng 2D',ico.map)+tab('3d','Phối cảnh',ico.persp)+tab('list','Danh sách nhanh',ico.list)+'</div></div>'
   const pub=db.lotmap?.published&&db.lotmap.published.z?db.lotmap.published:null
-  if(mode=='list')return '<div class="lotMap mode-list" data-high="'+high+'" data-title="'+esc(title)+'">'+head+grid(high)+'</div>'
+  if(mode=='list'||(!pub&&!isDefaultLot()))return '<div class="lotMap mode-list" data-high="'+high+'" data-title="'+esc(title)+'">'+head+grid(high)+'</div>'
   const src=pub?'<span class="lmSrc">Theo camera · '+Object.keys(pub.z).length+' ô</span>':''
   const tools='<div class="lmTools">'+src+(high?'<span class="lmHint"><i></i>ParkAI dẫn đường tới <b>'+high+'</b></span>':'<span></span>')
    +'<span class="lmZoom"><button type="button" onclick="LOT.setZoom(-.2)" aria-label="Thu nhỏ">−</button><button type="button" onclick="LOT.setZoom(.2)" aria-label="Phóng to">+</button></span></div>'

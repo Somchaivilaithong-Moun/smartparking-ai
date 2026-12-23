@@ -89,11 +89,11 @@ function aiPicks(){
 }
 function findPage(){
  const picks=aiPicks().slice(0,3),p=user(),canHold=p&&!p.fixed&&p.end>=today()&&!mine()
- const zones=['A','B','C'].map(z=>{const all=ids.filter(i=>i[0]==z),f=all.filter(i=>slot(i).s=='free').length;return '<div class="zoneCard"><b>Khu '+z+'</b><span>'+f+'/'+all.length+' trống</span><i style="--w:'+(f/all.length*100)+'%"></i></div>'}).join('')
+ const zones=zoneKeys().map(z=>{const all=ids.filter(i=>i[0]==z),f=all.filter(i=>slot(i).s=='free').length;return '<div class="zoneCard"><b>Khu '+z+'</b><span>'+f+'/'+all.length+' trống</span><i style="--w:'+(f/all.length*100)+'%"></i></div>'}).join('')
  const ai='<article class="aiCard"><div class="aiHead"><i>'+ci('spark')+'</i><div><b>ParkAI đề xuất cho bạn</b><small>Dựa trên khoảng cách tới thang máy, độ thoáng của khu và ô bên cạnh</small></div></div>'
   +(picks.length?picks.map((s,n)=>'<div class="pick'+(n?'':' best')+'" style="--d:'+(n*.08)+'s" onclick="'+(canHold?"confirmAct('"+s.id+"','hold')":"detail('"+s.id+"')")+'"><b class="spotCode">'+s.id+'</b><div class="pickInfo"><div class="score"><i style="--w:'+s.score+'%"></i></div><small>'+s.why.join(' · ')+'</small></div><strong>'+s.score+'<small>điểm</small></strong>'+'</div>').join(''):'<div class="blank">Bãi đang kín chỗ. Vui lòng quay lại sau.</div>')
   +(p?'':'<p class="note">Đăng ký vé tháng linh hoạt để giữ chỗ trước 15 phút.</p>')+(p&&p.fixed?'<p class="note">Xe của bạn có ô riêng '+p.fixed+'.</p>':'')+'</article>'
- return pageHead('Tìm chỗ đỗ','Sơ đồ trực tiếp 68 ô · cập nhật theo thời gian thực.','<span class="liveTag"><i></i>Trực tiếp</span>')
+ return pageHead('Tìm chỗ đỗ','Sơ đồ trực tiếp '+ids.length+' ô · cập nhật theo thời gian thực.','<span class="liveTag"><i></i>Trực tiếp</span>')
   +GEO.trip()+'<div class="zoneRow3">'+zones+'</div><div class="findGrid2"><div class="mapCol">'+LOT.view(picks[0]?.id||'','Sơ đồ tầng B1')+'</div>'+ai+'</div>'
 }
 // ---------- Xe của tôi ----------

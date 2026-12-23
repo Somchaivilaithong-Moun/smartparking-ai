@@ -52,7 +52,7 @@ function layout(){
  let a=[90,143,194,241,290,337,384,431,480,529,578,628],b=[87,139,188,236,284,332,381,430,522,572,621],c=[82,134,185,234,282,330,379,429,478,529,579,628]
  column(46,0,110,47,a);column(161,0,110,47,a);column(400,0,108,46,b);column(511,0,108,46,b);column(751,0,108,47,c);column(906,0,108,47,[142,191,239,288,337,384,431,480,529,578])
  zones.push({x:906/1100,y:623/720,w:108/1100,h:46/720});zones.splice(54,1);zones.splice(24,22,...b.flatMap((_,i)=>[zones[24+i],zones[35+i]]))
- return Object.fromEntries(zones.map((z,j)=>[ids[j],z]))
+ const base=typeof DEFAULT_IDS=='string'?DEFAULT_IDS.split(','):ids;return Object.fromEntries(zones.map((z,j)=>[base[j],z]))
 }
 function classify(zones,boxes,threshold){
  const matches={},out={}

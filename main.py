@@ -22,7 +22,16 @@ vn = timezone(timedelta(hours=7))
 hasher = PasswordHasher()
 capacity = BoundedSemaphore(2)
 attempts = deque(maxlen=60)
-ids = [f'{a}{i:02}' for a in 'ABC' for i in range(1,21 if a=='C' else 25)]
+ids = [f'{a}{i:02}' for a in 'ABC' for i in range(1,21 if a=='C' else 25)]   # sơ đồ mặc định khi bãi mới khởi tạo
+ID_RE = re.compile(r'^[A-Z][0-9]{2}$')
+MAX_SLOTS = 600
+
+def slot_ids(c):
+    c.execute('SELECT id FROM slots WHERE active=1')
+    return {r['id'] for r in c.fetchall()}
+
+def slot_exists(c,i):
+    return isinstance(i,str) and bool(ID_RE.match(i)) and bool(one(c,'SELECT id FROM slots WHERE id=%s AND active=1',i))
 
 def check(ok, msg='Thông tin chưa hợp lệ', code=400):
     if not ok:
@@ -59,8 +68,11 @@ def setup():
             c.execute("ALTER TABLE visits ADD COLUMN method VARCHAR(10) NOT NULL DEFAULT ''")
         if not one(c,"SELECT COUNT(*) AS n FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='garage' AND column_name='lotmap'")['n']:
             c.execute('ALTER TABLE garage ADD COLUMN lotmap JSON NULL')
+        if not one(c,"SELECT COUNT(*) AS n FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='slots' AND column_name='active'")['n']:
+            c.execute('ALTER TABLE slots ADD COLUMN active TINYINT NOT NULL DEFAULT 1')   # ô bị bỏ khỏi sơ đồ vẫn giữ để lịch sử vé/đơn còn tham chiếu
         c.execute('INSERT IGNORE INTO garage(id) VALUES(1)')
-        c.executemany('INSERT IGNORE INTO slots(id) VALUES(%s)',[(i,) for i in ids])
+        if not one(c,'SELECT COUNT(*) AS n FROM slots')['n']:      # chỉ tạo 68 ô mặc định khi bãi chưa có ô nào
+            c.executemany('INSERT IGNORE INTO slots(id) VALUES(%s)',[(i,) for i in ids])
         if not one(c,'SELECT id FROM users WHERE manager=1'):
             if len(env['ADMIN_PASSWORD'])<12:
                 raise ValueError('ADMIN_PASSWORD cần ít nhất 12 ký tự')
@@ -157,7 +169,7 @@ def live():
 @app.get('/health')
 def health():
     with sql() as c:
-        return one(c,'SELECT COUNT(*) AS slots FROM slots')
+        return one(c,'SELECT COUNT(*) AS slots FROM slots WHERE active=1')
 
 @app.post('/api/auth/{mode}')
 def auth(mode:str,d:dict,req:Request,res:Response):
@@ -205,7 +217,7 @@ def state(req:Request):
         orders=c.fetchall()
         for row in [*people,*orders]:
             row['type']='Cố định' if row['fixed'] else 'Linh hoạt'
-        c.execute('SELECT id,s,who,deadline AS `until`,rev FROM slots')
+        c.execute('SELECT id,s,who,deadline AS `until`,rev FROM slots WHERE active=1')
         slots={r['id']:r for r in c.fetchall()}
         log=[]
         if admin:
@@ -265,7 +277,7 @@ async def ws_feed(ws:WebSocket):
         pass
 
 def free_slot(c,i):
-    check(i in ids and one(c,'SELECT s FROM slots WHERE id=%s',i)['s']=='free','Ô đã thay đổi. Vui lòng chọn ô khác',409)
+    check(slot_exists(c,i) and one(c,'SELECT s FROM slots WHERE id=%s',i)['s']=='free','Ô đã thay đổi. Vui lòng chọn ô khác',409)
 
 def plate_of(d):
     p=re.sub(r'[. -]','',str(d.get('plate','')).upper())
@@ -337,7 +349,7 @@ def ticket(c,u,d,mode):
 
 def change(c,u,d):
     i,a=d.get('id'),d.get('action')
-    check(i in ids and a in ('hold','cancel','enter','arrive','leave','lock','open'))
+    check(slot_exists(c,i) and a in ('hold','cancel','enter','arrive','leave','lock','open'))
     r=one(c,'SELECT * FROM slots WHERE id=%s',i)
     check(d.get('rev')==r['rev'],'Trạng thái đã thay đổi, vui lòng kiểm tra lại',409)
     fixed=one(c,'SELECT plate FROM passes WHERE fixed=%s',i)
@@ -428,14 +440,14 @@ def check_lotmap(d):
     """Kiểm tra cấu hình sơ đồ: tọa độ chuẩn hóa 0..1, số lượng giới hạn, không trùng vùng đỗ."""
     ratio=d.get('ratio');z=d.get('z');lanes=d.get('lanes',[]);obs=d.get('obstacles',[]);gates=d.get('gates',{})
     check(_num(ratio,.2,8),'Tỷ lệ ảnh không hợp lệ')
-    check(isinstance(z,dict) and 0<len(z)<=68 and all(k in ids for k in z),'Danh sách vùng đỗ không hợp lệ')
+    check(isinstance(z,dict) and 0<len(z)<=MAX_SLOTS and all(isinstance(k,str) and ID_RE.match(k) for k in z),'Danh sách vùng đỗ không hợp lệ')
     for b in z.values():
         check(isinstance(b,dict) and set(b)==set('xywh') and all(_num(b[k]) for k in 'xywh') and b['w']>=.004 and b['h']>=.004
               and b['x']+b['w']<=1.0001 and b['y']+b['h']<=1.0001,'Tọa độ vùng đỗ không hợp lệ')
     keys=sorted(z)
     dup=[(a,b) for n,a in enumerate(keys) for b in keys[n+1:] if _iou(z[a],z[b])>.35]
     check(not dup,'Vùng đỗ bị trùng: '+', '.join(f'{a}–{b}' for a,b in dup[:6]))
-    check(isinstance(lanes,list) and len(lanes)<=24,'Quá nhiều làn đường')
+    check(isinstance(lanes,list) and len(lanes)<=60,'Quá nhiều làn đường')
     for ln in lanes:
         check(isinstance(ln,dict) and isinstance(ln.get('pts'),list) and 2<=len(ln['pts'])<=24
               and all(isinstance(p,list) and len(p)==2 and _num(p[0]) and _num(p[1]) for p in ln['pts'])
@@ -456,6 +468,8 @@ def save_lotmap(c,d):
         c.execute('UPDATE garage SET lotmap=%s WHERE id=1',(json.dumps(cur),))
         return 'Đã chuyển về sơ đồ thiết kế mặc định'
     m=check_lotmap(d.get('map') or {})
+    ex=slot_ids(c)
+    check(all(k in ex for k in m['z']),'Sơ đồ có mã ô chưa tồn tại trong hệ thống')
     if action=='draft':
         cur['draft']=m
         c.execute('UPDATE garage SET lotmap=%s WHERE id=1',(json.dumps(cur),))
@@ -469,6 +483,37 @@ def save_lotmap(c,d):
     cur['published']=m
     c.execute('UPDATE garage SET lotmap=%s WHERE id=1',(json.dumps(cur),))
     return f"Đã áp dụng sơ đồ theo camera · {len(m['z'])} ô"
+
+def apply_autolayout(c,d):
+    """Áp dụng sơ đồ do Camera AI tự nhận diện sau khi quản lý xác nhận.
+    Đồng bộ danh sách ô theo ảnh, nhưng không xóa ô đang có xe / giữ chỗ / khóa / gắn vé cố định hoặc đơn chờ."""
+    m=check_lotmap(d)
+    check(len(m['z'])>=2,'Cần ít nhất 2 ô đỗ để áp dụng')
+    m['lanes']=[ln for ln in m['lanes'] if ln['ok']]
+    check(m['lanes'],'Chưa có làn đường để dẫn đường')
+    check('in' in m['gates'],'Chưa xác định được cổng vào')
+    new=set(m['z']);cur=slot_ids(c);rem=sorted(cur-new);add=sorted(new-cur)
+    c.execute('SELECT id,s FROM slots WHERE active=1 FOR UPDATE')
+    st={r['id']:r['s'] for r in c.fetchall()}
+    c.execute('SELECT fixed FROM passes WHERE fixed IS NOT NULL')
+    fixed={r['fixed'] for r in c.fetchall()}
+    c.execute("SELECT fixed FROM orders WHERE fixed IS NOT NULL AND status IN ('pending','Chờ thanh toán','Chờ xác nhận')")
+    fixed|={r['fixed'] for r in c.fetchall()}
+    names={'busy':'đang có xe','held':'đang giữ chỗ','lock':'đang khóa'}
+    bad=[f"{i} ({names[st[i]]})" for i in rem if st.get(i)!='free']+[f'{i} (ô riêng vé cố định)' for i in rem if st.get(i)=='free' and i in fixed]
+    check(not bad,'Chưa thể áp dụng vì sơ đồ mới bỏ các ô đang sử dụng: '+', '.join(bad[:8])+('…' if len(bad)>8 else '')+'. Hãy giải phóng các ô này hoặc giữ lại trong sơ đồ.',409)
+    if rem:
+        c.executemany("UPDATE slots SET active=0,s='free',who='',deadline=0,rev=rev+1 WHERE id=%s",[(i,) for i in rem])
+    if add:
+        c.executemany("INSERT INTO slots(id) VALUES(%s) ON DUPLICATE KEY UPDATE active=1,s='free',who='',deadline=0,rev=rev+1",[(i,) for i in add])
+    c.execute('UPDATE garage SET layout=%s WHERE id=1',(json.dumps(dict(z=m['z'],ratio=m['ratio'])),))
+    row=one(c,'SELECT lotmap FROM garage WHERE id=1')
+    lm=json.loads(row['lotmap']) if row and row['lotmap'] else {}
+    m['published_at']=datetime.now(vn).strftime('%d/%m/%Y %H:%M');m['source']='auto'
+    lm['draft']=m;lm['published']=m
+    c.execute('UPDATE garage SET lotmap=%s WHERE id=1',(json.dumps(lm),))
+    extra=(f' · thêm {len(add)} ô' if add else '')+(f' · bỏ {len(rem)} ô' if rem else '')
+    return f"Đã áp dụng sơ đồ tự động · {len(m['z'])} ô{extra}"
 
 def save_geo(c,d):
     """Vị trí cổng bãi trên bản đồ (quản lý chọn trên bản đồ, hệ thống tự lưu tọa độ)."""
@@ -525,24 +570,34 @@ def update(mode:str,d:dict,req:Request):
             check(u['manager'],'Không có quyền',403)
             if mode=='camera':
                 changes=d.get('changes')
-                check(isinstance(changes,list) and 0<len(changes)<=68)
+                check(isinstance(changes,list) and 0<len(changes)<=MAX_SLOTS)
+                na=[]
                 for item in changes:
-                    check(isinstance(item,dict) and item.get('id') in ids and item.get('state') in ('free','busy'))
+                    check(isinstance(item,dict) and slot_exists(c,item.get('id')) and item.get('state') in ('free','busy','na'))
                     i=item['id']
                     r=one(c,'SELECT * FROM slots WHERE id=%s',i)
-                    check(r['s'] in ('free','busy') and r['who'] in ('','Camera 01') and r['rev']==item.get('rev')
-                          and not one(c,'SELECT plate FROM passes WHERE fixed=%s',i),'Kiểm tra lại ô '+i,409)
-                    c.execute('UPDATE slots SET s=%s,who=%s,rev=rev+1 WHERE id=%s',(item['state'],'Camera 01' if item['state']=='busy' else '',i))
-                msg=f'Đối soát camera · {len(changes)} ô'
+                    # Camera chỉ được đổi ô trống/có xe do camera ghi nhận, hoặc ô chính camera tạm khóa;
+                    # không chạm giữ chỗ, khóa của quản lý, xe ghi nhận tại cổng hay ô vé cố định
+                    camera_owned=(r['s'] in ('free','busy') and r['who'] in ('','Camera 01')) or (r['s']=='lock' and r['who']=='Camera AI')
+                    check(camera_owned and r['rev']==item.get('rev') and not one(c,'SELECT plate FROM passes WHERE fixed=%s',i),'Kiểm tra lại ô '+i,409)
+                    st=item['state']
+                    check(not (st=='na' and r['s']=='busy'),'Không chuyển ô có xe thành không khả dụng: '+i,409)
+                    if st=='na':na.append(i)
+                    c.execute('UPDATE slots SET s=%s,who=%s,rev=rev+1 WHERE id=%s',
+                              ('lock' if st=='na' else st,'Camera AI' if st=='na' else ('Camera 01' if st=='busy' else ''),i))
+                msg=f'Đối soát camera · {len(changes)} ô'+(f" · tạm không khả dụng chờ kiểm tra: {', '.join(na[:10])}" if na else '')
             elif mode=='lotmap':
                 msg=save_lotmap(c,d)
             elif mode=='geo':
                 msg=save_geo(c,d)
+            elif mode=='autolayout':
+                msg=apply_autolayout(c,d)
             elif mode=='layout':
                 z=d.get('z')
-                check(isinstance(z,dict) and 0<len(z)<=68 and type(d.get('ratio')) in (float,int) and 0<d['ratio']<100)
+                check(isinstance(z,dict) and 0<len(z)<=MAX_SLOTS and type(d.get('ratio')) in (float,int) and 0<d['ratio']<100)
+                ex=slot_ids(c)
                 for k,b in z.items():
-                    check(k in ids and isinstance(b,dict) and set(b)==set('xywh') and all(type(x) in (float,int) and 0<=x<=1 for x in b.values()))
+                    check(k in ex and isinstance(b,dict) and set(b)==set('xywh') and all(type(x) in (float,int) and 0<=x<=1 for x in b.values()))
                 c.execute('UPDATE garage SET layout=%s WHERE id=1',(json.dumps(dict(z=z,ratio=d['ratio'])),))
                 msg='Đã lưu vùng camera'
             else:
@@ -578,7 +633,7 @@ def search_visits(c,q='',days=30,limit=300):
 @app.get('/api/public/summary')
 def public_summary():
     with sql() as c:
-        return {'free':one(c,"SELECT COUNT(*) AS n FROM slots WHERE s='free'")['n'],'total':len(ids)}
+        return {'free':one(c,"SELECT COUNT(*) AS n FROM slots WHERE s='free' AND active=1")['n'],'total':one(c,'SELECT COUNT(*) AS n FROM slots WHERE active=1')['n']}
 
 @app.get('/api/visits')
 def visits_api(req:Request,q:str='',days:int=7):
@@ -681,7 +736,7 @@ def pay_create(d:dict,req:Request):
         else:
             check(u['manager'],'Không có quyền',403)
             i=d.get('slot')
-            check(i in ids)
+            check(slot_exists(c,i))
             v=one(c,'SELECT id,plate,kind,TIMESTAMPDIFF(SECOND,entered,NOW()) AS secs FROM visits WHERE slot=%s AND left_at IS NULL ORDER BY id DESC LIMIT 1',i)
             check(v and one(c,'SELECT s FROM slots WHERE id=%s',i)['s']=='busy','Ô không có xe cần thu phí',409)
             check(v['kind']!='thang','Xe có vé tháng, không cần thu phí',409)
@@ -833,7 +888,7 @@ def openai_message(key, prompt, question):
 def assistant(req:Request,d:dict):
     with sql() as c:
         account=current(c,req)
-        c.execute('SELECT id,s FROM slots ORDER BY id')
+        c.execute('SELECT id,s FROM slots WHERE active=1 ORDER BY id')
         slots={r['id']:r['s'] for r in c.fetchall()}
     q=str(d.get('q','')).strip()
     check(0<len(q)<=160)
@@ -853,7 +908,7 @@ def assistant(req:Request,d:dict):
             'Vé lượt ô tô: miễn phí 10 phút đầu, 25.000 đồng cho 2 giờ đầu, thêm 10.000 đồng mỗi giờ, tối đa 200.000 đồng mỗi 24 giờ; xe có vé tháng còn hạn không mất phí. '
             'Vé linh hoạt giữ ô trống 15 phút, vé cố định có ô riêng. Không nhận diện danh tính qua camera. '
             'Dẫn đường: bấm "Chỉ đường đến bãi xe" để Google Maps dẫn tới cổng; tới cổng bấm "Tôi đã đến bãi xe", ParkAI kiểm tra vé, giữ ô phù hợp (vé linh hoạt) hoặc dẫn tới ô riêng (vé cố định) rồi chỉ đường từng bước, có giọng nói. '
-            'Trợ lý bãi An Phú, 68 ô. Chỉ trả lời về vận hành bãi bằng tiếng Việt, tối đa 100 từ. '
+            f'Trợ lý bãi An Phú, {len(slots)} ô. Chỉ trả lời về vận hành bãi bằng tiếng Việt, tối đa 100 từ. '
             'Dùng số liệu hiện tại bên dưới. Không tự suy đoán lịch sử, doanh thu hay danh tính. '
             'Chỉ tư vấn, không thể thay đổi dữ liệu. free trống, held giữ, lock khóa hoặc dành riêng, busy có xe. '
             +json.dumps(summary,separators=(',',':')))

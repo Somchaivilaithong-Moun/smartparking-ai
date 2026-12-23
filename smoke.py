@@ -71,6 +71,19 @@ assert s2['C15']['s']=='held' and s2['C16']['s']=='lock' and s2['C17']['s']=='bu
 assert len(admin.get('/api/visits?days=1').json()['rows'])==n_visits
 slot(admin,'C15','cancel');slot(admin,'C16','open');slot(admin,'C17','leave')
 print('PASS camera cannot override hold, lock or gate-recorded vehicles; visit history intact')
+st=state(admin);fx={p['fixed'] for p in st['people'] if p['fixed']}
+fr=[i for i,o in st['slots'].items() if o['s']=='free' and i not in fx][:2]
+post(admin,'camera',changes=[dict(id=fr[0],state='na',rev=st['slots'][fr[0]]['rev'])])
+o=state(admin)['slots'][fr[0]]; assert o['s']=='lock' and o['who']=='Camera AI'
+r=x.post('/api/update/slot',json=dict(id=fr[0],action='hold',rev=state(x)['slots'][fr[0]]['rev'],plate='51A12340')); assert r.status_code in (403,409), r.text   # khách không giữ được ô không khả dụng
+post(admin,'camera',changes=[dict(id=fr[0],state='free',rev=o['rev'])]); assert state(admin)['slots'][fr[0]]['s']=='free'   # camera tự mở lại khi đã rõ
+slot(admin,fr[1],'lock')                                                    # khóa của quản lý: camera không được đụng
+post(admin,'camera',409,changes=[dict(id=fr[1],state='free',rev=state(admin)['slots'][fr[1]]['rev'])])
+slot(admin,fr[1],'open')
+post(admin,'camera',changes=[dict(id=fr[0],state='busy',rev=state(admin)['slots'][fr[0]]['rev'])])
+post(admin,'camera',409,changes=[dict(id=fr[0],state='na',rev=state(admin)['slots'][fr[0]]['rev'])])   # không biến ô có xe thành không khả dụng
+post(admin,'camera',changes=[dict(id=fr[0],state='free',rev=state(admin)['slots'][fr[0]]['rev'])])
+print('PASS camera unavailable state: only free camera slots, manager locks protected, customers cannot hold')
 # Sơ đồ động theo camera
 Z={'A01':dict(x=.10,y=.10,w=.10,h=.05),'A02':dict(x=.10,y=.16,w=.10,h=.05),'B01':dict(x=.40,y=.10,w=.10,h=.05)}
 lane=dict(pts=[[.3,.05],[.3,.9]],ok=False,dir='two')
@@ -157,6 +170,40 @@ after=[p for p in state(y)['people'] if p['plate']=='51C22222'][0]['end']
 assert (__import__('datetime').date.fromisoformat(str(after))-__import__('datetime').date.fromisoformat(str(before))).days==365
 post(y,'new',400,name='Chủ xe Y',plate='51C22222',days=200,method='transfer',total=1)
 print('PASS yearly pass: 8.000.000 đ, +365 days, invalid term rejected')
+
+# --- Sơ đồ tự động từ Camera AI: số ô theo ảnh, không bỏ ô đang vận hành ---
+def grid(ids_):
+    z={}
+    for n,i in enumerate(sorted(ids_)):
+        r,c=divmod(n,12); z[i]=dict(x=.02+c*.08,y=.02+r*.12,w=.07,h=.1)
+    return z
+def L(ids_):
+    return dict(ratio=1.6,z=grid(ids_),lanes=[dict(pts=[[.01,.99],[.99,.99]],ok=True,dir='two')],gates={'in':[.01,.99],'out':[.99,.99]},obstacles=[])
+st=state(admin); cur=sorted(st['slots']); people=len(st['people'])
+assert len(cur)==68
+post(x,'autolayout',403,**L(cur))
+post(admin,'autolayout',400,**{**L(cur),'gates':{}})                         # cần cổng vào
+post(admin,'autolayout',400,**{**L(cur),'lanes':[]})                         # cần làn đường
+new=cur+['A25','A26','B25','B26','C21','C22']
+post(admin,'autolayout',**L(new))
+st=state(admin); assert len(st['slots'])==74 and st['slots']['C22']['s']=='free'
+assert st['lotmap']['published']['source']=='auto' and len(st['lotmap']['published']['z'])==74
+slot(admin,'C22','hold',plate='Khách vãng lai'); assert state(admin)['slots']['C22']['s']=='held'
+used=[i for i,o in st['slots'].items() if o['s']!='free' and i in cur][:1] or ['C22']
+r=admin.post('/api/update/autolayout',json=L([i for i in new if i!=used[0]]))
+assert r.status_code==409 and used[0] in r.text, r.text                       # không bỏ ô đang có xe / giữ / khóa
+r=admin.post('/api/update/autolayout',json=L([i for i in new if i!='C22']))
+assert r.status_code==409 and 'C22' in r.text, r.text
+slot(admin,'C22','cancel')
+free=[i for i in cur if st['slots'][i]['s']=='free' and i not in {p['fixed'] for p in st['people'] if p['fixed']}]
+drop=free[-1]
+post(admin,'autolayout',**L([i for i in cur if i!=drop]))
+st=state(admin); assert len(st['slots'])==67 and drop not in st['slots'] and 'C22' not in st['slots']
+r=admin.post('/api/update/slot',json=dict(id=drop,action='hold',rev=0,plate='Khách vãng lai')); assert r.status_code==400
+post(admin,'autolayout',**L(cur))                                             # khôi phục: ô được kích hoạt lại, trống
+st=state(admin); assert len(st['slots'])==68 and st['slots'][drop]['s']=='free' and len(st['people'])==people
+assert httpx.get(base+'/api/public/summary',trust_env=False).json()['total']==68
+print('PASS auto layout: manager-only, slot count follows image, in-use slots protected, history kept')
 x.post('/api/auth/logout',json={})
 assert x.get('/api/state').status_code==401
 print('PASS logout')

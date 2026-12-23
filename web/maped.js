@@ -66,7 +66,7 @@ const MAPED=(()=>{
    +'<span class="meBadge '+(pub?'on':'')+'">'+(pub?'Đang áp dụng · '+esc(pub.published_at||''):'Đang dùng sơ đồ thiết kế')+'</span></div>'
   if(!open||!st){
    return '<article class="mapEditor" id="mapEditor">'+head
-    +'<div class="meStart"><div class="meInfo"><span>Vùng camera đã lưu <b>'+zones+'/68</b></span><span>Bản nháp <b>'+(draft?Object.keys(draft.z).length+' ô':'chưa có')+'</b></span></div>'
+    +'<div class="meStart"><div class="meInfo"><span>Vùng camera đã lưu <b>'+zones+'/'+ids.length+'</b></span><span>Bản nháp <b>'+(draft?Object.keys(draft.z).length+' ô':'chưa có')+'</b></span></div>'
     +'<div class="row">'+(draft||pub?go('Tiếp tục chỉnh sửa',"MAPED.start('resume')"):'')+btn('Tạo nháp từ vùng camera',"MAPED.start('camera')",zones?'':'off')
     +btn('Dùng vùng mẫu của ảnh mặc định',"MAPED.start('preset')")+(pub?btn('Về sơ đồ thiết kế','MAPED.unpublish()'):'')+'</div></div></article>'
   }
@@ -82,7 +82,7 @@ const MAPED=(()=>{
   const T=(k,t)=>'<button type="button" class="meTool'+(st.tool==k?' on':'')+'" onclick="MAPED.tool(\''+k+'\')">'+t+'</button>'
   const okN=m.lanes.filter(l=>l.ok).length
   return '<article class="mapEditor" id="mapEditor">'+head
-   +'<div class="meSteps"><span class="'+(Object.keys(m.z).length?'done':'')+'">1. Vùng đỗ <b>'+Object.keys(m.z).length+'/68</b></span><span class="'+(okN?'done':'')+'">2. Làn đã xác nhận <b>'+okN+'/'+m.lanes.length+'</b></span><span class="'+(m.gates.in?'done':'')+'">3. Cổng vào '+(m.gates.in?'✓':'—')+' · ra '+(m.gates.out?'✓':'—')+'</span><span>4. Xem trước & áp dụng</span></div>'
+   +'<div class="meSteps"><span class="'+(Object.keys(m.z).length?'done':'')+'">1. Vùng đỗ <b>'+Object.keys(m.z).length+'/'+ids.length+'</b></span><span class="'+(okN?'done':'')+'">2. Làn đã xác nhận <b>'+okN+'/'+m.lanes.length+'</b></span><span class="'+(m.gates.in?'done':'')+'">3. Cổng vào '+(m.gates.in?'✓':'—')+' · ra '+(m.gates.out?'✓':'—')+'</span><span>4. Xem trước & áp dụng</span></div>'
    +'<div class="meTools">'+T('select','Chọn')+T('lane','✎ Vẽ làn')+(st.tool=='lane'?go('Xong làn ('+st.pending.length+' điểm)','MAPED.finishLane()'):'')+T('in','⊕ Cổng vào')+T('out','⊖ Cổng ra')+T('obstacle','▭ Vật cản')
    +btn('✨ Gợi ý làn','MAPED.suggest()')+(m.lanes.some(l=>!l.ok)?btn('Xác nhận tất cả làn','MAPED.laneAllOk()'):'')+'</div>'
    +'<div class="meGrid"><div class="meCanvasWrap">'+canvas

@@ -9,7 +9,7 @@ let socket, retry, refreshing=false
 function loginScreen(reg=false){
  parkBot.reset();messages=[];db=null;clearTimeout(retry);socket?.close();dlg.close();nav.innerHTML='';document.body.className='client'
  main.innerHTML=`<section class="access"><div><div class="brand"><b class="lg"><img src="assets/logo.webp" alt="SmartParking AI"></b>SmartParking AI</div>
- <h1>Chỗ đỗ của bạn<br>tại An Phú</h1><p>Tầng B1 &nbsp; · &nbsp; 68 ô đỗ &nbsp; · &nbsp; Khu A, B, C</p>
+ <h1>Chỗ đỗ của bạn<br>tại An Phú</h1><p>Tầng B1 &nbsp; · &nbsp; Giám sát Camera AI 24/7</p>
  ${road('B05')}</div><article><h2>${reg?'Tạo tài khoản khách hàng':'Đăng nhập'}</h2>
  <p class="muted">${reg?'Đăng ký vé tháng và giữ chỗ ngay trên điện thoại.':'Dành cho khách hàng và ban quản lý bãi xe.'}</p>
  <form onsubmit="authenticate(event,${reg})"><label>Email<input type=email name=email required autocomplete=username maxlength=190></label>
@@ -40,7 +40,7 @@ async function reloadState(force=false){
  if(fresh.version<db.version)return
  if(fresh.me.manager && fresh.orders.filter(o=>o.status=='pending').length>pending())toast('Có đăng ký mới chờ xác nhận')
  if(!fresh.me.manager && fresh.orders.filter(o=>o.status=='paid').length>db.orders.filter(o=>o.status=='paid').length)toast('Vé tháng đã kích hoạt')
- db=fresh
+ db=fresh;syncIds()
  if(page==1&&$('.stats'))$('.stats').outerHTML=stats()
  else if(force||!$('#register')){
    const draft=$('.chatbox + form input')?.value
@@ -71,7 +71,7 @@ function connect(){
  socket.onclose=e=>{if(e.code===4401)loginScreen();else if(db)retry=setTimeout(connect,4500)}
 }
 async function startApp(){
- try{db=await api('state');route();connect()}
+ try{db=await api('state');syncIds();route();connect()}
  catch(e){if(!$('.access')&&!$('.auth'))main.innerHTML='<p>Chưa kết nối được máy chủ.</p><button onclick="location.reload()">Thử lại</button>'}
 }
 setInterval(()=>{if(db&&!refreshing&&socket?.readyState!==WebSocket.OPEN&&!document.hidden){refreshing=true;reloadState().catch(()=>toast('Đang kết nối lại…')).finally(()=>refreshing=false)}},20000)

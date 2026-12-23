@@ -25,3 +25,18 @@ camera-panel{display:block}
 .diff{max-height:300px;overflow:auto}.diff label{padding:5px}
 @media(max-width:970px){.vision{grid-template-columns:1fr}.measures{grid-template-columns:repeat(4,1fr)}}
 @media(max-width:580px){.measures{grid-template-columns:1fr 1fr}.vision .box{padding:15px}.vision .player:not(:empty){flex-wrap:wrap}.vision .vbar>*{flex:1 1 auto;justify-content:center}}
+.autoNote{margin:4px 0 10px}
+.autoSum .autoGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:4px 0 8px}
+.autoSum .autoGrid div{background:#f3faf6;border:1px solid #dcefe4;border-radius:12px;padding:8px 10px}
+.autoSum .autoGrid b{display:block;font-size:22px;color:#0b3b24;line-height:1.1}
+.autoSum .autoGrid small{color:#5d7266;font-size:12px}
+.autoLine{margin:4px 0;font-size:13.5px;color:#3f5a4b}
+.autoLine.warn,.warnBox{color:#8a5300}
+.warnBox{background:#fff4d6;padding:9px 11px;border-radius:10px;font-size:13.5px}
+.calibration [data-cmd=applyAuto]{margin:10px 0 8px}
+.calibration .autoTools{gap:8px}
+.calibration .adv{margin-top:10px;font-size:13.5px;color:#476254}
+.calibration .adv summary{cursor:pointer}
+.calibration .adv .row{margin-top:8px;gap:8px}
+.editHint{background:#eef8ff;padding:8px 10px;border-radius:10px}
+@media(max-width:600px){.autoSum .autoGrid{grid-template-columns:repeat(2,1fr)}}

@@ -40,7 +40,7 @@ const NAV=(()=>{
   if(m){if(!m.z[id])return null;const g=DYN.geom(m),r=DYN.route(g,id);if(!r)return null
    const ws=Object.values(g.S).map(s=>Math.min(s.w,s.h)).sort((a,b)=>a-b),unit=ws[Math.floor(ws.length/2)]||40
    return {pts:r,unit,dyn:true}}
-  if(!LOT.pos[id])return null
+  if(!LOT.pos[id]||!isDefaultLot())return null
   return {pts:LOT.routePts(id),unit:LOT.W,dyn:false}
  }
  // gộp điểm trùng và các điểm thẳng hàng
