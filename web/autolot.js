@@ -240,6 +240,8 @@ const AutoLot=(()=>{
 
  // gom dãy thành khu, đặt mã, gợi ý làn đường và cổng
  function finish(rws,W,H,cars){
+  // gộp các đoạn của cùng một dãy (bị tách bởi chỗ đứt) để đánh mã liên tục
+  {const m=[];for(const r of rws){const d=r.b1-r.b0,o=m.find(o=>o.dir==r.dir&&Math.abs(o.b0-r.b0)<.3*d&&Math.abs(o.b1-r.b1)<.3*d);if(o){o.bays.push(...r.bays);o.b0=Math.min(o.b0,r.b0);o.b1=Math.max(o.b1,r.b1)}else m.push({...r,bays:[...r.bays]})}rws=m}
   rws.forEach(r=>{r.a0=Math.min(...r.bays.map(b=>r.dir=='y'?b.y:b.x));r.a1=Math.max(...r.bays.map(b=>r.dir=='y'?b.y+b.h:b.x+b.w));r.depth=r.b1-r.b0})
   const par=rws.map((_,i)=>i),f=i=>par[i]==i?i:(par[i]=f(par[i]))
   for(let i=0;i<rws.length;i++)for(let j=i+1;j<rws.length;j++){
@@ -248,6 +250,24 @@ const AutoLot=(()=>{
    if(gap<.3*Math.min(a.depth,b.depth)&&over>.3*Math.min(a.a1-a.a0,b.a1-b.a0))par[f(i)]=f(j)
   }
   const groups={};rws.forEach((r,i)=>(groups[f(i)]??=[]).push(r))
+  // hai dãy quay lưng trong cùng khu thường dài bằng nhau: ô thiếu ở đầu/cuối dãy ngắn hơn (vạch bị đảo che, góc bo)
+  // được bổ sung theo vị trí ô của dãy bên cạnh khi có xe đỗ trong đó; không có xe thì để quản lý kiểm tra
+  for(const g of Object.values(groups)){
+   if(g.length<2)continue
+   for(const r of g){
+    const dc=o=>Math.abs((o.b0+o.b1)/2-(r.b0+r.b1)/2),sib=g.filter(o=>o!==r&&o.dir==r.dir&&dc(o)>.6*Math.min(o.depth,r.depth)&&dc(o)<1.6*Math.max(o.depth,r.depth))
+    for(const o of sib)for(const b of o.bays){
+     const a0=r.dir=='y'?b.y:b.x,a1=r.dir=='y'?b.y+b.h:b.x+b.w
+     if(r.bays.some(q=>{const q0=r.dir=='y'?q.y:q.x,q1=r.dir=='y'?q.y+q.h:q.x+q.w;return Math.min(q1,a1)-Math.max(q0,a0)>.3*(a1-a0)}))continue
+     if(a1<r.a0-(a1-a0)*1.05||a0>r.a1+(a1-a0)*1.05)continue          // chỉ liền kề đầu/cuối dãy
+     const rect=r.dir=='y'?{x:r.b0,y:a0,w:r.b1-r.b0,h:a1-a0}:{x:a0,y:r.b0,w:a1-a0,h:r.b1-r.b0}
+     if(rect.x<0||rect.y<0||rect.x+rect.w>W+1||rect.y+rect.h>H+1)continue
+     if(g.some(o=>o.bays.some(q=>ov(q,rect)>.3)))continue
+     const car=cars.some(c=>{const cx=c.x+c.w/2,cy=c.y+c.h/2;return cx>rect.x&&cx<rect.x+rect.w&&cy>rect.y&&cy<rect.y+rect.h})
+     r.bays.push({...rect,inferred:!car,row:r});r.a0=Math.min(r.a0,a0);r.a1=Math.max(r.a1,a1)
+    }
+   }
+  }
   const blocks=Object.values(groups).map(g=>{const xs=g.flatMap(r=>r.bays.flatMap(b=>[b.x,b.x+b.w])),ys=g.flatMap(r=>r.bays.flatMap(b=>[b.y,b.y+b.h]));return {rows:g,dir:g[0].dir,cx:(Math.min(...xs)+Math.max(...xs))/2,cy:(Math.min(...ys)+Math.max(...ys))/2,x0:Math.min(...xs),y0:Math.min(...ys)}})
   const horiz=blocks.filter(b=>b.dir=='x').length>=blocks.length/2
   // thứ tự đọc: dãy chạy ngang → trên xuống dưới; dãy chạy dọc → trái sang phải
