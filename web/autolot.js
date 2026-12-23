@@ -66,9 +66,10 @@ const AutoLot=(()=>{
 
  // dãy ô = dải song song với chiều sâu ô; tìm dải từ vạch dài và từ hàng xe đỗ (YOLO)
  function rows(segs,cars,car,span){
-  const long=segs.filter(s=>car?s.len>=.6*car.L&&s.len<=3.4*car.L:s.len>=span*.04)
+  const long=segs.filter(s=>car?s.len>=.6*car.L&&s.len<=4.6*car.L:s.len>=span*.04)
   const bands=[]
-  const addBand=(b0,b1,src)=>{const o=bands.find(b=>Math.min(b.b1,b1)-Math.max(b.b0,b0)>.5*Math.min(b.b1-b.b0,b1-b0));if(o){if(src=='line'&&o.src=='car'){o.b0=b0;o.b1=b1;o.src='line'}}else bands.push({b0,b1,src})}
+  // dải từ vạch luôn được ưu tiên; dải từ hàng xe chỉ dùng khi không trùng dải vạch nào
+  const addBand=(b0,b1,src)=>{const o=bands.find(b=>Math.min(b.b1,b1)-Math.max(b.b0,b0)>(src=='car'||b.src=='car'?.3:.5)*Math.min(b.b1-b.b0,b1-b0));if(o){if(src=='line'&&o.src=='car'){o.b0=b0;o.b1=b1;o.src='line'}}else bands.push({b0,b1,src})}
   // 1) dải từ các vạch có cùng điểm đầu/cuối
   const cl=[]
   for(const sg of [...long].sort((a,b)=>a.x0-b.x0)){
@@ -85,11 +86,16 @@ const AutoLot=(()=>{
   }
   // tách dải gấp đôi (hai dãy quay lưng vào nhau)
   const sub=[]
-  for(const b of bands){const D=b.b1-b.b0,dbl=car?D>1.6*car.L:false;if(dbl){const m=(b.b0+b.b1)/2;sub.push({b0:b.b0,b1:m,par:b},{b0:m,b1:b.b1,par:b})}else sub.push({b0:b.b0,b1:b.b1})}
+  for(const b of bands){const D=b.b1-b.b0
+   // một dãy hay hai dãy quay lưng: so chiều sâu với bước vạch (ô thường sâu 1,5–2,3 lần bề rộng)
+   const yy=segs.filter(sg=>Math.min(sg.x1,b.b1)-Math.max(sg.x0,b.b0)>=.75*D).map(sg=>sg.y).sort((p,q)=>p-q),df=[]
+   for(let i=1;i<yy.length;i++){const d=yy[i]-yy[i-1];if(d>=.1*D&&d<=.9*D)df.push(d)}
+   const s0=df.length>=3?med(df):0
+   const dbl=s0?D/s0>2.4&&(!car||D>1.35*car.L):(car?D>1.6*car.L:false);if(dbl){const m=(b.b0+b.b1)/2;sub.push({b0:b.b0,b1:m,par:b},{b0:m,b1:b.b1,par:b})}else sub.push({b0:b.b0,b1:b.b1})}
   const out=[]
   for(const B of sub){
    const D=B.b1-B.b0
-   if(car&&(D<.6*car.L||D>2.1*car.L))continue
+   if(car&&(D<.6*car.L||D>2.5*car.L))continue
    // vạch phân ô: đoạn nằm trong dải, phủ ít nhất 30% chiều sâu
    const raw=[]
    for(const sg of segs){const o=Math.min(sg.x1,B.b1)-Math.max(sg.x0,B.b0);if(o>=.3*D)raw.push({y:sg.y,w:Math.min(1,o/D)})}
@@ -172,7 +178,7 @@ const AutoLot=(()=>{
   const car=cars.length>=3?{L:med(cars.map(b=>Math.max(b.w,b.h))),S:med(cars.map(b=>Math.min(b.w,b.h)))}:null
   const R=Math.max(5,Math.min(25,Math.round((car?car.S:Math.max(W,H)*.022)*.7)))
   const M=lineMask(px,W,H,R,cars)
-  const Lmin=car?Math.max(8,.14*car.L):Math.max(W,H)*.012,Lmax=car?3.4*car.L:Math.max(W,H)*.3,thick=Math.max(6,Math.round((car?car.S:Math.max(W,H)*.02)*.22))
+  const Lmin=car?Math.max(8,.14*car.L):Math.max(W,H)*.012,Lmax=car?4.6*car.L:Math.max(W,H)*.3,thick=Math.max(6,Math.round((car?car.S:Math.max(W,H)*.02)*.22))
   const cH=cars.map(c=>({a0:c.y,a1:c.y+c.h,b0:c.x,b1:c.x+c.w})),cV=cars.map(c=>({a0:c.x,a1:c.x+c.w,b0:c.y,b1:c.y+c.h}))
   // hai hướng: vạch nằm ngang (dãy ô chạy dọc) và vạch đứng (dãy ô chạy ngang)
   rows.log=[]
