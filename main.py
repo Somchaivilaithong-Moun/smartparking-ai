@@ -453,10 +453,12 @@ def check_lotmap(d):
               and all(isinstance(p,list) and len(p)==2 and _num(p[0]) and _num(p[1]) for p in ln['pts'])
               and type(ln.get('ok',False))==bool and ln.get('dir','two') in ('two','fwd'),'Làn đường không hợp lệ')
     check(isinstance(obs,list) and len(obs)<=40 and all(isinstance(b,dict) and set(b)==set('xywh') and all(_num(b[k]) for k in 'xywh') for b in obs),'Vật cản không hợp lệ')
+    walk=d.get('walk',[])
+    check(isinstance(walk,list) and len(walk)<=10 and all(isinstance(b,dict) and set(b)==set('xywh') and all(_num(b[k]) for k in 'xywh') for b in walk),'Lối đi bộ không hợp lệ')
     check(isinstance(gates,dict) and set(gates)<= {'in','out'} and all(isinstance(p,list) and len(p)==2 and _num(p[0]) and _num(p[1]) for p in gates.values()),'Cổng không hợp lệ')
     return dict(ratio=float(ratio),z={k:{c:float(v[c]) for c in 'xywh'} for k,v in z.items()},
                 lanes=[dict(pts=[[float(x),float(y)] for x,y in ln['pts']],ok=bool(ln.get('ok')),dir=ln.get('dir','two')) for ln in lanes],
-                obstacles=[{c:float(b[c]) for c in 'xywh'} for b in obs],gates={k:[float(v[0]),float(v[1])] for k,v in gates.items()})
+                obstacles=[{c:float(b[c]) for c in 'xywh'} for b in obs],walk=[{c:float(b[c]) for c in 'xywh'} for b in walk],gates={k:[float(v[0]),float(v[1])] for k,v in gates.items()})
 
 def save_lotmap(c,d):
     action=d.get('action')
@@ -908,7 +910,7 @@ def assistant(req:Request,d:dict):
             'Vé lượt ô tô: miễn phí 10 phút đầu, 25.000 đồng cho 2 giờ đầu, thêm 10.000 đồng mỗi giờ, tối đa 200.000 đồng mỗi 24 giờ; xe có vé tháng còn hạn không mất phí. '
             'Vé linh hoạt giữ ô trống 15 phút, vé cố định có ô riêng. Không nhận diện danh tính qua camera. '
             'Dẫn đường: bấm "Chỉ đường đến bãi xe" để Google Maps dẫn tới cổng; tới cổng bấm "Tôi đã đến bãi xe", ParkAI kiểm tra vé, giữ ô phù hợp (vé linh hoạt) hoặc dẫn tới ô riêng (vé cố định) rồi chỉ đường từng bước, có giọng nói. '
-            f'Trợ lý bãi An Phú, {len(slots)} ô. Chỉ trả lời về vận hành bãi bằng tiếng Việt, tối đa 100 từ. '
+            f'Trợ lý bãi đỗ xe ngoài trời An Phú, {len(slots)} ô, không có tầng hầm hay thang máy; không nhắc tới tầng, hầm, thang máy. ParkAI đề xuất ô theo quãng đường hợp lệ từ cổng vào, độ dễ vào ô, ô bên cạnh trống và lối đi bộ có vạch kẻ. Chỉ trả lời về vận hành bãi bằng tiếng Việt, tối đa 100 từ. '
             'Dùng số liệu hiện tại bên dưới. Không tự suy đoán lịch sử, doanh thu hay danh tính. '
             'Chỉ tư vấn, không thể thay đổi dữ liệu. free trống, held giữ, lock khóa hoặc dành riêng, busy có xe. '
             +json.dumps(summary,separators=(',',':')))

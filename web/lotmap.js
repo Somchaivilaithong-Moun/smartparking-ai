@@ -1,11 +1,11 @@
 /* ============================================================
-   SmartParking AI · Sơ đồ mặt bằng tầng B1 (68 ô)
+   SmartParking AI · Sơ đồ mặt bằng bãi đỗ xe ngoài trời (68 ô, khi chưa có sơ đồ camera)
    - Trạng thái ô lấy trực tiếp từ db.slots (MySQL qua WebSocket)
    - Mã ô trùng với mã vùng nhận diện trên Camera AI (db.layout.z)
    - 3 chế độ: Mặt bằng 2D · Góc nhìn phối cảnh · Danh sách nhanh
    ============================================================ */
 const LOT=(()=>{
- const W=64,H=100,GAP=128,X0=150          // ô 64×100, khe giữa (cột trụ / thang máy) rộng 128
+ const W=64,H=100,GAP=128,X0=150          // ô 64×100, khe giữa (lối đi bộ) rộng 128
  const ROWS=[                              // y = mép trên của hàng; dir = hướng đầu xe; lane = làn tiếp cận
   {y:40, ids:r('A',1,12), dir:'up',   lane:0},
   {y:250,ids:r('A',13,24),dir:'down', lane:0},
@@ -90,16 +90,13 @@ const LOT=(()=>{
   const pillars=[40,250,660,870].map(y=>'<rect class="lmPillar" x="'+(gapX+GAP/2-14)+'" y="'+(y+(y==40||y==660?62:10))+'" width="28" height="28" rx="4"/>').join('')
    +'<rect class="lmPillar" x="'+(gapX+GAP/2-14)+'" y="300" width="28" height="28" rx="4"/>'
   const planters=[40,870].map(y=>'<rect class="lmPlant" x="'+(gapX+16)+'" y="'+(y+(y==40?8:58))+'" width="'+(GAP-32)+'" height="34" rx="12"/><circle class="lmTree" cx="'+(gapX+44)+'" cy="'+(y+(y==40?25:75))+'" r="11"/><circle class="lmTree" cx="'+(gapX+84)+'" cy="'+(y+(y==40?25:75))+'" r="11"/>').join('')
-  const lift='<g class="lmLift"><rect x="'+(gapX+10)+'" y="358" width="'+(GAP-20)+'" height="86" rx="10"/><rect x="'+(gapX+10)+'" y="566" width="'+(GAP-20)+'" height="86" rx="10"/>'
-   +'<text x="'+(gapX+GAP/2)+'" y="396">⇅</text><text class="sm" x="'+(gapX+GAP/2)+'" y="420">THANG MÁY</text>'
-   +'<text x="'+(gapX+GAP/2)+'" y="604">⇅</text><text class="sm" x="'+(gapX+GAP/2)+'" y="628">THANG MÁY</text></g>'
-   +'<g class="lmZebra">'+Array.from({length:6},(_,k)=>'<rect x="'+(gapX+22+k*15)+'" y="452" width="8" height="106"/>').join('')+'</g>'
+  const lift=''   +'<g class="lmZebra">'+Array.from({length:6},(_,k)=>'<rect x="'+(gapX+22+k*15)+'" y="452" width="8" height="106"/>').join('')+'</g>'
   const camera=(x,y,rot,label)=>'<g class="lmCamDev" transform="translate('+x+' '+y+') rotate('+rot+')"><path class="lmCone2" d="M0 0 L120 -46 L120 46 Z"/><rect x="-12" y="-8" width="24" height="16" rx="4"/><circle cx="8" cy="0" r="4"/></g>'+(label?'<text class="lmLabel" x="'+(x+(rot>90?-18:18))+'" y="'+(y-14)+'">'+label+'</text>':'')
   const hi=high&&pos[high]?high:''
   const guide=hi?'<path class="lmRoute" d="'+route(hi)+'"/><path class="lmRouteDot" d="'+route(hi)+'"/>'
    +'<g class="lmGuideCar"><g transform="rotate(90)"><ellipse cx="2" cy="4" rx="20" ry="38" fill="#0b1f1440" filter="url(#lmBlur)"/><image href="assets/cars/car-green.webp" x="-20" y="-39" width="40" height="78" preserveAspectRatio="xMidYMid meet"/></g>'
    +'<animateMotion dur="5.5s" repeatCount="indefinite" rotate="auto" keyPoints="0;1;1" keyTimes="0;.8;1" calcMode="linear" path="'+route(hi)+'"/></g>':''
-  return '<svg class="lmSvg" viewBox="0 0 1200 1000" role="img" aria-label="Mặt bằng tầng B1, 68 ô đỗ">'
+  return '<svg class="lmSvg" viewBox="0 0 1200 1000" role="img" aria-label="Mặt bằng bãi đỗ xe ngoài trời, 68 ô đỗ">'
    +'<defs><filter id="lmBlur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3"/></filter><pattern id="lmHatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#f1f5f9"/><rect width="4" height="10" fill="#cbd5e1"/></pattern>'
    +'<linearGradient id="lmFloor" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f8faf9"/><stop offset="1" stop-color="#eef3f0"/></linearGradient></defs>'
    +'<rect class="lmWall" x="6" y="22" width="1188" height="972" rx="22"/>'
@@ -137,7 +134,7 @@ const LOT=(()=>{
  function setZoom(d){zoom=Math.max(1,Math.min(2.2,+(zoom+d).toFixed(2)));document.querySelectorAll('.lmStage').forEach(s=>s.style.setProperty('--z',zoom))}
  function repaint(el){const high=el.dataset.high||'';el.outerHTML=view(high,el.dataset.title||'')}
 
- function view(high='',title='Sơ đồ tầng B1'){
+ function view(high='',title='Sơ đồ bãi xe'){
   const tab=(m,t,icon)=>'<button type="button" class="lmTab'+(mode==m?' on':'')+'" onclick="LOT.setMode(\''+m+'\')" aria-pressed="'+(mode==m)+'">'+icon+'<span>'+t+'</span></button>'
   const ico={map:'<svg viewBox="0 0 24 24"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg>',
    persp:'<svg viewBox="0 0 24 24"><path d="M4 18l4-12h8l4 12z"/><path d="M12 6v12M6 12h12"/></svg>',
@@ -163,5 +160,5 @@ const LOT=(()=>{
  // Đồng hồ đếm ngược cho ô đang giữ
  const tick=()=>{document.querySelectorAll('.lmTimer').forEach(t=>{const ms=+t.dataset.deadline-Date.now();if(ms<=0){t.textContent='hết giờ';return}const m=Math.floor(ms/60000),s=Math.floor(ms%60000/1000);t.textContent=m+':'+String(s).padStart(2,'0')})}
  setInterval(tick,1000)
- return {view,setMode,setZoom,pos,route,routePts,svg,focusSlot,W,LIFT:['B05','B06','B11','B12']}
+ return {view,setMode,setZoom,pos,route,routePts,svg,focusSlot,W}
 })()

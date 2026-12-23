@@ -28,7 +28,7 @@ const parkBot = (()=>{
    reset();context=current()
    root.innerHTML=`<button class="botLaunch" aria-label="Hỏi ParkAI" aria-expanded="false" aria-controls="parkDialog">${icon}<span><strong>Hỏi ParkAI</strong><small>${guest()?'Trợ lý đỗ xe':'Trợ lý quản lý'}</small></span></button>
    <section id="parkDialog" role="dialog" aria-label="Hỏi ParkAI" hidden>
-    <div class="botHead"><span class="botLogo bot2" aria-hidden="true"><img src="parkbot.webp" alt=""></span><div><strong>ParkAI</strong><b class="botBadge">${guest()?'B1':'QUẢN LÝ'}</b><small>${guest()?'Trợ lý đỗ xe thông minh':'Trợ lý quản lý bãi xe'}</small></div>
+    <div class="botHead"><span class="botLogo bot2" aria-hidden="true"><img src="parkbot.webp" alt=""></span><div><strong>ParkAI</strong><b class="botBadge">${guest()?'KHÁCH':'QUẢN LÝ'}</b><small>${guest()?'Trợ lý đỗ xe thông minh':'Trợ lý quản lý bãi xe'}</small></div>
      <button data-bot="reset" title="Cuộc trò chuyện mới" aria-label="Cuộc trò chuyện mới">↻</button>
      <button data-bot="close" aria-label="Đóng ParkAI">×</button></div>
     <div class="botLog" role="log" aria-live="polite"></div>
@@ -130,14 +130,14 @@ const parkBot = (()=>{
   const P=money(plans.flex),F=money(plans.fixed)
   const r=(text,always=true)=>({text,always})
   if(/^(xin )?chao|^hi\b|^hello|^alo|^hey/.test(x)&&x.length<25)return r('Chào bạn! Mình là ParkAI, trợ lý của bãi xe An Phú. '+status+' Bạn cần tìm chỗ, xem vé hay thanh toán?')
-  if(/ban la ai|ban ten gi|ten ban|ban la gi|parkai la/.test(x))return r('Mình là ParkAI, trợ lý ảo của SmartParking AI tại bãi xe An Phú B1. Mình giúp bạn tìm ô trống, tra vị trí xe, xem giá vé và hướng dẫn thanh toán QR.')
+  if(/ban la ai|ban ten gi|ten ban|ban la gi|parkai la/.test(x))return r('Mình là ParkAI, trợ lý ảo của SmartParking AI tại bãi đỗ xe ngoài trời An Phú. Mình giúp bạn tìm ô trống, tra vị trí xe, xem giá vé và hướng dẫn thanh toán QR.')
   if(/lam (duoc )?gi|giup (duoc )?gi|chuc nang/.test(x))return r('Mình có thể: báo số ô trống và gợi ý ô tốt nhất, tra vị trí xe của bạn, báo giá vé lượt, vé tháng, vé năm, hướng dẫn đăng ký, gia hạn và thanh toán QR.')
   if(/cam on|thank/.test(x))return r('Rất vui được giúp bạn! Chúc bạn đỗ xe thuận lợi 🚗')
   if(/(con|het|co) (cho|o)( trong)?|cho trong|o trong|con trong|het cho|day chua|kin cho/.test(x))return r(status+(count('free')?' Gợi ý ô '+best()+'.':' Hiện bãi đã kín chỗ.'))
   if(/gio mo|mo cua|dong cua|may gio|24\/7|hoat dong/.test(x))return r('Bãi xe An Phú mở cửa 24/7, kể cả ngày lễ.')
-  if(/chi duong|duong (den|toi|di)|(den|toi) bai|ban do|google ?map|dan duong|lam sao (den|toi)/.test(x))return r(GEO.mapsUrl()?'Bấm “Chỉ đường đến bãi xe” ở Trang chủ hoặc trang Tìm chỗ đỗ, Google Maps sẽ dẫn bạn tới đúng cổng hầm B1. Tới cổng, bấm “Tôi đã đến bãi xe”: ParkAI kiểm tra vé, giữ ô phù hợp và chỉ đường từng bước tới chỗ đỗ.':'Bãi đang cập nhật vị trí trên bản đồ. Bạn gọi hotline 0818 070 778 để được chỉ đường nhé.')
+  if(/chi duong|duong (den|toi|di)|(den|toi) bai|ban do|google ?map|dan duong|lam sao (den|toi)/.test(x))return r(GEO.mapsUrl()?'Bấm “Chỉ đường đến bãi xe” ở Trang chủ hoặc trang Tìm chỗ đỗ, Google Maps sẽ dẫn bạn tới đúng cổng vào bãi. Tới cổng, bấm “Tôi đã đến bãi xe”: ParkAI kiểm tra vé, giữ ô phù hợp và chỉ đường từng bước tới chỗ đỗ.':'Bãi đang cập nhật vị trí trên bản đồ. Bạn gọi hotline 0818 070 778 để được chỉ đường nhé.')
   if(/hotline|so dien thoai|sdt|goi|lien he/.test(x))return r('Bạn gọi hotline 0818 070 778 hoặc bấm nút Liên hệ ở góc màn hình. Email: hotro@smartparking-ai.vn.')
-  if(/dia chi|o dau vay|nam o dau|duong nao/.test(x)&&!/xe (cua )?(toi|minh)/.test(x))return r(db?.lotmap?.geo?.address?'Bãi xe nằm tại '+db.lotmap.geo.address+', tầng B1. Bấm “Chỉ đường đến bãi xe” để Google Maps dẫn đường.':'Bãi xe nằm tại Khu đô thị An Phú, TP. Thủ Đức, TP. Hồ Chí Minh, tầng B1.')
+  if(/dia chi|o dau vay|nam o dau|duong nao/.test(x)&&!/xe (cua )?(toi|minh)/.test(x))return r(db?.lotmap?.geo?.address?'Bãi xe nằm tại '+db.lotmap.geo.address+'. Bấm “Chỉ đường đến bãi xe” để Google Maps dẫn đường.':'Bãi xe nằm tại Khu đô thị An Phú, TP. Thủ Đức, TP. Hồ Chí Minh, tầng B1.')
   if(/ve nam|1 nam|mot nam|365/.test(x))return r('Vé năm 365 ngày: linh hoạt '+money(plans.flex*10)+', cố định '+money(plans.fixed*10)+'. Tặng 2 tháng so với mua lẻ.')
   if(/ve luot|gui (xe )?(theo )?(gio|luot)|phi gui|bao nhieu tien|tinh tien|mat bao nhieu/.test(x))return r('Vé lượt ô tô: miễn phí 10 phút đầu, 25.000 đ cho 2 giờ đầu, thêm 10.000 đ mỗi giờ, tối đa 200.000 đ mỗi 24 giờ. Xe có vé tháng còn hạn không mất phí.')
   if(/gia|ve thang|bang gia/.test(x))return r('Vé tháng linh hoạt '+P+', cố định '+F+' mỗi 30 ngày. Có kỳ 1, 3, 6 tháng và vé năm (tặng 2 tháng).')

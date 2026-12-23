@@ -26,7 +26,7 @@ const GEO=(()=>{
    nav:'<svg viewBox="0 0 24 24"><path d="M3 11l18-8-8 18-2-8z"/></svg>',
    park:'<svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="4"/><path d="M10 16V8h3a2.5 2.5 0 010 5h-3"/></svg>'}
   return '<article class="tripCard">'
-   +'<div class="tcTop"><span class="tcPin">'+ico.pin+'</span><div><b>Bãi xe An Phú · Tầng B1</b><small><i class="tcLive"></i>Đang hoạt động · còn <strong>'+free+'</strong>/'+ids.length+' chỗ trống'+(g?.address?' · '+esc(g.address):'')+'</small></div></div>'
+   +'<div class="tcTop"><span class="tcPin">'+ico.pin+'</span><div><b>Bãi đỗ xe An Phú · Ngoài trời</b><small><i class="tcLive"></i>Đang hoạt động · còn <strong>'+free+'</strong>/'+ids.length+' chỗ trống'+(g?.address?' · '+esc(g.address):'')+'</small></div></div>'
    +'<div class="tcSteps">'
    +'<div class="tcStep"><em>1</em><div><b>Đến cổng bãi</b><small>Google Maps chỉ đường từ vị trí của bạn</small></div>'+(g?'<button type="button" class="tcBtn maps" onclick="GEO.go()">'+ico.nav+'Chỉ đường đến bãi xe</button>':'<span class="tcWait">Bãi đang cập nhật vị trí</span>')+'</div>'
    +'<div class="tcStep"><em>2</em><div><b>'+(pick?'ParkAI dẫn tới ô '+pick:'Vào bãi')+'</b><small>'+(pick?esc(why||'ParkAI đề xuất'):'Bãi đang kín chỗ')+'</small></div>'+(pick||held?'<button type="button" class="tcBtn park" onclick="NAV.open()">'+ico.park+(held&&slot(held).s=='busy'?'Dẫn tôi tới xe của tôi':'Tôi đã đến bãi xe')+'</button>':'<a class="tcBtn park" href="tel:0818070778">Bãi đã kín · Gọi quầy</a>')+'</div>'

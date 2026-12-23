@@ -1,7 +1,7 @@
 ĐƯA WEB LÊN RENDER: Mở README.md trước. Chạy CAP_NHAT_WEB.bat để gửi mã lên GitHub.
 
 SMARTPARKING AI  |  DATA MINDS
-Bãi An Phú, tầng B1  •  FastAPI + MySQL 8.4 + WebSocket
+Bãi đỗ xe ngoài trời An Phú, 72 ô  •  FastAPI + MySQL 8.4 + WebSocket
 
 1. Chạy trên Windows
 Giải nén vào thư mục riêng. Cài Python 3.12 và Docker Desktop, mở Docker Desktop ở chế độ Linux containers. Nhấp đúp KHOI_DONG.bat. Lần đầu cần mạng để tải các thành phần. Nếu trình duyệt mở sớm, chờ vài giây và tải lại http://localhost:8000.

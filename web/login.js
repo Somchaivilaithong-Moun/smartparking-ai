@@ -123,7 +123,7 @@ function pwdMeter(){
  $('#meterText').textContent=!v?'Tối thiểu 10 ký tự, nên có chữ hoa, số và ký hiệu.':v.length<10?'Còn thiếu '+(10-v.length)+' ký tự.':['Yếu','Yếu','Trung bình','Khá mạnh','Rất mạnh'][s]+' · '+v.length+' ký tự'
 }
 function forgotPwd(){
- modal('Quên mật khẩu','<p>Vì lý do an toàn, mật khẩu chỉ được đặt lại tại quầy bãi xe sau khi xác minh chủ tài khoản.</p><div class="receiptCard"><div class="line"><span>Hotline</span><b>0818 070 778</b></div><div class="line"><span>Quầy hỗ trợ</span><b>Tầng B1 · Mở cửa 24/7</b></div><div class="line"><span>Mang theo</span><b>Email đăng ký, biển số xe</b></div></div>'+go('Đã hiểu','dlg.close()'))
+ modal('Quên mật khẩu','<p>Vì lý do an toàn, mật khẩu chỉ được đặt lại tại quầy bãi xe sau khi xác minh chủ tài khoản.</p><div class="receiptCard"><div class="line"><span>Hotline</span><b>0818 070 778</b></div><div class="line"><span>Quầy hỗ trợ</span><b>Cạnh barie cổng vào · Mở cửa 24/7</b></div><div class="line"><span>Mang theo</span><b>Email đăng ký, biển số xe</b></div></div>'+go('Đã hiểu','dlg.close()'))
 }
 function authFail(msg,field){
  const e=$('#authErr');e.textContent=msg;e.classList.add('show')

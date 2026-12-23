@@ -40,3 +40,5 @@ camera-panel{display:block}
 .calibration .adv .row{margin-top:8px;gap:8px}
 .editHint{background:#eef8ff;padding:8px 10px;border-radius:10px}
 @media(max-width:600px){.autoSum .autoGrid{grid-template-columns:repeat(2,1fr)}}
+.bigWarn{background:#fff1f0;border:1px solid #ffc9c4;border-radius:12px;padding:11px 13px;margin-bottom:10px;display:flex;flex-direction:column;gap:5px;color:#7a1f16;font-size:13.5px}.bigWarn b{font-size:14.5px}.bigWarn label{display:flex;gap:8px;align-items:center;font-weight:600;color:#5a1710}.bigWarn input{width:auto}
+#applyAutoGo:disabled{opacity:.45;cursor:not-allowed}

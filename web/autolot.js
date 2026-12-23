@@ -65,7 +65,7 @@ const AutoLot=(()=>{
  }
 
  // dãy ô = dải song song với chiều sâu ô; tìm dải từ vạch dài và từ hàng xe đỗ (YOLO)
- function rows(segs,cars,car,span){
+ function rows(segs,cars,car,span,PM,PW,PH){
   const long=segs.filter(s=>car?s.len>=.6*car.L&&s.len<=4.6*car.L:s.len>=span*.04)
   const bands=[]
   // dải từ vạch luôn được ưu tiên; dải từ hàng xe chỉ dùng khi không trùng dải vạch nào
@@ -91,7 +91,10 @@ const AutoLot=(()=>{
    const yy=segs.filter(sg=>Math.min(sg.x1,b.b1)-Math.max(sg.x0,b.b0)>=.75*D).map(sg=>sg.y).sort((p,q)=>p-q),df=[]
    for(let i=1;i<yy.length;i++){const d=yy[i]-yy[i-1];if(d>=.1*D&&d<=.9*D)df.push(d)}
    const s0=df.length>=3?med(df):0
-   const dbl=s0?D/s0>2.4&&(!car||D>1.35*car.L):(car?D>1.6*car.L:false);if(dbl){const m=(b.b0+b.b1)/2;sub.push({b0:b.b0,b1:m,par:b},{b0:m,b1:b.b1,par:b})}else sub.push({b0:b.b0,b1:b.b1})}
+   const dbl=s0?D/s0>2.4&&(!car||D>1.35*car.L):(car?D>1.6*car.L:false);
+   // điểm chia hai dãy: vạch giữa (cột có nhiều điểm vạch nhất trong khoảng 35–65% chiều sâu), không lấy trung điểm
+   let mid=(b.b0+b.b1)/2
+   if(dbl&&PM){let best=-1;for(let x=Math.round(b.b0+.35*D);x<=Math.round(b.b0+.65*D);x++){if(x<0||x>=PW)continue;let c=0;for(let y=0;y<PH;y++)c+=PM[y*PW+x];if(c>best){best=c;mid=x}}}if(dbl){const m=mid;sub.push({b0:b.b0,b1:m,par:b},{b0:m,b1:b.b1,par:b})}else sub.push({b0:b.b0,b1:b.b1})}
   const out=[]
   for(const B of sub){
    const D=B.b1-B.b0
@@ -154,6 +157,39 @@ const AutoLot=(()=>{
   for(let a=best-.4;a<=best+.4;a+=.1){const v=score(a);if(v>bs){bs=v;best=a}}
   return Math.abs(best)<.3?0:best
  }
+ // đảo cây xanh / thảm cỏ → vật cản (làn đường không được đi qua)
+ function vegBoxes(px,W,H){
+  const c=4,gw=Math.ceil(W/c),gh=Math.ceil(H/c),G=new Uint8Array(gw*gh)
+  for(let j=0;j<gh;j++)for(let i=0;i<gw;i++){const x=Math.min(W-1,i*c+2),y=Math.min(H-1,j*c+2),q=(y*W+x)*4;if(px[q+1]>px[q+2]+25&&px[q+1]>px[q]-8)G[j*gw+i]=1}
+  const out=[],seen=new Uint8Array(gw*gh)
+  for(let k=0;k<gw*gh;k++){if(!G[k]||seen[k])continue
+   let x0=1e9,y0=1e9,x1=-1,y1=-1,n=0;const st=[k];seen[k]=1
+   while(st.length){const p=st.pop(),i=p%gw,j=(p/gw)|0;n++;x0=Math.min(x0,i);x1=Math.max(x1,i);y0=Math.min(y0,j);y1=Math.max(y1,j)
+    for(const q of [p-1,p+1,p-gw,p+gw]){if(q<0||q>=gw*gh||seen[q]||!G[q])continue;if((q==p-1&&i==0)||(q==p+1&&i==gw-1))continue;seen[q]=1;st.push(q)}}
+   if(n*c*c>=W*H*.0015)out.push({x:x0*c,y:y0*c,w:(x1-x0+1)*c,h:(y1-y0+1)*c,n})}
+  return out.sort((a,b)=>b.n-a.n).slice(0,30)
+ }
+
+ // vạch kẻ đường cho người đi bộ (vạch sọc trắng dày, đều nhau) — chỉ nhận vùng thật sự có trong ảnh
+ function zebraBoxes(px,W,H,thick){
+  const c=4,gw=Math.ceil(W/c),gh=Math.ceil(H/c),G=new Uint8Array(gw*gh),wMin=Math.max(3,thick*.35),wMax=thick*2.6
+  const white=q=>{const r=px[q],g=px[q+1],b=px[q+2],mn=Math.min(r,g,b);return mn>165&&Math.max(r,g,b)-mn<45}
+  const scan=(n,len,at,mark)=>{for(let a=0;a<n;a+=2){const runs=[];let st=-1
+    for(let t=0;t<=len;t++){const on=t<len&&white(at(a,t));if(on&&st<0)st=t;if(!on&&st>=0){runs.push([st,t]);st=-1}}
+    for(let i=0;i<runs.length;i++){let j=i;while(j+1<runs.length){const [a0,a1]=runs[j],[b0,b1]=runs[j+1],w1=a1-a0,w2=b1-b0,gp=b0-a1
+       if(w1<wMin||w1>wMax||w2<wMin||w2>wMax||Math.abs(w1-w2)>Math.max(3,.45*w1)||gp<.4*w1||gp>2.5*w1)break;j++}
+     if(j-i+1>=6){mark(a,runs[i][0],runs[j][1]);i=j}}}}
+  scan(H,W,(y,x)=>(y*W+x)*4,(y,x0,x1)=>{for(let x=x0;x<x1;x+=c)G[((y/c)|0)*gw+((x/c)|0)]=1})
+  scan(W,H,(x,y)=>(y*W+x)*4,(x,y0,y1)=>{for(let y=y0;y<y1;y+=c)G[((y/c)|0)*gw+((x/c)|0)]=1})
+  const out=[],seen=new Uint8Array(gw*gh)
+  for(let k=0;k<gw*gh;k++){if(!G[k]||seen[k])continue
+   let x0=1e9,y0=1e9,x1=-1,y1=-1,n=0;const st=[k];seen[k]=1
+   while(st.length){const p=st.pop(),i=p%gw,j=(p/gw)|0;n++;x0=Math.min(x0,i);x1=Math.max(x1,i);y0=Math.min(y0,j);y1=Math.max(y1,j)
+    for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){const ii=i+di,jj=j+dj;if(ii<0||jj<0||ii>=gw||jj>=gh)continue;const q=jj*gw+ii;if(!seen[q]&&G[q]){seen[q]=1;st.push(q)}}}
+   const w=(x1-x0+1)*c,h=(y1-y0+1)*c
+   if(Math.min(w,h)>=thick*3&&n>=.3*(x1-x0+1)*(y1-y0+1))out.push({x:x0*c,y:y0*c,w,h})}
+  return out.slice(0,10)
+ }
  function transpose(M,W,H){const T=new Uint8Array(W*H);for(let y=0;y<H;y++)for(let x=0;x<W;x++)T[x*H+y]=M[y*W+x];return T}
  const ov=(a,b)=>{const ix=Math.max(0,Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x)),iy=Math.max(0,Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y));return ix*iy/Math.min(a.w*a.h,b.w*b.h)}
 
@@ -162,6 +198,7 @@ const AutoLot=(()=>{
   const cv=document.createElement('canvas');cv.width=W;cv.height=H
   const ctx=cv.getContext('2d',{willReadFrequently:true});ctx.drawImage(frame,0,0,W,H)
   let px=ctx.getImageData(0,0,W,H).data
+  const ctx0px=px
   const cars0=(boxes||[]).filter(b=>b.score>=Math.max(thr||.25,.25)).map(b=>({x:b.x*W,y:b.y*H,w:b.w*W,h:b.h*H,score:b.score}))
   // ước lượng góc nghiêng camera từ vạch sơn (kiểu Hough: góc làm các vạch thẳng hàng nhất) rồi xoay thẳng ảnh
   const car0=cars0.length>=3?{L:med(cars0.map(b=>Math.max(b.w,b.h))),S:med(cars0.map(b=>Math.min(b.w,b.h)))}:null
@@ -182,9 +219,9 @@ const AutoLot=(()=>{
   const cH=cars.map(c=>({a0:c.y,a1:c.y+c.h,b0:c.x,b1:c.x+c.w})),cV=cars.map(c=>({a0:c.x,a1:c.x+c.w,b0:c.y,b1:c.y+c.h}))
   // hai hướng: vạch nằm ngang (dãy ô chạy dọc) và vạch đứng (dãy ô chạy ngang)
   rows.log=[]
-  const sH=segments(M,W,H,Lmin,Lmax,thick),sV=segments(transpose(M,W,H),H,W,Lmin,Lmax,thick)
-  const rH=rows(sH,cH,car,Math.max(W,H)).map(r=>({...r,dir:'y'}))
-  const rV=rows(sV,cV,car,Math.max(W,H)).map(r=>({...r,dir:'x'}))
+  const MT=transpose(M,W,H),sH=segments(M,W,H,Lmin,Lmax,thick),sV=segments(MT,H,W,Lmin,Lmax,thick)
+  const rH=rows(sH,cH,car,Math.max(W,H),M,W,H).map(r=>({...r,dir:'y'}))
+  const rV=rows(sV,cV,car,Math.max(W,H),MT,H,W).map(r=>({...r,dir:'x'}))
   dbg={M,W,H,sH,sV,car,cars,Lmin,Lmax,thick,log:rows.log}
   // dãy → các ô (ảnh gốc, đơn vị pixel)
   let all=[]
@@ -207,7 +244,9 @@ const AutoLot=(()=>{
   const paint=b=>{let m=0,n=0;const x0=Math.round(b.x+b.w*.18),x1=Math.round(b.x+b.w*.82),y0=Math.round(b.y+b.h*.18),y1=Math.round(b.y+b.h*.82)
    for(let y=Math.max(0,y0);y<Math.min(H,y1);y++)for(let x=Math.max(0,x0);x<Math.min(W,x1);x++){m+=M[y*W+x];n++}
    return n?m/n:0}
-  for(const r of all)r.bays=r.bays.filter(b=>hasCar(b)||(greenFrac(b)<.4&&paint(b)<(b.inferred?.1:.33)))
+  const walkRaw=[]
+  for(const r of all)r.bays=r.bays.filter(b=>{if(hasCar(b))return true;const gF=greenFrac(b),pt=paint(b);if(gF<.4&&pt<(b.inferred?.1:.33))return true
+   if(gF<.4&&pt>=.33)walkRaw.push({x:b.x,y:b.y,w:b.w,h:b.h});return false})
   // chiều sâu dãy phải tương đương các dãy khác (loại dải hẹp giữa hai dãy, vạch qua đường)
   {const ds=all.filter(r=>r.bays.length>=3).map(r=>r.b1-r.b0).sort((a,b)=>a-b),mD=ds.length?ds[Math.floor(ds.length/2)]:0
    if(mD)for(const r of all)if((r.b1-r.b0)<.56*mD||(r.b1-r.b0)>1.7*mD)r.bays=r.bays.filter(b=>hasCar(b)&&(r.b1-r.b0)>=.45*mD)}
@@ -235,11 +274,11 @@ const AutoLot=(()=>{
     const nx=Math.max(0,Math.min(...xs)),ny=Math.max(0,Math.min(...ys)),k=Math.sin(Math.abs(a))*.5
     b.x=nx+b.h*k*(b.w>=b.h?0:1);b.y=ny+b.w*k*(b.w>=b.h?1:0);b.w=Math.min(W,Math.max(...xs))-nx-b.h*k*(b.w>=b.h?0:2)*.5;b.h=Math.min(H,Math.max(...ys))-ny-b.w*k*(b.w>=b.h?2:0)*.5}
   }
-  const res=finish(rws,W,H,cars0);res.angle=Math.round(ang*10)/10;return res
+  const res=finish(rws,W,H,cars0,vegBoxes(ctx0px,W,H),walkRaw.concat(zebraBoxes(ctx0px,W,H,thick)));res.angle=Math.round(ang*10)/10;return res
  }
 
  // gom dãy thành khu, đặt mã, gợi ý làn đường và cổng
- function finish(rws,W,H,cars){
+ function finish(rws,W,H,cars,obsPx,walkRaw=[]){
   // gộp các đoạn của cùng một dãy (bị tách bởi chỗ đứt) để đánh mã liên tục
   {const m=[];for(const r of rws){const d=r.b1-r.b0,o=m.find(o=>o.dir==r.dir&&Math.abs(o.b0-r.b0)<.3*d&&Math.abs(o.b1-r.b1)<.3*d);if(o){o.bays.push(...r.bays);o.b0=Math.min(o.b0,r.b0);o.b1=Math.max(o.b1,r.b1)}else m.push({...r,bays:[...r.bays]})}rws=m}
   rws.forEach(r=>{r.a0=Math.min(...r.bays.map(b=>r.dir=='y'?b.y:b.x));r.a1=Math.max(...r.bays.map(b=>r.dir=='y'?b.y+b.h:b.x+b.w));r.depth=r.b1-r.b0})
@@ -290,15 +329,38 @@ const AutoLot=(()=>{
   }
   const ratio=W/H
   const lanes=Object.keys(z).length>=2&&typeof DYN!='undefined'?DYN.suggestLanes(z,ratio).map(l=>({...l,ok:true})):[]
+  const obs=(obsPx||[]).map(b=>({x:b.x/W,y:b.y/H,w:b.w/W,h:b.h/H}))
+  if(obs.length&&lanes.length){
+   const zs=Object.values(z),cx=zs.reduce((a,b)=>a+b.x+b.w/2,0)/zs.length,cy=zs.reduce((a,b)=>a+b.y+b.h/2,0)/zs.length
+   const cross=(l,pad)=>obs.some(o=>{const [a,b]=[l.pts[0],l.pts[l.pts.length-1]];const lx0=Math.min(a[0],b[0]),lx1=Math.max(a[0],b[0]),ly0=Math.min(a[1],b[1]),ly1=Math.max(a[1],b[1]);return lx1>=o.x-pad&&lx0<=o.x+o.w+pad&&ly1>=o.y-pad&&ly0<=o.y+o.h+pad})
+   for(const l of lanes){
+    if(l.pts.length!=2)continue
+    const vert=Math.abs(l.pts[0][0]-l.pts[1][0])<Math.abs(l.pts[0][1]-l.pts[1][1]),k=vert?0:1,old=l.pts[0][k]
+    if(!cross(l,.004))continue
+    const dir=Math.sign(old-(vert?cx:cy))||1;let v=old,ok=false
+    for(let t=0;t<60;t++){v=old+dir*.005*(t+1);if(v<.003||v>.997)break;const L={pts:l.pts.map(p=>{const q=[...p];q[k]=v;return q})};if(!cross(L,.012)){ok=true;break}}
+    if(!ok)continue
+    l.pts.forEach(p=>p[k]=v)
+    // nối lại các làn chạm vào làn vừa dời
+    for(const o of lanes)if(o!==l)for(const p of o.pts)if(Math.abs(p[k]-old)<.02)p[k]=v
+   }
+  }
   const ends=lanes.flatMap(l=>[l.pts[0],l.pts[l.pts.length-1]])
-  const gates=ends.length?{in:[...ends].sort((a,b)=>a[0]-b[0]||a[1]-b[1])[0],out:[...ends].sort((a,b)=>b[0]-a[0]||b[1]-a[1])[0]}:{}
+  // cổng vào/ra: giữa làn dọc ngoài cùng bên trái / bên phải (thường là vị trí barie), nếu không có thì đầu làn
+  const vl=lanes.filter(l=>l.pts.length==2&&Math.abs(l.pts[0][0]-l.pts[1][0])<Math.abs(l.pts[0][1]-l.pts[1][1])).sort((a,b)=>a.pts[0][0]-b.pts[0][0])
+  const midOf=l=>[l.pts[0][0],(l.pts[0][1]+l.pts[1][1])/2]
+  const gates=vl.length>=2?{in:midOf(vl[0]),out:midOf(vl[vl.length-1])}:ends.length?{in:[...ends].sort((a,b)=>a[0]-b[0]||a[1]-b[1])[0],out:[...ends].sort((a,b)=>b[0]-a[0]||b[1]-a[1])[0]}:{}
   const zs=Object.values(z).map(b=>({x:b.x*W,y:b.y*H,w:b.w*W,h:b.h*H}))
+  // lối đi bộ đã xác nhận: chỉ lấy vùng vạch kẻ qua đường thật trong ảnh (mật độ vạch sơn cao, không có xe, không phải đảo cây)
+  const walk=[];for(const b of walkRaw){const p=Math.min(b.w,b.h)*.35,o=walk.find(o=>o.x<b.x+b.w+p&&o.x+o.w>b.x-p&&o.y<b.y+b.h+p&&o.y+o.h>b.y-p)
+   if(o){const x1=Math.max(o.x+o.w,b.x+b.w),y1=Math.max(o.y+o.h,b.y+b.h);o.x=Math.min(o.x,b.x);o.y=Math.min(o.y,b.y);o.w=x1-o.x;o.h=y1-o.y;o.n++}else walk.push({...b,n:1})}
+  const walkN=walk.filter(o=>!zs.some(b=>ov(b,o)>.25)).slice(0,10).map(o=>({x:o.x/W,y:o.y/H,w:o.w/W,h:o.h/H}))
   const onLane=cars.filter(c=>!zs.some(b=>ov(b,c)>.3)).length
-  return {z,meta,blocks:summary,lanes,gates,ratio,onLane,inferred:Object.values(meta).filter(m=>m.inferred).length}
+  return {z,meta,blocks:summary,lanes,gates,ratio,onLane,walk:walkN,obstacles:obs.filter(o=>o.w*o.h<.25),inferred:Object.values(meta).filter(m=>m.inferred).length}
  }
 
  // đặt lại mã sau khi quản lý thêm/bỏ ô (giữ nguyên cách đánh mã tự động)
- function rename(rects,ratio){
+ function rename(rects,ratio,obstacles){
   const W=1000,H=1000/ratio
   const rws=[]
   for(const b0 of rects){
@@ -308,7 +370,7 @@ const AutoLot=(()=>{
    if(!r){r={dir,b0:b_0,b1:b_1,bays:[]};rws.push(r)}
    r.bays.push(b);r.b0=Math.min(r.b0,b_0);r.b1=Math.max(r.b1,b_1)
   }
-  return finish(rws,W,H,[])
+  return finish(rws,W,H,[],(obstacles||[]).map(o=>({x:o.x*W,y:o.y*H,w:o.w*W,h:o.h*H})))
  }
  // ---- Trạng thái từng ô: YOLO + đặc trưng ảnh, không kết luận "trống" khi chưa đủ căn cứ ----
  function occupancy(frame,zones,boxes,thr){

@@ -17,11 +17,11 @@ const MAPED=(()=>{
    if(!db.layout?.z)return toast('Chưa có vùng camera đã lưu. Vào Camera AI, vẽ và lưu vùng đỗ trước.')
    st={map:{ratio:db.layout.ratio,z:clone(db.layout.z),lanes:[],obstacles:[],gates:{}},tool:'select',pending:[],photo:null,opacity:.45}
   }else if(kind=='preset'){
-   st={map:{ratio:1100/720,z:Vision.layout(),lanes:[],obstacles:[],gates:{}},tool:'select',pending:[],photo:typeof cameraPreview=='string'?cameraPreview:null,opacity:.45}
+   st={map:{ratio:Vision.ratio,z:Vision.layout(),lanes:[],obstacles:[],gates:{}},tool:'select',pending:[],photo:typeof cameraPreview=='string'?cameraPreview:null,opacity:.45}
   }else{
    const s=source();if(!s)return toast('Chưa có dữ liệu vùng đỗ.')
    st={map:s.map,tool:'select',pending:[],photo:null,opacity:.45}
-   if(!st.photo&&typeof cameraPreview=='string'&&Math.abs(st.map.ratio-1100/720)<.02)st.photo=cameraPreview
+   if(!st.photo&&typeof cameraPreview=='string'&&Math.abs(st.map.ratio-Vision.ratio)<.02)st.photo=cameraPreview
   }
   open=true;repaint()
  }

@@ -59,8 +59,8 @@ function homeTiles(){
   .map(([k,i,t,d],n)=>'<button class="tile" style="--d:'+(n*.06)+'s" onclick="visit(\''+k+'\')"><i>'+ci(i)+'</i><span><b>'+t+'</b><small>'+d+'</small></span></button>').join('')+'</div>'
 }
 // ---------- AI đề xuất chỗ đỗ ----------
-const lift=['B05','B06','B11','B12']
-// Khoảng cách tới sảnh thang máy theo đúng vị trí ô trên mặt bằng (đơn vị: số ô)
+
+// Khoảng cách tới lối đi bộ giữa bãi trên sơ đồ thiết kế mặc định (đơn vị: số ô)
 function liftDistance(i){
  const pub=db.lotmap?.published
  if(pub&&pub.z){                       // Sơ đồ theo camera: dùng quãng đường thật từ cổng vào theo làn đã xác nhận
@@ -74,27 +74,60 @@ function liftDistance(i){
  const gx=150+6*64+64,doors=[[gx,401],[gx,609]],cx=p.x+32,cy=p.y+50
  return Math.min(...doors.map(([x,y])=>Math.abs(cx-x)/64+Math.abs(cy-y)/100*.8))
 }
+// Đặc trưng tĩnh của từng ô theo sơ đồ camera (tính một lần cho mỗi phiên bản sơ đồ)
+function lotFeatures(pub){
+ const key=pub.published_at||JSON.stringify(Object.keys(pub.z).length)
+ if(lotFeatures.k===key)return lotFeatures.f
+ const g=DYN.geom(pub),f={},len={}
+ for(const i of Object.keys(pub.z)){const r=DYN.route(g,i);if(!r)continue;let L=0;for(let k=1;k<r.length;k++)L+=Math.hypot(r[k][0]-r[k-1][0],r[k][1]-r[k-1][1]);len[i]=L}
+ const Ls=Object.values(len),mn=Math.min(...Ls),mx=Math.max(...Ls)
+ const walk=(pub.walk||[]).map(w=>[(w.x+w.w/2)*DYN.VW,(w.y+w.h/2)*g.VH])
+ const wd={};for(const i of Object.keys(len)){const s=g.S[i];wd[i]=walk.length?Math.min(...walk.map(([x,y])=>Math.hypot(s.cx-x,s.cy-y))):0}
+ const wmx=Math.max(1,...Object.values(wd)),wmn=Math.min(...Object.values(wd))
+ for(const i of Object.keys(len)){
+  const s=g.S[i],vert=s.h>=s.w,W=vert?s.w:s.h
+  // ô cạnh nhau trong cùng dãy
+  const nb=Object.entries(g.S).filter(([k,t])=>k!=i&&(vert?Math.abs(t.cy-s.cy)<s.h*.3&&Math.abs(t.cx-s.cx)<W*1.45:Math.abs(t.cx-s.cx)<s.w*.3&&Math.abs(t.cy-s.cy)<W*1.45)).map(([k])=>k)
+  // sát đảo cây / vật cản thì khó vào ô hơn
+  const pad=W*.6,tight=g.obs.some(o=>o.x<s.x+s.w+pad&&o.x+o.w>s.x-pad&&o.y<s.y+s.h+pad&&o.y+o.h>s.y-pad)
+  f[i]={dist:mx>mn?1-(len[i]-mn)/(mx-mn):1,ease:tight?.6:1,nb,walk:walk.length?1-(wd[i]-wmn)/Math.max(1,wmx-wmn):null}
+ }
+ lotFeatures.k=key;lotFeatures.f=f;return f
+}
 function aiPicks(){
+ const pub=db.lotmap?.published?.z?db.lotmap.published:null
  const free=ids.filter(i=>slot(i).s=='free')
+ if(pub){
+  // ParkAI chỉ đề xuất ô trống có đường vào hợp lệ (không xuyên ô đỗ, đảo cây); điểm: quãng đường 40% · dễ vào ô 25% · ô bên cạnh trống 20% · gần lối đi bộ 15%
+  const F=lotFeatures(pub)
+  return free.filter(i=>F[i]).map(i=>{
+   const f=F[i],nbFree=f.nb.length?f.nb.filter(x=>slot(x)?.s=='free').length/f.nb.length:1
+   const w=f.walk==null?[.47,.29,.24,0]:[.4,.25,.2,.15]
+   const score=Math.round(100*(w[0]*f.dist+w[1]*f.ease+w[2]*nbFree+w[3]*(f.walk||0)))
+   const why=[f.dist>=.75?'Gần cổng vào':f.dist>=.45?'Đường đi ngắn':'',f.ease==1?'Dễ vào ô':'',nbFree==1&&f.nb.length?'Hai ô bên cạnh trống':nbFree>0?'Một bên còn trống':'',f.walk!=null&&f.walk>=.7?'Gần lối đi bộ':''].filter(Boolean)
+   return {id:i,score,why:why.length?why:['Khu '+i[0]+' còn chỗ']}
+  }).sort((x,y)=>y.score-x.score||x.id.localeCompare(y.id))
+ }
+ // sơ đồ thiết kế mặc định (chưa có sơ đồ camera)
  const zoneFree=z=>ids.filter(i=>i[0]==z&&slot(i).s=='free').length/ids.filter(i=>i[0]==z).length
  const pos=i=>({z:i[0],n:+i.slice(1)})
- return free.map(i=>{
+ return free.filter(i=>LOT.pos[i]).map(i=>{
   const a=pos(i),near=liftDistance(i)
   const nb=[a.n-1,a.n+1].map(n=>a.z+String(n).padStart(2,'0')).filter(x=>ids.includes(x))
   const roomy=nb.filter(x=>slot(x).s=='free').length/Math.max(1,nb.length)
   const score=Math.round(55*Math.max(0,1-near/14)+25*zoneFree(a.z)+20*roomy)
-  const dyn=!!db.lotmap?.published?.z,why=[near<=2?(dyn?'Gần cổng vào':'Sát thang máy'):near<=6?(dyn?'Đường đi ngắn':'Gần thang máy'):'Khu '+a.z+' yên tĩnh',roomy==1?'Hai ô bên cạnh trống, dễ đỗ':roomy>0?'Một bên trống':'',zoneFree(a.z)>.6?'Khu '+a.z+' còn thoáng':''].filter(Boolean)
+  const why=[near<=2?'Gần lối đi bộ':near<=6?'Đường đi ngắn':'Khu '+a.z+' yên tĩnh',roomy==1?'Hai ô bên cạnh trống, dễ đỗ':roomy>0?'Một bên trống':'',zoneFree(a.z)>.6?'Khu '+a.z+' còn thoáng':''].filter(Boolean)
   return {id:i,score,why}
  }).sort((x,y)=>y.score-x.score)
 }
 function findPage(){
  const picks=aiPicks().slice(0,3),p=user(),canHold=p&&!p.fixed&&p.end>=today()&&!mine()
  const zones=zoneKeys().map(z=>{const all=ids.filter(i=>i[0]==z),f=all.filter(i=>slot(i).s=='free').length;return '<div class="zoneCard"><b>Khu '+z+'</b><span>'+f+'/'+all.length+' trống</span><i style="--w:'+(f/all.length*100)+'%"></i></div>'}).join('')
- const ai='<article class="aiCard"><div class="aiHead"><i>'+ci('spark')+'</i><div><b>ParkAI đề xuất cho bạn</b><small>Dựa trên khoảng cách tới thang máy, độ thoáng của khu và ô bên cạnh</small></div></div>'
+ const ai='<article class="aiCard"><div class="aiHead"><i>'+ci('spark')+'</i><div><b>ParkAI đề xuất cho bạn</b><small>Dựa trên quãng đường từ cổng vào, độ dễ vào ô, ô bên cạnh và lối đi bộ</small></div></div>'
   +(picks.length?picks.map((s,n)=>'<div class="pick'+(n?'':' best')+'" style="--d:'+(n*.08)+'s" onclick="'+(canHold?"confirmAct('"+s.id+"','hold')":"detail('"+s.id+"')")+'"><b class="spotCode">'+s.id+'</b><div class="pickInfo"><div class="score"><i style="--w:'+s.score+'%"></i></div><small>'+s.why.join(' · ')+'</small></div><strong>'+s.score+'<small>điểm</small></strong>'+'</div>').join(''):'<div class="blank">Bãi đang kín chỗ. Vui lòng quay lại sau.</div>')
   +(p?'':'<p class="note">Đăng ký vé tháng linh hoạt để giữ chỗ trước 15 phút.</p>')+(p&&p.fixed?'<p class="note">Xe của bạn có ô riêng '+p.fixed+'.</p>':'')+'</article>'
  return pageHead('Tìm chỗ đỗ','Sơ đồ trực tiếp '+ids.length+' ô · cập nhật theo thời gian thực.','<span class="liveTag"><i></i>Trực tiếp</span>')
-  +GEO.trip()+'<div class="zoneRow3">'+zones+'</div><div class="findGrid2"><div class="mapCol">'+LOT.view(picks[0]?.id||'','Sơ đồ tầng B1')+'</div>'+ai+'</div>'
+  +GEO.trip()+'<div class="zoneRow3">'+zones+'</div><div class="findGrid2"><div class="mapCol">'+LOT.view(picks[0]?.id||'','Sơ đồ bãi xe')+'</div>'+ai+'</div>'
 }
 // ---------- Xe của tôi ----------
 function daysLeft(d){return Math.round((new Date(d)-new Date(today()))/864e5)}
@@ -142,11 +175,11 @@ function historyPage(){
 }
 // ---------- Hỗ trợ ----------
 function supportPage(){
- const faq=[['Giữ chỗ trước được bao lâu?','Vé linh hoạt giữ một ô trống trong 15 phút. Quá thời gian, ô tự trả lại để người khác sử dụng.'],['Thanh toán QR bao lâu thì vé kích hoạt?','Ngay khi ngân hàng báo chuyển tiền thành công, vé được kích hoạt tự động, không cần chờ quầy xác nhận.'],['Gia hạn vé tháng thế nào?','Vào Xe của tôi hoặc Vé tháng, chọn Gia hạn. Ngày mới được cộng tiếp từ hạn cũ, không mất ngày nào.'],['Xe vãng lai tính phí ra sao?','Miễn phí 10 phút đầu, 25.000 đ cho 2 giờ đầu, thêm 10.000 đ mỗi giờ, tối đa 200.000 đ mỗi 24 giờ.'],['Tôi quên mật khẩu?','Liên hệ quầy tầng B1 hoặc hotline 0818 070 778 để xác minh và đặt lại mật khẩu.']]
+ const faq=[['Giữ chỗ trước được bao lâu?','Vé linh hoạt giữ một ô trống trong 15 phút. Quá thời gian, ô tự trả lại để người khác sử dụng.'],['Thanh toán QR bao lâu thì vé kích hoạt?','Ngay khi ngân hàng báo chuyển tiền thành công, vé được kích hoạt tự động, không cần chờ quầy xác nhận.'],['Gia hạn vé tháng thế nào?','Vào Xe của tôi hoặc Vé tháng, chọn Gia hạn. Ngày mới được cộng tiếp từ hạn cũ, không mất ngày nào.'],['Xe vãng lai tính phí ra sao?','Miễn phí 10 phút đầu, 25.000 đ cho 2 giờ đầu, thêm 10.000 đ mỗi giờ, tối đa 200.000 đ mỗi 24 giờ.'],['Tôi quên mật khẩu?','Liên hệ quầy bảo vệ tại cổng vào hoặc hotline 0818 070 778 để xác minh và đặt lại mật khẩu.']]
  return pageHead('Hỗ trợ','Hướng dẫn sử dụng, câu hỏi thường gặp và thông tin liên hệ.')
   +'<div class="supGrid"><button class="supCard" onclick="guideModal()"><i>'+ci('find')+'</i><b>Hướng dẫn gửi xe</b><small>4 bước từ đăng ký đến ra bãi</small></button><button class="supCard" onclick="tariffModal()"><i>'+ci('pay')+'</i><b>Bảng giá</b><small>Vé lượt và vé tháng</small></button><button class="supCard" onclick="policyModal()"><i>'+ci('ticket')+'</i><b>Quy định bãi xe</b><small>An toàn và quyền lợi</small></button><button class="supCard ai" onclick="document.querySelector(\'.botLaunch\')?.click()"><i>'+ci('spark')+'</i><b>Hỏi ParkAI</b><small>Trợ lý trả lời ngay</small></button></div>'
   +'<div class="supTwo"><article class="box"><h3>Câu hỏi thường gặp</h3>'+faq.map(([q,a])=>'<details class="faq"><summary>'+q+'</summary><p>'+a+'</p></details>').join('')+'</article>'
-  +'<article class="box contactCard"><h3>Liên hệ</h3><div class="line"><span>Hotline</span><b>'+contact.hotline+'</b></div><div class="line"><span>Email</span><b>'+contact.email+'</b></div><div class="line"><span>Địa chỉ</span><b>'+contact.address+'</b></div><div class="line"><span>Giờ hoạt động</span><b>'+contact.hours+'</b></div><div class="line"><span>Quầy hỗ trợ</span><b>Tầng B1, cạnh thang máy</b></div></article></div>'
+  +'<article class="box contactCard"><h3>Liên hệ</h3><div class="line"><span>Hotline</span><b>'+contact.hotline+'</b></div><div class="line"><span>Email</span><b>'+contact.email+'</b></div><div class="line"><span>Địa chỉ</span><b>'+contact.address+'</b></div><div class="line"><span>Giờ hoạt động</span><b>'+contact.hours+'</b></div><div class="line"><span>Quầy hỗ trợ</span><b>Cạnh barie cổng vào</b></div></article></div>'
 }
 
 function gateBanner(){

@@ -9,7 +9,7 @@ let socket, retry, refreshing=false
 function loginScreen(reg=false){
  parkBot.reset();messages=[];db=null;clearTimeout(retry);socket?.close();dlg.close();nav.innerHTML='';document.body.className='client'
  main.innerHTML=`<section class="access"><div><div class="brand"><b class="lg"><img src="assets/logo.webp" alt="SmartParking AI"></b>SmartParking AI</div>
- <h1>Chỗ đỗ của bạn<br>tại An Phú</h1><p>Tầng B1 &nbsp; · &nbsp; Giám sát Camera AI 24/7</p>
+ <h1>Chỗ đỗ của bạn<br>tại An Phú</h1><p>Bãi đỗ xe ngoài trời &nbsp; · &nbsp; Giám sát Camera AI 24/7</p>
  ${road('B05')}</div><article><h2>${reg?'Tạo tài khoản khách hàng':'Đăng nhập'}</h2>
  <p class="muted">${reg?'Đăng ký vé tháng và giữ chỗ ngay trên điện thoại.':'Dành cho khách hàng và ban quản lý bãi xe.'}</p>
  <form onsubmit="authenticate(event,${reg})"><label>Email<input type=email name=email required autocomplete=username maxlength=190></label>

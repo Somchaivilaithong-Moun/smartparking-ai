@@ -77,7 +77,7 @@ const NAV=(()=>{
   // phía của ô so với hướng xe chạy ở đoạn cuối
   let side=''
   if(n>=3){const a=P[n-3],b=P[n-2],c=P[n-1],u=[b[0]-a[0],b[1]-a[1]],v=[c[0]-b[0],c[1]-b[1]],cr=u[0]*v[1]-u[1]*v[0];side=cr>0?'bên phải':'bên trái'}
-  const extra=!pub()&&LOT.LIFT.includes(id)?' · cạnh thang máy':''
+  const extra=(aiPicks().find(x=>x.id==id)?.why||[]).includes('Gần lối đi bộ')?' · gần lối đi bộ':''
   const findCar=st.kind=='parked'&&st.target==id
   steps.push({icon:'park',t:findCar?'Xe của bạn nằm '+(side||'phía trước')+', tại ô '+id+' · Khu '+id[0]+extra+'.':'Ô '+id+' ở '+(side||'phía trước')+' · Khu '+id[0]+extra+'. Giảm tốc và đỗ xe vào ô.'})
   legs.push([n-2,n-1,steps.length-1])
@@ -142,7 +142,7 @@ const NAV=(()=>{
 
  /* ---------- Giao diện ---------- */
  function stats(pl){
-  const cells=[['Số lần rẽ',pl.turns?pl.turns+' lần':'Đi thẳng'],['Ô đỗ nằm',pl.side||'phía trước'],['Vị trí','B1 · Khu '+st.target[0]]]
+  const cells=[['Số lần rẽ',pl.turns?pl.turns+' lần':'Đi thẳng'],['Ô đỗ nằm',pl.side||'phía trước'],['Vị trí','Khu '+st.target[0]]]
   return '<div class="nvStats">'+cells.map(([a,b])=>'<div><small>'+a+'</small><b>'+b+'</b></div>').join('')+'</div>'
  }
  function mapBox(){
@@ -180,7 +180,7 @@ const NAV=(()=>{
  function paint(){
   if(!st.open)return
   const e=el(),i=st.target?info():null
-  const head='<div class="nvHead"><span class="nvLogo">'+ico.spark+'</span><div><b>ParkAI Smart Navigation</b><small>Đã đến bãi · Tầng B1</small></div>'+closeBtn()+'</div>'
+  const head='<div class="nvHead"><span class="nvLogo">'+ico.spark+'</span><div><b>ParkAI Smart Navigation</b><small>Đã đến bãi xe</small></div>'+closeBtn()+'</div>'
   const notice=st.notice?'<div class="nvNotice" role="status">'+esc(st.notice)+'</div>':''
   if(st.kind=='full'||!st.target){
    e.innerHTML='<div class="nvPanel">'+head+notice+'<div class="nvFull"><b>Bãi xe đã hết chỗ</b><small>ParkAI không tìm thấy ô trống phù hợp lúc này. Hệ thống sẽ cập nhật ngay khi có xe rời bãi.</small>'

@@ -224,3 +224,9 @@
 .tcStep b,.tcStep small{display:block!important}
 .tcTop small{display:block!important;line-height:1.5}
 .tcTop small .tcLive{margin-right:6px;vertical-align:1px}
+
+.dmWalk rect{fill:#fff;opacity:.85}
+.camView{position:relative;border-radius:14px;overflow:hidden;line-height:0}.camView img{width:100%;height:auto;display:block}
+.camView small{position:absolute;left:10px;bottom:10px;line-height:1.2;background:rgba(15,23,42,.72);color:#fff;padding:5px 10px;border-radius:999px;font-size:12px}
+.camPick{position:absolute;border:3px solid #22c55e;border-radius:6px;background:rgba(34,197,94,.25);box-shadow:0 0 0 3px rgba(34,197,94,.35)}
+.camPick b{position:absolute;left:50%;top:-24px;transform:translateX(-50%);background:#16a34a;color:#fff;font-size:11px;line-height:1;padding:4px 7px;border-radius:999px}

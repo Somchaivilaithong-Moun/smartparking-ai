@@ -14,7 +14,7 @@ const DYN=(()=>{
   const VH=VW/m.ratio,S={}
   for(const [id,b] of Object.entries(m.z))S[id]={x:b.x*VW,y:b.y*VH,w:b.w*VW,h:b.h*VH,cx:(b.x+b.w/2)*VW,cy:(b.y+b.h/2)*VH}
   const lanes=(m.lanes||[]).map(l=>({...l,P:l.pts.map(([x,y])=>[x*VW,y*VH])}))
-  return {VH,S,lanes,obs:(m.obstacles||[]).map(b=>({x:b.x*VW,y:b.y*VH,w:b.w*VW,h:b.h*VH})),gates:Object.fromEntries(Object.entries(m.gates||{}).map(([k,[x,y]])=>[k,[x*VW,y*VH]]))}
+  return {VH,S,lanes,obs:(m.obstacles||[]).map(b=>({x:b.x*VW,y:b.y*VH,w:b.w*VW,h:b.h*VH})),walk:(m.walk||[]).map(b=>({x:b.x*VW,y:b.y*VH,w:b.w*VW,h:b.h*VH})),gates:Object.fromEntries(Object.entries(m.gates||{}).map(([k,[x,y]])=>[k,[x*VW,y*VH]]))}
  }
 
  /* ---------- hình học ---------- */
@@ -49,18 +49,30 @@ const DYN=(()=>{
   if(!dist.has(t))return null
   const path=[t];while(path[0]!==s)path.unshift(prev.get(path[0]));return path.map(i=>G.nodes[i])
  }
+ /* Điểm vào ô từ làn: gần nhất mà đoạn nối không cắt qua ô đỗ khác hay vật cản */
+ function entry(g,id){
+  const s=g.S[id],p=[s.cx,s.cy],c=[]
+  g.lanes.forEach((l,li)=>{for(let k=0;k<l.P.length-1;k++){const r=proj(p,l.P[k],l.P[k+1]);c.push({...r,li,k})}})
+  c.sort((a,b)=>a.d-b.d)
+  const box=b=>{const sx=b.w*.12,sy=b.h*.12;return [[b.x+sx,b.y+sy],[b.x+b.w-sx,b.y+sy],[b.x+b.w-sx,b.y+b.h-sy],[b.x+sx,b.y+b.h-sy]]}
+  const hits=(a,q,b)=>{const P=box(b);for(let i=0;i<4;i++)if(segX(a,q,P[i],P[(i+1)%4]))return true;const inside=([x,y])=>x>b.x&&x<b.x+b.w&&y>b.y&&y<b.y+b.h;return inside(q)}
+  for(const h of c){if(Object.entries(g.S).some(([k,b])=>k!=id&&hits(p,h.q,b))||g.obs.some(b=>hits(p,h.q,b)))continue;return h}
+  return null
+ }
+ function reachable(m,id){try{return !!route(geom(m),id)}catch{return false}}
  /* Đường dẫn: cổng vào → làn đã xác nhận → ô đích */
  function route(g,id){
   const s=g.S[id];if(!s||!g.gates.in||!g.lanes.length)return null
   const tol=Math.max(6,VW*.012)
   // nối thêm điểm vào/ra làn để tìm đường
-  const st=nearestOnLanes(g.gates.in,g.lanes),en=nearestOnLanes([s.cx,s.cy],g.lanes)
+  const st=nearestOnLanes(g.gates.in,g.lanes),en=entry(g,id)
   if(!st||!en)return null
   const lanes=g.lanes.map(l=>({...l,P:l.P.map(p=>p.slice())}))
   const ins=(hit)=>{const l=lanes[hit.li];l.P.splice(hit.k+1,0,hit.q);return hit.q}
   // chèn điểm theo thứ tự chỉ số giảm dần để không lệch chỉ số
-  const hits=[st,en].sort((a,b)=>a.li-b.li||b.k-a.k)
-  for(const h of hits){const l=lanes[h.li];const r=proj(h.q,l.P[h.k],l.P[h.k+1]);if(r.d<1e-6)l.P.splice(h.k+1,0,h.q)}
+  // hai điểm có thể nằm trên cùng một đoạn làn: chèn theo vị trí dọc đoạn (t) để đường không bị đứt
+  const hits=[st,en].sort((a,b)=>a.li-b.li||b.k-a.k||b.t-a.t)
+  for(const h of hits){const l=lanes[h.li];l.P.splice(h.k+1,0,h.q)}
   const G=graph(lanes,tol),a=G.key(st.q),b=G.key(en.q)
   const mid=shortest(G,a,b);if(!mid)return null
   return [g.gates.in,...mid,[s.cx,s.cy]]
@@ -120,6 +132,7 @@ const DYN=(()=>{
    +'<defs><filter id="dmBlur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.4"/></filter><pattern id="dmHatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#f1f5f9"/><rect width="3" height="8" fill="#cbd5e1"/></pattern></defs>'
    +'<rect x="0" y="0" width="'+VW+'" height="'+g.VH+'" rx="18" class="dmGround"/>'
    +(opt.photo?'<image href="'+opt.photo+'" x="0" y="0" width="'+VW+'" height="'+g.VH+'" preserveAspectRatio="none" opacity="'+(opt.photoOpacity??.35)+'"/>':'')
+   +g.walk.map(b=>{const v=b.w>=b.h,n=Math.max(3,Math.round((v?b.w:b.h)/14));let r='<g class="dmWalk"><title>Lối đi bộ</title>';for(let k=0;k<n;k+=2){const t=k/n;r+=v?'<rect x="'+(b.x+t*b.w)+'" y="'+b.y+'" width="'+(b.w/n)+'" height="'+b.h+'"/>':'<rect x="'+b.x+'" y="'+(b.y+t*b.h)+'" width="'+b.w+'" height="'+(b.h/n)+'"/>'}return r+'</g>'}).join('')
    +g.obs.map(b=>'<rect class="dmIsland" x="'+b.x+'" y="'+b.y+'" width="'+b.w+'" height="'+b.h+'" rx="10"/>').join('')
    +g.lanes.map(l=>laneSvg(l,opt.editing)).join('')
    +Object.entries(g.S).map(([id,s])=>bay(id,s,g,high,admin)).join('')
@@ -144,15 +157,23 @@ const DYN=(()=>{
   cols.sort((p,q)=>p.l-q.l)
   const lanes=[],xs=[]
   for(let i=0;i<cols.length-1;i++){const gap=cols[i+1].l-cols[i].r;if(gap>mw*.55){const x=(cols[i].r+cols[i+1].l)/2;xs.push(x);lanes.push([[x,Math.min(cols[i].t,cols[i+1].t)-mh*.6],[x,Math.max(cols[i].b,cols[i+1].b)+mh*.6]])}}
-  const top=Math.min(...cols.map(c=>c.t)),bot=Math.max(...cols.map(c=>c.b)),SPAN=hor?VH:VW
+  const top=Math.min(...cols.map(c=>c.t)),bot=Math.max(...cols.map(c=>c.b)),SPAN=hor?VH:VW,SX=hor?VW:VH
+  // dãy ngoài cùng quay lưng vào dãy khác thì mặt ô hướng ra ngoài: cần làn phía ngoài (sát mép ảnh thì đặt ở lề)
+  const backL=cols.length==1||(cols.length>1&&cols[1].l-cols[0].r<=mw*.55),backR=cols.length==1||(cols.length>1&&cols[cols.length-1].l-cols[cols.length-2].r<=mw*.55)
+  const ext=(c0,c1)=>[Math.min(c0,c1)-mh*.6,Math.max(c0,c1)]
+  if(backL){const c=cols[0],x=c.l>mw*1.2?c.l-mw*.6:Math.max(1,c.l*.5);xs.unshift(x);lanes.push([[x,c.t-mh*.6],[x,c.b+mh*.6]])}
+  if(backR){const c=cols[cols.length-1],x=SX-c.r>mw*1.2?c.r+mw*.6:Math.min(SX-1,c.r+(SX-c.r)*.5);xs.push(x);lanes.push([[x,c.t-mh*.6],[x,c.b+mh*.6]])}
+  xs.sort((p,q)=>p-q)
   if(xs.length>1){
-   if(top>mh*1.4)lanes.push([[xs[0],top-mh*.6],[xs[xs.length-1],top-mh*.6]])
-   if(SPAN-bot>mh*1.4)lanes.push([[xs[0],bot+mh*.6],[xs[xs.length-1],bot+mh*.6]])
+   const yT=top>mh*1.2?top-mh*.6:Math.max(1,top*.5),yB=SPAN-bot>mh*1.2?bot+mh*.6:Math.min(SPAN-1,bot+(SPAN-bot)*.5)
+   for(const l of lanes){l[0][1]=Math.max(l[0][1],yT);l[1][1]=Math.min(l[1][1],yB);if(l[0][1]>yT-1)l[0][1]=yT;if(l[1][1]<yB+1)l[1][1]=yB}
+   lanes.push([[xs[0],yT],[xs[xs.length-1],yT]])
+   lanes.push([[xs[0],yB],[xs[xs.length-1],yB]])
   }
   const clampN=(v,mx)=>Math.max(0,Math.min(1,v/mx))
   return lanes.map(pts=>({ok:false,dir:'two',pts:pts.map(([x,y])=>hor?[clampN(x,VW),clampN(y,VH)]:[clampN(y,VW),clampN(x,VH)])}))
  }
 
  function missing(m){return ids.filter(i=>!m.z[i])}
- return {svg,suggestLanes,missing,geom,route,VW}
+ return {svg,suggestLanes,missing,geom,route,reachable,entry,VW}
 })()
