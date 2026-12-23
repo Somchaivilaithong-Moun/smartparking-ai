@@ -50,9 +50,8 @@ function zoneSummary(){
 }
 // Ảnh camera thực tế của bãi đỗ xe ngoài trời (thay cho ảnh phối cảnh)
 function map(){
- const tabs='<div class="tabs">'+btn('2D','flat=true;render()',flat?'active':'')+btn('Ảnh','flat=false;render()',flat?'':'active')+btn('⛶','jump(2)')+'</div>'
- const pk=aiPicks()[0]?.id||'',zb=db.lotmap?.published?.z?.[pk]
- const view='<div class="camView"><img src="ai/park.jpg" width="1672" height="941" alt="Ảnh camera bãi đỗ xe ngoài trời">'+(zb?'<i class="camPick" style="left:'+zb.x*100+'%;top:'+zb.y*100+'%;width:'+zb.w*100+'%;height:'+zb.h*100+'%"><b>'+pk+'</b></i>':'')+'<small>Ảnh camera'+(zb?' · ParkAI đề xuất '+pk:'')+'</small></div>'+zoneSummary()
+ const tabs='<div class="tabs">'+btn('2D','flat=true;render()',flat?'active':'')+btn('AI Scan','flat=false;render()',flat?'':'active')+btn('⛶','jump(2)')+'</div>'
+ const view=SCAN.html(aiPicks()[0]?.id||'')+zoneSummary()
  return '<article>'+bar(2,'Sơ đồ bãi xe',tabs)+(flat?grid():view)+'</article>'
 }
 function warning(){return pending()?'<div class="warn">'+btn(pending()+' đơn chờ thu →','jump(4)')+'</div>':''}
