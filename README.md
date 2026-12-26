@@ -1,6 +1,14 @@
 # SmartParking AI · Data Minds
 
-Ứng dụng quản lý 68 ô đỗ với FastAPI, WebSocket, YOLOv8n-OBB và TiDB Cloud tương thích MySQL. Bản này dùng một dịch vụ Render, một database riêng và nhánh GitHub main.
+Ứng dụng quản lý, tìm kiếm và đề xuất vị trí đỗ xe thông minh với FastAPI, WebSocket, YOLOv8n-OBB và TiDB Cloud tương thích MySQL. Bản này dùng một dịch vụ Render, một database riêng và nhánh GitHub main. Cấu hình khởi tạo gồm 68 ô; hệ thống triển khai hiện có 72 ô (kiểm tra ngày 26/12/2026).
+
+## Website đang triển khai
+
+- **[Truy cập SmartParking AI](https://smartparking-dataminds.onrender.com/)** — website chính thức của dự án.
+- **[Giao diện quản trị](https://smartparking-dataminds.onrender.com/#quanly)** — dành cho tài khoản quản trị đã được cấp quyền.
+- **[Kiểm tra số lượng ô đỗ](https://smartparking-dataminds.onrender.com/health)** — số ô theo cấu hình hiện hành.
+
+Khách hàng truy cập website chính và đăng ký hoặc đăng nhập. Dịch vụ Render miễn phí có thể cần thời gian khởi động khi không có lượt truy cập. Thông tin đăng nhập quản trị được cung cấp riêng, không công khai trong kho mã nguồn.
 
 ## 1. Đưa mã lên GitHub lần đầu
 
@@ -32,7 +40,7 @@
 
 Cổng mặc định 4000. Nếu Connect hiển thị cổng khác, sửa MYSQLPORT trong render.yaml trước khi đồng bộ. Người quản lý được tạo một lần khi database chưa có quản lý. Đổi biến sau đó không đổi mật khẩu đã lưu.
 
-4. Kiểm tra chi phí dự kiến rồi chọn tạo Blueprint. Khi trạng thái là **Live**, mở đường dẫn HTTPS Render cấp, ghép thêm `/health`. Kết quả cần có `{"slots":68}`. Đường dẫn `/live` chỉ kiểm tra ứng dụng đang chạy.
+4. Kiểm tra chi phí dự kiến rồi chọn tạo Blueprint. Khi trạng thái là **Live**, mở đường dẫn HTTPS Render cấp, ghép thêm `/health`. Với cơ sở dữ liệu mới, kết quả khởi tạo là `{"slots":68}`; nếu đã cấu hình lại bãi, đối chiếu số ô thực tế đang hoạt động. Đường dẫn `/live` chỉ kiểm tra ứng dụng đang chạy.
 5. Vào trang chính bằng tài khoản quản lý. Mở cửa sổ ẩn danh đăng ký một khách và thử luồng tại mục 2 trong HUONG_DAN.txt. Chỉ gửi đường dẫn trang chính cho thầy. Không gửi mật khẩu quản lý hoặc khóa API. Sau khi bãi ngủ, lần mở đầu có thể chậm. Mở trước buổi thuyết trình và chuẩn bị video dự phòng.
 
 ### OpenAI tùy chọn
